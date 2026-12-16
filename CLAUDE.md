@@ -23,4 +23,5 @@ This repository designs Cas, a new language (called "Lust 3" before it had a nam
 - One change per pull request, never straight to `main`. Merge it yourself once it's ready.
 - **Every Cas change gets its Ledger change too, without asking** (the project lead, 2026-12-10): once a Cas version is released, update Ledger for it (colours, suggestions, hover, the Cas guide) in its own Ledger pull request, and merge it when its checks pass.
 - Plain words in everything, for someone who isn't a programmer.
+- **The README stays small and simple** (the project lead, 2026-12-16): what Cas is, a short example, getting it, the main commands and links. No version history there: that goes in CHANGELOG.md, and command details in docs/commands.md.
 - Commits end with the session's attribution lines.
