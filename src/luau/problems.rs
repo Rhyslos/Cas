@@ -226,6 +226,39 @@ impl Writer {
         }
     }
 
+    /// `Json.write(…)` and `Json.read(…)` (0.36). A reading's warning ends with how to deal
+    /// with it, naming the variable it goes into when that's known (`reading_into`).
+    pub(super) fn json_tool(&mut self, e: &Expr, name: &str, args: &[Arg]) -> String {
+        if name == "write" {
+            let value = &args[0].value;
+            let kind = self.host_kind(&value.ty);
+            let v = self.value(value);
+            return format!("V.json_write({v}, {kind})");
+        }
+        let text = self.value(&args[0].value);
+        if args.len() == 2 {
+            let target = &args[1].value;
+            let message = format!(
+                "{} is nothing, so Json.read has no module to put the values into. Make one \
+                 first, or read the text as a new one: `Hero h: Json.read(text);`.",
+                shown(target)
+            );
+            let m = self.checked(target, &message);
+            let named = luau_text(&shown(target));
+            return format!("V.json_read_into({text}, {m}, {named})");
+        }
+        let fix = match self.reading_into.take() {
+            Some(into) => {
+                format!("Check the text, or ask `is {into} != nothing?` before using it.")
+            }
+            None => "Check the text, or ask whether what it gave is `nothing` before using it: \
+                     `is … != nothing? then { … }`."
+                .to_string(),
+        };
+        let kind = self.host_kind(&e.ty);
+        format!("V.json_read({text}, {kind}, {})", luau_text(&fix))
+    }
+
     /// What a host needs to know to read and write a field of type `ty` (host.luau): as
     /// [`Writer::save_kind`], with `{ module = C.Goblin }` for a module, `{ can = "Hittable" }`
     /// for an ability, `"any"` for a plain `Array`'s items, and the word for what a host can't

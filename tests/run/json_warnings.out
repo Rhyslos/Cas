@@ -1,0 +1,74 @@
+--- not JSON
+json_warnings.cas, line 21: Warning: Json.read gave nothing: the text is empty. Check the text, or ask `is a != nothing?` before using it.
+json_warnings.cas, line 22: Warning: Json.read gave nothing: the text is empty. Check the text, or ask `is b != nothing?` before using it.
+json_warnings.cas, line 23: Warning: Json.read gave nothing: the text isn't JSON: at letter 1, a value (a number, text in quotes, true, false, null, a list or an object) should come next, but the text has `hello`. Check the text, or ask `is c != nothing?` before using it.
+json_warnings.cas, line 24: Warning: Json.read gave nothing: the text isn't JSON: at letter 25, a `,` or `}` should come next, but the text ends. Check the text, or ask `is d != nothing?` before using it.
+json_warnings.cas, line 25: Warning: Json.read gave nothing: the text isn't JSON: at letter 2, an object's names are written in double quotes, like `"hp": 10`, but the text has `name`. Check the text, or ask `is e != nothing?` before using it.
+json_warnings.cas, line 26: Warning: Json.read gave nothing: the text isn't JSON: at letter 9, a `:` should come after "name", but the text has `"`. Check the text, or ask `is f != nothing?` before using it.
+json_warnings.cas, line 27: Warning: Json.read gave nothing: the text isn't JSON: at letter 14, an object's names are written in double quotes, like `"hp": 10`, but the text has `}`. Check the text, or ask `is g != nothing?` before using it.
+json_warnings.cas, line 28: Warning: Json.read gave nothing: the text isn't JSON: at letter 15, the value ends before the text does: after it, the text has `and`. Check the text, or ask `is h != nothing?` before using it.
+json_warnings.cas, line 29: Warning: Json.read gave nothing: the text isn't JSON: at letter 15, the name "name" is in one object twice. Check the text, or ask `is i != nothing?` before using it.
+json_warnings.cas, line 30: Warning: Json.read gave nothing: the text isn't JSON: at letter 10, a text in quotes isn't closed with a `"`. Check the text, or ask `is j != nothing?` before using it.
+json_warnings.cas, line 31: Warning: Json.read gave nothing: the text isn't JSON: at letter 15, a `\` in text in quotes is followed by one of `"\/bfnrtu`. Check the text, or ask `is k != nothing?` before using it.
+json_warnings.cas, line 32: Warning: Json.read gave nothing: the text isn't JSON: at letter 11, a number doesn't start with 0 unless it's 0 or 0.something, but the text has `01`. Check the text, or ask `is l != nothing?` before using it.
+json_warnings.cas, line 33: Warning: Json.read gave nothing: the text isn't JSON: at letter 11, a number's `.` has digits after it, like `2.0`, but the text has `1.`. Check the text, or ask `is m != nothing?` before using it.
+json_warnings.cas, line 34: Warning: Json.read gave nothing: the text isn't JSON: at letter 11, `\ud83d` is half of a letter, and its other half isn't after it. Check the text, or ask `is n != nothing?` before using it.
+json_warnings.cas, line 35: Warning: Json.read gave nothing: the text isn't JSON: at letter 6, a `,` or `]` should come next, but the text ends. Check the text, or ask `is o != nothing?` before using it.
+json_warnings.cas, line 37: Warning: Json.read gave nothing: it was given nothing, not text. Check the text, or ask `is p != nothing?` before using it.
+json_warnings.cas, line 38: Warning: Json.read gave nothing: the text isn't JSON: at letter 24, a value (a number, text in quotes, true, false, null, a list or an object) should come next, but the text has `tru`. Check the text, or ask `is q != nothing?` before using it.
+nothing nothing nothing nothing nothing nothing nothing nothing nothing nothing nothing nothing nothing nothing nothing nothing nothing
+--- the wrong type
+json_warnings.cas, line 42: Warning: Json.read gave nothing: `price` should be a whole number (int), but the text has "ten". Check the text, or ask `is r != nothing?` before using it.
+json_warnings.cas, line 43: Warning: Json.read gave nothing: `price` should be a whole number (int), but the text has 2.5. Check the text, or ask `is s != nothing?` before using it.
+json_warnings.cas, line 44: Warning: Json.read gave nothing: `name` should be text in quotes (string), but the text has 3. Check the text, or ask `is t != nothing?` before using it.
+json_warnings.cas, line 45: Warning: Json.read gave nothing: the text should be an object of an `Item`'s values, but it has a list, `[…]`. Check the text, or ask `is u != nothing?` before using it.
+json_warnings.cas, line 46: Warning: Json.read gave nothing: the text should be an object of an `Item`'s values, but it has "sword". Check the text, or ask `is v != nothing?` before using it.
+json_warnings.cas, line 47: Warning: Json.read gave nothing: `items[2].price` should be a whole number (int), but the text has false. Check the text, or ask `is w != nothing?` before using it.
+json_warnings.cas, line 48: Warning: Json.read gave nothing: `sign.r` should be from 0 to 1, but the text has 255 (a number from 0 to 255 is that number divided by 255). Check the text, or ask `is x != nothing?` before using it.
+json_warnings.cas, line 49: Warning: Json.read gave nothing: `sign` should be an object with "r", "g" and "b", and "a" if you like, each from 0 to 1 (Colour), but it has no "b". Check the text, or ask `is y != nothing?` before using it.
+json_warnings.cas, line 50: Warning: Json.read gave nothing: `at` should be an object with "x" and "y" (Vector2), but the text has a list, `[…]`. Check the text, or ask `is z != nothing?` before using it.
+json_warnings.cas, line 51: Warning: Json.read gave nothing: `items` should be a list, or an object (Array(Item)), but the text has 5. Check the text, or ask `is aa != nothing?` before using it.
+json_warnings.cas, line 52: Warning: Json.read gave nothing: the text has 1e+30, too big for a whole number (int), which holds up to 9007199254740991. A `bigInt` holds bigger ones. Check the text, or ask `is big != nothing?` before using it.
+json_warnings.cas, line 53: Warning: Json.read gave nothing: the text has a number too big for Cas to hold. Check the text, or ask `is huge != nothing?` before using it.
+json_warnings.cas, line 54: Warning: Json.read gave nothing: the text should be one of `Mood`'s options, as text, like "Calm" or "Awake.Wary" or "Awake.Bold", but it has "Happy". Check the text, or ask `is mood != nothing?` before using it.
+json_warnings.cas, line 55: Warning: Json.read gave nothing: the text should be one of `Mood`'s options, as text, like "Calm" or "Awake.Wary" or "Awake.Bold", but it has "Awake". Check the text, or ask `is group != nothing?` before using it.
+json_warnings.cas, line 56: Warning: Json.read gave nothing: `front.strength` should be a whole number (int), but the text has "strong". Check the text, or ask `is hero != nothing?` before using it.
+json_warnings.cas, line 57: Warning: Json.read gave nothing: `state` should be one of `Mood`'s options, as text, like "Calm" or "Awake.Wary" or "Awake.Bold", but the text has "Asleep". Check the text, or ask `is hero2 != nothing?` before using it.
+json_warnings.cas, line 58: Warning: Json.read gave nothing: `kind` should be the name of a module that is or is built on `Door`, as text, like "Door", but the text has "Goblin". Check the text, or ask `is hero3 != nothing?` before using it.
+json_warnings.cas, line 59: Warning: Json.read gave nothing: `front` should be an object of a `Door`'s fields, but the text has 3. Check the text, or ask `is hero4 != nothing?` before using it.
+json_warnings.cas, line 60: Warning: Json.read gave nothing: the text should be an object of a `Hero`'s fields, but it has an empty list, `[]`. Check the text, or ask `is hero5 != nothing?` before using it.
+json_warnings.cas, line 61: Warning: Json.read gave nothing: the text should be a list of rows, each a list of the same length (Grid(int)), but its row 1 has 1 square and row 0 has 2. Check the text, or ask `is grid != nothing?` before using it.
+json_warnings.cas, line 62: Warning: Json.read gave nothing: the text should be a list of rows, each a list of the same length (Grid(int)), but its row 0 is 1. Check the text, or ask `is grid2 != nothing?` before using it.
+json_warnings.cas, line 63: Warning: Json.read gave nothing: `[1, 0]` should be a whole number (int), but the text has "x". Check the text, or ask `is grid3 != nothing?` before using it.
+json_warnings.cas, line 64: Warning: Json.read gave nothing: `["x"]` should be a whole number (int), but the text has "y". Check the text, or ask `is keys != nothing?` before using it.
+json_warnings.cas, line 65: Warning: Json.read gave nothing: the text should be a whole number (bigInt), as text in quotes or a number, but it has "12a". Check the text, or ask `is bad != nothing?` before using it.
+json_warnings.cas, line 66: Warning: Json.read gave nothing: the text should be true or false (bool), but it has 1. Check the text, or ask `is yes != nothing?` before using it.
+nothing nothing nothing nothing nothing nothing nothing nothing nothing nothing nothing nothing nothing nothing nothing nothing nothing nothing nothing
+nothing nothing nothing nothing nothing nothing
+--- into a module: nothing changes
+json_warnings.cas, line 71: Warning: Json.read changed nothing in `Game`: `volume` should be a number (float), but the text has "loud". Check the text: `Game` keeps the values it had.
+1.0
+json_warnings.cas, line 74: Warning: Json.read changed nothing in `kept`: `front.strength` should be a whole number (int), but the text has "x". Check the text: `kept` keeps the values it had.
+4 3
+json_warnings.cas, line 76: Warning: Json.read changed nothing in `kept`: the text should be an object of a `Hero`'s fields, but it has an empty list, `[]`. Check the text: `kept` keeps the values it had.
+json_warnings.cas, line 77: Warning: Json.read changed nothing in `kept`: the text isn't JSON: at letter 1, a value (a number, text in quotes, true, false, null, a list or an object) should come next, but the text has `broken`. Check the text: `kept` keeps the values it had.
+--- once for each line and message
+json_warnings.cas, line 81: Warning: Json.read gave nothing: the text isn't JSON: at letter 1, a value (a number, text in quotes, true, false, null, a list or an object) should come next, but the text has `oops`. Check the text, or ask `is same != nothing?` before using it.
+nothing
+nothing
+nothing
+json_warnings.cas, line 85: Warning: Json.read gave nothing: `price` should be a whole number (int), but the text has "1". Check the text, or ask `is different != nothing?` before using it.
+json_warnings.cas, line 85: Warning: Json.read gave nothing: `price` should be a whole number (int), but the text has "2". Check the text, or ask `is different != nothing?` before using it.
+json_warnings.cas, line 85: Warning: Json.read gave nothing: `price` should be a whole number (int), but the text has "3". Check the text, or ask `is different != nothing?` before using it.
+json_warnings.cas, line 85: Warning: Json.read gave nothing: `price` should be a whole number (int), but the text has "4". Check the text, or ask `is different != nothing?` before using it.
+json_warnings.cas, line 85: Warning: Json.read gave nothing: `price` should be a whole number (int), but the text has "5". Check the text, or ask `is different != nothing?` before using it.
+json_warnings.cas, line 85: Warning: Json.read gave nothing: `price` should be a whole number (int), but the text has "6". Check the text, or ask `is different != nothing?` before using it.
+json_warnings.cas, line 85: Warning: Json.read gave nothing: `price` should be a whole number (int), but the text has "7". Check the text, or ask `is different != nothing?` before using it.
+json_warnings.cas, line 85: Warning: Json.read gave nothing: `price` should be a whole number (int), but the text has "8". Check the text, or ask `is different != nothing?` before using it.
+json_warnings.cas, line 85: Warning: Json.read gave nothing: `price` should be a whole number (int), but the text has "9". Check the text, or ask `is different != nothing?` before using it.
+json_warnings.cas, line 85: Warning: Json.read gave nothing: `price` should be a whole number (int), but the text has "10". Check the text, or ask `is different != nothing?` before using it.
+json_warnings.cas, line 85: Warning: this line has given 10 different warnings, so no more from it are shown, to keep the rest in sight.
+still going
+--- a try doesn't catch a warning
+json_warnings.cas, line 91: Warning: Json.read gave nothing: the text isn't JSON: at letter 1, a value (a number, text in quotes, true, false, null, a list or an object) should come next, but the text has `nope`. Check the text, or ask `is caught != nothing?` before using it.
+after nothing

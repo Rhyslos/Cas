@@ -64,6 +64,7 @@ Each is a JSON object with an `"event"`.
 | `continued` | | The program goes on after a pause. |
 | `waiting` | `file`, `line` | While stepping over or out: the code being stepped is waiting (`await`, `wait`), so the game runs on until it goes on, and then pauses as the step said. Given once for each step. `file` and `line` are where the step started. |
 | `problem` | `file`, `line`, `message`, `stopped` | A problem was shown, as `cas run` shows it (`line` is `null` when it isn't known). `stopped` says whether it stopped the whole program: `false` when only the piece of code it happened in stopped and the game carries on (without `strict;`), `true` when the whole program stopped (with `strict;`, or when it couldn't start); such a problem comes just before `ended`. |
+| `warning` | `file`, `line`, `message` | (since 0.36) A warning was shown: something went wrong that stopped no code, such as `Json.read` given text that doesn't fit, which gives `nothing`. `message` is what `cas run` shows after `Warning: `, without those words: `` {"event": "warning", "file": "main.cas", "line": 12, "message": "Json.read gave nothing: `price` should be a whole number (int), but the text has \"ten\". Check the text, or ask `is item != nothing?` before using it."} ``. A warning never pauses the program and doesn't count as a problem in `ended`'s `code`. An editor that doesn't know this event passes over it, as with any new one; the format stays 1. |
 | `reloadMistakes`, `reloadWaiting`, `reloaded` | | Answers to `reload`: see [reload-json.md](reload-json.md). |
 | `error` | `message`, `id` | The editor's message couldn't be followed: it wasn't JSON, the command isn't known, or it can't be done now (`values` while running, say). The message says why in plain words. Nothing else changes. |
 | `ended` | `code`, `stopped` | The program has ended. `code` is what `cas` ends with: 0 when all went well, 1 when there were mistakes or problems. `stopped` is `true` when the editor stopped it. |
@@ -149,6 +150,8 @@ Stepping keeps to the piece of code it started in, counted by its call, so a met
 ## Problems
 
 When a problem is about to stop a piece of code (a value is `nothing` where it can't be, say), the program pauses first, with `"reason": "problem"` and the message, so the variables can be looked at just as they were. When it goes on, the problem is shown as usual (`problem`), and only that piece of code stops, unless the program has `strict;`. A problem a `try` catches doesn't pause the program, since it doesn't stop anything.
+
+**Warnings** (since 0.36) never pause the program: they stop nothing. Each comes as a `warning` message, once for each line and message, at most ten different ones for a line (then one saying no more from it are shown).
 
 ## How quick it is
 

@@ -21,6 +21,10 @@
 
 local saves_store = store
 
+-- What Json (json.luau) shares with Save: reading JSON text, writing text in quotes, and
+-- working out a module's fields and making one quietly.
+local SAVING = {}
+
 do
 	local MOST_LETTERS = 64
 
@@ -233,71 +237,124 @@ do
 	local LIST = {}
 	local OBJECT = {}
 
+	-- JSON nested deeper than this isn't read: no Cas value is nested so deep.
+	local DEEPEST = 500
+
+	local ESCAPED = { ['"'] = '"', ["\\"] = "\\", ["/"] = "/", b = "\b", f = "\f", n = "\n", r = "\r", t = "\t" }
+
+	-- Reads JSON text. Gives the value (JNULL for null, LIST and OBJECT tables for lists and
+	-- objects, an object keeping its names in the order written in `names`), or nil, why
+	-- in plain words, and the letter it went wrong at.
 	local function parse(text: string)
 		local at = 1
+		local depth = 0
+		local why, where = nil, nil
+		local function fail(message: string, place: number?)
+			if why == nil then
+				why, where = message, place or at
+			end
+			return nil
+		end
 		local function space()
 			at = string.find(text, "[^ \t\r\n]", at) or (#text + 1)
+		end
+		local function found(): string
+			local c = string.sub(text, at, at)
+			if c == "" then
+				return "the text ends"
+			end
+			local piece = string.match(text, "^[%w_%.%-+]+", at) or c
+			if #piece > 12 then
+				piece = string.sub(piece, 1, 12) .. "…"
+			end
+			return "the text has `" .. piece .. "`"
 		end
 		local value
 		local function str(): string?
 			-- `at` is on the opening quote.
+			local start = at
 			local parts = {}
 			local i = at + 1
 			while true do
+				local plain_to = string.find(text, '[%z\1-\31"\\]', i)
+				if plain_to == nil then
+					return fail("a text in quotes isn't closed with a `\"`", start)
+				end
+				if plain_to > i then
+					table.insert(parts, string.sub(text, i, plain_to - 1))
+				end
+				i = plain_to
 				local c = string.sub(text, i, i)
-				if c == "" then
-					return nil
-				elseif c == '"' then
+				if c == '"' then
 					at = i + 1
 					return table.concat(parts)
 				elseif c == "\\" then
 					local e = string.sub(text, i + 1, i + 1)
-					local plain = ({ ['"'] = '"', ["\\"] = "\\", ["/"] = "/", b = "\b", f = "\f", n = "\n", r = "\r", t = "\t" })[e]
+					local plain = ESCAPED[e]
 					if plain then
 						table.insert(parts, plain)
 						i += 2
 					elseif e == "u" then
 						local hex = string.sub(text, i + 2, i + 5)
 						local code = if string.match(hex, "^%x%x%x%x$") then tonumber(hex, 16) else nil
-						if code == nil or (code >= 0xD800 and code <= 0xDFFF) then
-							return nil
+						if code == nil then
+							return fail("`\\u` is followed by four hex digits, like `\\u00e9`", i)
+						end
+						i += 6
+						if code >= 0xD800 and code <= 0xDBFF then
+							-- The first half of a pair, as JSON writes letters beyond \uffff.
+							local low = if string.sub(text, i, i + 1) == "\\u" then tonumber(string.match(string.sub(text, i + 2, i + 5), "^%x%x%x%x$") or "", 16) else nil
+							if low == nil or low < 0xDC00 or low > 0xDFFF then
+								return fail("`\\u" .. hex .. "` is half of a letter, and its other half isn't after it", i - 6)
+							end
+							code = 0x10000 + (code - 0xD800) * 0x400 + (low - 0xDC00)
+							i += 6
+						elseif code >= 0xDC00 and code <= 0xDFFF then
+							return fail("`\\u" .. hex .. "` is half of a letter, and its first half isn't before it", i - 6)
 						end
 						table.insert(parts, utf8.char(code))
-						i += 6
 					else
-						return nil
+						return fail("a `\\` in text in quotes is followed by one of `\"\\/bfnrtu`", i)
 					end
-				elseif string.byte(c) < 32 then
-					return nil
 				else
-					table.insert(parts, c)
-					i += 1
+					return fail("a text in quotes has a new line or another control letter in it: write it `\\n`", i)
 				end
 			end
 		end
 		function value()
 			space()
 			local c = string.sub(text, at, at)
+			if c == "{" or c == "[" then
+				depth += 1
+				if depth > DEEPEST then
+					return fail("it's nested more than " .. DEEPEST .. " deep")
+				end
+			end
 			if c == "{" then
 				at += 1
-				local map = {}
+				local map, names = {}, {}
 				space()
 				if string.sub(text, at, at) == "}" then
 					at += 1
-					return setmetatable({ map = map }, OBJECT)
+					depth -= 1
+					return setmetatable({ map = map, names = names }, OBJECT)
 				end
 				while true do
 					space()
 					if string.sub(text, at, at) ~= '"' then
+						return fail("an object's names are written in double quotes, like `\"hp\": 10`, but " .. found())
+					end
+					local name_at = at
+					local k = str()
+					if k == nil then
 						return nil
 					end
-					local k = str()
-					if k == nil or map[k] ~= nil then
-						return nil
+					if map[k] ~= nil then
+						return fail("the name " .. json_text(k) .. " is in one object twice", name_at)
 					end
 					space()
 					if string.sub(text, at, at) ~= ":" then
-						return nil
+						return fail("a `:` should come after " .. json_text(k) .. ", but " .. found())
 					end
 					at += 1
 					local v = value()
@@ -305,14 +362,17 @@ do
 						return nil
 					end
 					map[k] = v
+					table.insert(names, k)
 					space()
 					local next = string.sub(text, at, at)
-					at += 1
 					if next == "}" then
-						return setmetatable({ map = map }, OBJECT)
+						at += 1
+						depth -= 1
+						return setmetatable({ map = map, names = names }, OBJECT)
 					elseif next ~= "," then
-						return nil
+						return fail("a `,` or `}` should come next, but " .. found())
 					end
+					at += 1
 				end
 			elseif c == "[" then
 				at += 1
@@ -320,6 +380,7 @@ do
 				space()
 				if string.sub(text, at, at) == "]" then
 					at += 1
+					depth -= 1
 					return setmetatable(list, LIST)
 				end
 				while true do
@@ -330,12 +391,14 @@ do
 					table.insert(list, v)
 					space()
 					local next = string.sub(text, at, at)
-					at += 1
 					if next == "]" then
+						at += 1
+						depth -= 1
 						return setmetatable(list, LIST)
 					elseif next ~= "," then
-						return nil
+						return fail("a `,` or `]` should come next, but " .. found())
 					end
+					at += 1
 				end
 			elseif c == '"' then
 				return str()
@@ -349,17 +412,37 @@ do
 				at += 4
 				return JNULL
 			end
-			local number = string.match(text, "^-?%d+%.?%d*[eE]?[-+]?%d*", at)
-			if number == nil then
-				return nil
+			-- A number, written as JSON writes them: -12, 0.5, 3e8.
+			local number = string.match(text, "^-?%d+", at)
+			if number ~= nil then
+				if string.match(number, "^-?0%d") then
+					return fail("a number doesn't start with 0 unless it's 0 or 0.something, but " .. found())
+				end
+				local point = string.match(text, "^%.%d+", at + #number)
+				if point then
+					number ..= point
+				elseif string.sub(text, at + #number, at + #number) == "." then
+					return fail("a number's `.` has digits after it, like `2.0`, but " .. found())
+				end
+				local power = string.match(text, "^[eE][-+]?%d+", at + #number)
+				if power then
+					number ..= power
+				end
+				at += #number
+				return tonumber(number)
 			end
-			at += #number
-			return tonumber(number)
+			if c == "" then
+				return fail("a value should come next, but the text ends")
+			end
+			return fail("a value (a number, text in quotes, true, false, null, a list or an object) should come next, but " .. found())
 		end
 		local v = value()
+		if v == nil then
+			return nil, why, where
+		end
 		space()
 		if at <= #text then
-			return nil
+			return nil, "the value ends before the text does: after it, " .. found(), at
 		end
 		return v
 	end
@@ -911,4 +994,9 @@ do
 			stop('The save "' .. name .. '" couldn\'t be deleted: ' .. problem)
 		end
 	end
+
+	SAVING.parse, SAVING.JNULL, SAVING.LIST, SAVING.OBJECT = parse, JNULL, LIST, OBJECT
+	SAVING.json_text, SAVING.shape_kinds, SAVING.whole = json_text, shape_kinds, whole
+	SAVING.kept_as, SAVING.fields_of, SAVING.shown_of = kept_as, fields_of, shown_of
+	SAVING.made_from, SAVING.put_back = made_from, put_back
 end

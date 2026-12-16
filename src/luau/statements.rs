@@ -1,7 +1,9 @@
 //! Writing statements, blocks and methods as Luau.
 
 use super::{luau_text, Writer, MOST_HANDED, ROOM_BLOCKS};
-use crate::ast::{shown, Block, Declare, Expr, LoopKind, Method, StateDef, Statement, When};
+use crate::ast::{
+    shown, Block, Declare, Expr, ExprKind, LoopKind, Method, StateDef, Statement, When,
+};
 
 impl Writer {
     /// A method at the top of the file: it ends the piece of top-level code before it, and
@@ -167,14 +169,19 @@ impl Writer {
             }
             Statement::Declare(d) => {
                 self.note_variable(line, &d.name, &d.ty);
+                self.reading_into = json_read(&d.value).then(|| d.name.clone());
                 let text = self.declare(d);
                 self.put(line, &text);
             }
             Statement::Set { .. } | Statement::Call(_) => {
+                if let Statement::Set { name, value, .. } = statement {
+                    self.reading_into = json_read(value).then(|| name.clone());
+                }
                 let text = self.change(statement);
                 self.put(line, &text);
             }
             Statement::SetField { target, value, .. } => {
+                self.reading_into = json_read(value).then(|| shown(target));
                 let text = self.set_field(target, value);
                 self.put(line, &text);
             }
@@ -410,4 +417,10 @@ fn option_paths(outer: &str, options: &[crate::ast::OptionDef], out: &mut Vec<St
         out.push(path.clone());
         option_paths(&path, &option.inner, out);
     }
+}
+
+/// Whether a value is `Json.read(text)` itself, whose warning can name where it goes.
+fn json_read(value: &Expr) -> bool {
+    matches!(&value.kind, ExprKind::Tool { of, name, args }
+        if matches!(of.kind, ExprKind::Library("Json")) && name == "read" && args.len() == 1)
 }

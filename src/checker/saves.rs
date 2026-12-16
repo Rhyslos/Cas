@@ -249,7 +249,7 @@ impl Checker<'_> {
     fn unsaved_hint(&mut self, pos: Pos, value: &Expr, module: &str) {
         let mut nothing: Vec<String> = Vec::new();
         let mut empty: Vec<String> = Vec::new();
-        self.unsaved_fields(module, "", &mut nothing, &mut empty, 0);
+        self.unsaved_fields(module, "", &mut nothing, &mut empty, false, 0);
         if nothing.is_empty() && empty.is_empty() {
             return;
         }
@@ -293,26 +293,35 @@ impl Checker<'_> {
 
     /// The fields of `module` (and of its parts, after `prefix`) that hold modules: `nothing`
     /// those that come back as nothing, `empty` arrays and grids, which come back empty.
-    fn unsaved_fields(
+    /// Leaves out private fields with `public_only`, as `Json.write` does.
+    pub(super) fn unsaved_fields(
         &self,
         module: &str,
         prefix: &str,
         nothing: &mut Vec<String>,
         empty: &mut Vec<String>,
+        public_only: bool,
         depth: usize,
     ) {
         if depth > 20 {
             return;
         }
         for f in self.all_fields(module) {
-            if f.is_static || f.state || f.kept {
+            if f.is_static || f.state || f.kept || (public_only && f.private) {
                 continue;
             }
             let name = format!("{prefix}{}", f.name);
             match &f.ty {
                 Type::Module(part) if f.part => {
                     let part = part.to_string();
-                    self.unsaved_fields(&part, &format!("{name}."), nothing, empty, depth + 1);
+                    self.unsaved_fields(
+                        &part,
+                        &format!("{name}."),
+                        nothing,
+                        empty,
+                        public_only,
+                        depth + 1,
+                    );
                 }
                 Type::Module(_) | Type::BlueprintOf(..) => nothing.push(name),
                 Type::Array(_) | Type::Grid(_) if holds_modules(&f.ty) => empty.push(name),
@@ -432,7 +441,7 @@ pub fn bad_name_message(name: &str) -> String {
 }
 
 /// Whether a type is or holds modules, or might (a plain `Array`'s items could be anything).
-fn holds_modules(ty: &Type) -> bool {
+pub(super) fn holds_modules(ty: &Type) -> bool {
     match ty {
         Type::Module(_) | Type::BlueprintOf(..) | Type::Any => true,
         Type::Array(item) | Type::Grid(item) => holds_modules(item),

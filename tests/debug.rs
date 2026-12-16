@@ -854,3 +854,25 @@ fn breakpoints_in_a_library_and_a_filled_in_module() {
     let (_, s) = s.finish();
     assert_eq!(s.printed, "added 1\n");
 }
+
+#[test]
+fn a_warning_is_its_own_message_and_pauses_nothing() {
+    let mut s = Session::new("debug/warning.cas", false);
+    s.start();
+    let warning = s.until("warning");
+    assert_eq!(text(&warning, "file"), "debug/warning.cas");
+    assert_eq!(line(&warning), 3);
+    assert_eq!(
+        text(&warning, "message"),
+        "Json.read gave nothing: `price` should be a whole number (int), but the text has \
+         \"ten\". Check the text, or ask `is got != nothing?` before using it."
+    );
+    let ended = s.until("ended");
+    // A warning isn't a problem: the run ends with 0, and nothing paused.
+    assert_eq!(ended.get("code").and_then(Json::count), Some(0));
+    assert!(!s
+        .heard
+        .iter()
+        .any(|m| ["paused", "problem"].contains(&text(m, "event"))));
+    assert_eq!(s.printed, "nothing\ncarried on\n");
+}

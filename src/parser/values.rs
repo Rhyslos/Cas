@@ -37,7 +37,7 @@ pub fn unexpected(t: &Token) -> Option<String> {
 
 /// Cas's ready-made tool boxes, used with a `.` after them: `Maths.sqrt(16)`.
 pub const LIBRARIES: &[&str] = &[
-    "Maths", "Random", "Vector2", "Vector3", "Rotation", "Grid", "Colour", "Color", "Save",
+    "Maths", "Random", "Vector2", "Vector3", "Rotation", "Grid", "Colour", "Color", "Save", "Json",
 ];
 
 impl<'t> Parser<'t, '_> {
@@ -537,6 +537,9 @@ impl<'t> Parser<'t, '_> {
                             .to_string(),
                         "Save" => "`Save` holds the tools for saving, used after a `.`: \
                                    `Save.write(\"slot1\", progress);`."
+                            .to_string(),
+                        "Json" => "`Json` holds the tools for turning values into JSON text and \
+                                   back, used after a `.`: `string text: Json.write(hero);`."
                             .to_string(),
                         "Grid" => "`Grid` is a type. A grid is made with `Grid.filled(width, \
                                    height, start)`: `Grid(int) tiles: Grid.filled(20, 10, 0);`."

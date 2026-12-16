@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "cas": "0.35.0",
+  "cas": "0.36.0",
   "file": "main.cas",
   "files": ["main.cas", "enemies.cas"],
   "definitions": [

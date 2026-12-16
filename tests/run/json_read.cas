@@ -1,0 +1,125 @@
+-- Json.read (0.36): text read back as the type of the place it goes. Everything written
+-- reads back equal (arrays and grids, which `==` compares as the same one, compared by
+-- their text); web-style text with extra names, missing names and nulls reads too.
+state Mood = [Calm, Awake [Wary, Bold]];
+data Spot { Vector2 at; string label; }
+data Progress {
+    int level;
+    float coins;
+    bigInt score;
+    bool won;
+    Mood mood;
+    Vector3 at;
+    Rotation facing;
+    Colour tint;
+    key favourite;
+    Spot spot;
+    string note;
+    Array(int) scores;
+}
+module Door { int strength: 3; }
+module Goblin { int hp: 2; }
+module Ogre like Goblin { int size: 4; }
+assembly Hero {
+    int hp: 10;
+    private int secret: 4;
+    lock string name: "Ann";
+    float speed: 2.5;
+    Door front;
+    Goblin target: nothing;
+    Array(Goblin) foes: [];
+    Blueprint(Goblin) spawns: Goblin;
+    Array(string) bag: ["rope"];
+    state: Mood.Calm;
+    init {
+        print("hero made");
+    }
+    enter Awake {
+        print("awake!");
+    }
+}
+
+print("--- round trips");
+Progress p: {
+    level: 3, coins: 2.5, score: 1234567890123456789012, won: false,
+    mood: Mood.Awake.Bold, at: [1, -2, 3.25], facing: [0, 90, 0], tint: [1, 0.5, 0, 1],
+    favourite: Mood.Calm, spot: { at: [4, 5], label: "home" }, note: nothing, scores: [5, 6]
+};
+Progress p2: Json.read(Json.write(p));
+print(p2 == p, p2);
+Array(int) list: [10, 20, 30, 40];
+list.remove(key: 1);
+Array(int) list2: Json.read(Json.write(list));
+print(Json.write(list2) == Json.write(list), list2);
+Array(float) prices: ["sword": 3, "apple": 0.5];
+Array(float) prices2: Json.read(Json.write(prices));
+print(Json.write(prices2) == Json.write(prices), prices2);
+Array(int) stock: [Mood.Calm: 1, Mood.Awake.Wary: 2, 7: 3];
+Array(int) stock2: Json.read(Json.write(stock));
+print(Json.write(stock2) == Json.write(stock), stock2);
+Grid(int) g: Grid.filled(3, 2, 0);
+g[2, 1]: 5;
+Grid(int) g2: Json.read(Json.write(g));
+print(Json.write(g2) == Json.write(g), g2.width(), g2.height(), g2[2, 1]);
+Array(Array(Spot)) nested: [[{ at: [1, 2], label: "a" }], [], [nothing]];
+Array(Array(Spot)) nested2: Json.read(Json.write(nested));
+print(Json.write(nested2) == Json.write(nested), nested2);
+Blueprint(Goblin) b: Ogre;
+Blueprint(Goblin) b2: Json.read(Json.write(b));
+print(b2, b2 == b);
+Mood m: Json.read(Json.write(Mood.Awake.Wary));
+print(m);
+string odd: "Hi \"you\"\n é \\ ✓";
+string odd2: Json.read(Json.write(odd));
+print(odd2 == odd);
+float tiny: 0.1;
+float tiny2: Json.read(Json.write(tiny));
+print(tiny2 == tiny, tiny2);
+
+print("--- modules");
+Hero h: new Hero { hp: 7, speed: 4, spawns: Ogre, target: new Goblin };
+h.foes.add(new Goblin);
+h.front.strength: 9;
+h.bag.add("lamp");
+string text: Json.write(h);
+Hero back: Json.read(text);
+print(back.hp, back.name, back.speed, back.front.strength, back.target, back.foes.count());
+print(back.spawns, back.bag, back.state, back == h);
+Ogre o: Json.read('\{"hp": 5, "size": 9\}');
+print(o.hp, o.size);
+Goblin asGoblin: Json.read('\{"hp": 5, "size": 9\}');
+print(asGoblin like Ogre, asGoblin.hp);
+
+print("--- web-style text");
+Spot spot: Json.read('\{"label": "inn", "id": 17, "tags": ["x", \{"y": null\}]\}');
+print(spot);
+Hero web: Json.read(' \{ "name": "Bo", "hp": null, "state": "Awake.Wary", "extra": true \} ');
+print(web.name, web.hp, web.speed, web.state);
+Array(int) nums: Json.read('[1, 2.0, -3, null, 4e2]');
+print(nums);
+Array(int) byId: Json.read('\{"1001": 5, "-2": 6, "007": 7, "x": 8\}');
+print(byId);
+Grid(string) map: Json.read('[["a", "b"], ["c", null]]');
+print(map.width(), map.height(), map[0, 1], map[1, 1]);
+Colour noAlpha: Json.read('\{"r": 0.2, "g": 0.4, "b": 0.6\}');
+print(noAlpha);
+bigInt fromNumber: Json.read('12345');
+print(fromNumber);
+string unicode: Json.read('"caf\\u00e9 \\ud83d\\ude00"');
+print(unicode);
+int nothingHere: Json.read('null');
+print(nothingHere);
+
+print("--- put back into a module");
+single module Game {
+    float volume: 1;
+    string player: "Ann";
+    Goblin pet: nothing;
+    Mood mood: Mood.Calm;
+}
+Game.pet: new Goblin;
+Json.read('\{"volume": 0.5, "pet": null, "unknown": 1\}', Game);
+print(Game.volume, Game.player, Game.pet != nothing);
+Json.read('\{"speed": 9, "name": "Bo"\}', h);
+print(h.speed, h.name, h.hp);
+end

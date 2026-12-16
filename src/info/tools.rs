@@ -45,7 +45,7 @@ const fn boxed(
 
 /// Every tool, grouped by what it's used on: `int`, `float`, `string`, `Array`, `Grid`,
 /// `Vector2`, `Vector3`, `Rotation`, `Colour`, `Timer`, `Cooldown`, `Task`, `Tween`, `Spring`,
-/// a game's own `Random`, and the tool boxes `Maths`, `Random`, `Save`, `Vector2`, `Vector3`,
+/// a game's own `Random`, and the tool boxes `Maths`, `Random`, `Save`, `Json`, `Vector2`, `Vector3`,
 /// `Rotation`, `Grid`, `Colour` and `Ease` (used by name, as in `Maths.sqrt(16)`; those have
 /// `"box": true` in the JSON).
 #[rustfmt::skip]
@@ -180,6 +180,8 @@ pub const TOOLS: &[Tool] = &[
     boxed("Save", "read", "method T read(string name)", "the value kept under that name, or nothing"),
     boxed("Save", "has", "method bool has(string name)", "whether there's a save of that name"),
     boxed("Save", "delete", "method delete(string name)", "removes that save"),
+    boxed("Json", "write", "method string write(T value)", "the value as JSON text, for data files, settings, mods and the web"),
+    boxed("Json", "read", "method T read(string text)", "the JSON text read as the type of the place it goes, or nothing (with a warning) when it doesn't fit; `Json.read(text, Game);` puts it into a module already made"),
     boxed("Vector3", "up", "Vector3 up", "the direction up, length 1"),
     boxed("Vector3", "forward", "Vector3 forward", "the direction forward, length 1"),
     boxed("Vector3", "right", "Vector3 right", "the direction right, length 1"),

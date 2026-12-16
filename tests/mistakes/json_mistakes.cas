@@ -1,0 +1,33 @@
+-- Json's mistakes (0.36), each with the fix.
+ability Hittable { method hit(); }
+module Goblin can Hittable { int hp: 2; method hit() { } }
+single module Game { float volume: 1; }
+data Item { string name; }
+Goblin g: new Goblin;
+Hittable h: g;
+Array scraps: [1, "a"];
+Array(Goblin) goblins: [];
+Timer t: nothing;
+
+string a: Json.write();
+string b: Json.write(g, g);
+string c: Json.make(g);
+string d: Json.write(value: g);
+Json.write(g);
+string e: Json.write(scraps);
+string f: Json.write(scraps[0]);
+string i: Json.write(goblins);
+string j: Json.write(t);
+string k: Json.write([g: 1]);
+Goblin l: Json.read();
+Json.read("\{\}");
+int m: Json.read(5);
+Game n: Json.read("\{\}");
+Hittable o: Json.read("\{\}");
+Array(Goblin) p: Json.read("[]");
+Array q: Json.read("[]");
+Json.read("\{\}", 5);
+int r: Json.read("\{\}", g);
+Timer s: Json.read("1");
+string u: Json;
+end

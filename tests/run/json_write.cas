@@ -1,0 +1,111 @@
+-- Json.write (0.36): every kind of value as compact JSON text.
+state Mood = [Calm, Awake [Wary, Bold]];
+data Spot { Vector2 at; string label; }
+data Progress {
+    int level;
+    float coins;
+    bigInt score;
+    bool won;
+    Mood mood;
+    Vector3 at;
+    Rotation facing;
+    Colour tint;
+    key favourite;
+    Spot spot;
+    string note;
+    Array(int) scores;
+}
+module Door { int strength: 3; }
+module Goblin { int hp: 2; }
+module Ogre like Goblin { int size: 4; }
+assembly Hero {
+    int hp: 10;
+    private int secret: 4;
+    lock string name: "Ann";
+    static int count: 0;
+    float speed: 2.5;
+    Door front;
+    private Door back;
+    Goblin target: nothing;
+    Array(Goblin) foes: [];
+    Grid(Goblin) map: Grid.filled(2, 2, nothing);
+    Blueprint(Goblin) spawns: Ogre;
+    Cooldown rest: 2;
+    Timer alarm: nothing;
+    state: Mood.Calm;
+}
+
+print("--- plain values");
+print(Json.write(3));
+print(Json.write(-12));
+print(Json.write(2.5));
+print(Json.write(3.0));
+print(Json.write(0.1));
+print(Json.write(100000000000000000000.0));
+bigInt big: 123456789012345678901234567890;
+print(Json.write(big));
+print(Json.write(true), Json.write(false));
+print(Json.write("Hi \"you\"\né \\ done"));
+print(Json.write(nothing));
+int none: nothing;
+print(Json.write(none));
+
+print("--- vectors, rotations and colours");
+Vector2 v2: [1, -2.5];
+Vector3 v3: [1, 2, 3];
+Rotation r: [0, 90, 0];
+Colour c: [1, 0.5, 0];
+Colour sky: "#87ceeb";
+print(Json.write(v2));
+print(Json.write(v3));
+print(Json.write(r));
+print(Json.write(c));
+print(Json.write(sky));
+
+print("--- options and blueprints");
+print(Json.write(Mood.Calm));
+print(Json.write(Mood.Awake.Wary));
+Blueprint(Goblin) b: Ogre;
+print(Json.write(b));
+
+print("--- data blocks");
+Progress p: {
+    level: 3, coins: 2.5, score: 1234567890123456789012, won: false,
+    mood: Mood.Awake.Bold, at: [1, -2, 3.25], facing: [0, 90, 0], tint: [1, 0.5, 0, 1],
+    favourite: "sword", spot: { at: [4, 5], label: "home" }, note: nothing, scores: [5, 6]
+};
+print(Json.write(p));
+
+print("--- arrays");
+Array(int) list: [10, 20, 30];
+print(Json.write(list));
+list.remove(key: 1);
+print(Json.write(list));
+Array(int) empty: [];
+print(Json.write(empty));
+Array(float) prices: ["sword": 3, "apple": 0.5];
+print(Json.write(prices));
+Array(int) stock: [Mood.Calm: 1, Mood.Awake.Wary: 2];
+print(Json.write(stock));
+Array(Array(string)) rows: [["a", "b"], [], ["c"]];
+print(Json.write(rows));
+Array(Spot) spots: [{ at: [0, 0], label: "a" }, nothing];
+print(Json.write(spots));
+
+print("--- grids");
+Grid(int) g: Grid.filled(3, 2, 0);
+g[2, 1]: 5;
+print(Json.write(g));
+Grid(int) none2: Grid.filled(0, 0, 0);
+print(Json.write(none2));
+
+print("--- modules");
+Hero h: new Hero { hp: 7, target: new Goblin, spawns: Ogre };
+h.foes.add(new Goblin);
+print(Json.write(h));
+Goblin o: new Ogre;
+print(Json.write(o));
+Goblin gone: new Goblin;
+destroy gone;
+print(Json.write(gone));
+end

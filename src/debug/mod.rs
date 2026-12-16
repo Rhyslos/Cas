@@ -182,6 +182,10 @@ pub fn session_run(
         problem: Some({
             let (send, names, problems) = (send.clone(), names.clone(), problems.clone());
             Box::new(move |stop: Stop| {
+                if stop.is_warning() {
+                    send(warning_json(&names.borrow(), &stop));
+                    return;
+                }
                 problems.set(problems.get() + 1);
                 send(problem_json(&names.borrow(), &stop, false));
             })
@@ -958,6 +962,28 @@ fn write_json(value: &Json) -> String {
                 .join(", ")
         ),
     }
+}
+
+/// A warning as JSON for the editor (0.36): `{"event": "warning", "file", "line", "message"}`,
+/// the message without its `Warning: `, since the event says so.
+fn warning_json(names: &[String], stop: &Stop) -> String {
+    let Stop::Problem {
+        file,
+        line,
+        message,
+    } = stop
+    else {
+        return problem_json(names, stop, false);
+    };
+    Object::new()
+        .text("event", "warning")
+        .text("file", &names[(*file).min(names.len() - 1)])
+        .raw("line", &line.map_or("null".to_string(), |l| l.to_string()))
+        .text(
+            "message",
+            message.strip_prefix(crate::run::WARNING).unwrap_or(message),
+        )
+        .done()
 }
 
 /// A problem as JSON for the editor. `stopped` says whether it stopped the whole program (with

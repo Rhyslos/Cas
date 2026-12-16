@@ -1,0 +1,3 @@
+settings.cas, line 7: Warning: Json.read gave nothing: `volume` should be a number (float), but the text has "loud". Check the text, or ask `is got != nothing?` before using it.
+after the warning: nothing
+Settings { volume: 0.5, name: "Ann" }

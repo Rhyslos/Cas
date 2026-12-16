@@ -1,0 +1,30 @@
+--- round trips
+true Progress { level: 3, coins: 2.5, score: 1234567890123456789012, won: false, mood: Awake.Bold, at: [1.0, -2.0, 3.25], facing: [0.0, 90.0, 0.0], tint: [1.0, 0.5, 0.0, 1.0], favourite: Calm, spot: Spot { at: [4.0, 5.0], label: "home" }, note: nothing, scores: [5, 6] }
+true [0: 10, 2: 30, 3: 40]
+true ["sword": 3.0, "apple": 0.5]
+true [Calm: 1, Awake.Wary: 2, 7: 3]
+true 3 2 5
+true [[Spot { at: [1.0, 2.0], label: "a" }], [], [nothing]]
+Ogre true
+Awake.Wary
+true
+true 0.1
+--- modules
+hero made
+7 Ann 4.0 9 nothing 0
+Ogre ["rope", "lamp"] Calm false
+5 9
+false 5
+--- web-style text
+Spot { at: nothing, label: "inn" }
+Bo nothing 2.5 Awake.Wary
+[1, 2, -3, nothing, 400]
+[1001: 5, -2: 6, "007": 7, "x": 8]
+2 2 c nothing
+[0.2, 0.4, 0.6, 1.0]
+12345
+café 😀
+nothing
+--- put back into a module
+0.5 Ann true
+9.0 Bo 7

@@ -1,0 +1,11 @@
+strict;
+-- With `strict;`, a problem stops the whole program, but a warning stops nothing (0.36):
+-- Json.read given broken text in another file gives nothing, the warning names that file,
+-- and the program goes on to its end.
+import Settings, load from "settings";
+
+Settings s: load('\{"volume": "loud"\}');
+print("after the warning:", s);
+Settings t: load('\{"volume": 0.5, "name": "Ann", "extra": [1, 2]\}');
+print(t);
+end

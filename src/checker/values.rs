@@ -1925,6 +1925,9 @@ impl Checker<'_> {
             if let ExprKind::Library("Save") = of.kind {
                 return self.save_call(e, as_value, expect);
             }
+            if let ExprKind::Library("Json") = of.kind {
+                return self.json_call(e, as_value, expect);
+            }
             if let ExprKind::Library(lib) = of.kind {
                 return self.library_call(e, lib, expect, as_value);
             }
