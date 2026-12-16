@@ -78,7 +78,9 @@ do
 		if t.stopped or t.done then
 			return 0
 		end
-		return math.max(0, t.due - W.now)
+		-- Held, its time stands where it was when the hold began.
+		local since = t.module and W.held[t.module]
+		return math.max(0, t.due - (since or W.now))
 	end
 
 	-- A timer's time has come: its block runs, and `every` sets its next time.
@@ -387,6 +389,7 @@ do
 			blend = BLEND[kind],
 			seq = W.next_seq(),
 			parent = W.here,
+			module = module,
 			ended = tween_ended,
 		}, Tween)
 		here[key] = tw
@@ -448,6 +451,68 @@ do
 	end
 
 	-------------------------------------------------------------------------------------------
+	-- Holding a module still (for hosts, since 0.34): its time stands still. Its `update`
+	-- doesn't run, its tweens don't slide, and its timers, waiting code and `wait { … }` don't
+	-- come due, until it's let go; then they carry on as if no time had passed for it. It still
+	-- hears events, and its methods still run when called.
+
+	-- Each module held, with the time the hold began.
+	W.held = setmetatable({}, { __mode = "k" })
+	-- Each held module's timers and waiting code that came due while it was held.
+	W.parked = setmetatable({}, { __mode = "k" })
+
+	-- Moves `m`'s things due at a time on by `shift` seconds: those in the heap, those parked,
+	-- and its time limits on questions; then puts the heap in order again.
+	local function shift_times(m, shift: number)
+		local entries = W.timed
+		for _, item in W.parked[m] or {} do
+			table.insert(entries, item)
+		end
+		W.parked[m] = nil
+		W.timed = {}
+		for _, item in entries do
+			local thing = item[3]
+			if thing.module == m then
+				item[1] += shift
+				if item[4] == nil then
+					thing.due = item[1]
+				end
+			end
+			W.push_entry(item)
+		end
+		for _, w in W.conds do
+			if w.due ~= nil and w.task.module == m then
+				w.due += shift
+			end
+		end
+	end
+
+	-- `V.hold(m, true)` holds the module `m` still; `V.hold(m, false)` lets it go. Holding one
+	-- already held, or letting go of one that isn't, changes nothing.
+	function V.hold(m, held: boolean)
+		local meta = if type(m) == "table" then getmetatable(m) else nil
+		if not (meta and rawget(meta, "__module") == true and rawget(meta, "__static") ~= m) then
+			V.stop("`hold` holds one of the program's modules still, and was given something else. Give it a module, like one `Hosted::attach` gave back.")
+		end
+		if held then
+			if W.held[m] == nil then
+				W.held[m] = W.now
+			end
+		else
+			local since = W.held[m]
+			if since ~= nil then
+				W.held[m] = nil
+				shift_times(m, W.now - since)
+			end
+		end
+	end
+
+	-- Whether `m` is held still.
+	function V.module_held(m): boolean
+		return W.held[m] ~= nil
+	end
+
+	-------------------------------------------------------------------------------------------
 	-- The frame loop
 
 	local frame
@@ -505,7 +570,7 @@ do
 		local tweens = W.tweens
 		for i = 1, #tweens do
 			local tw = tweens[i]
-			if not (tw.stopped or tw.done) and tw.seq <= cutoff then
+			if not (tw.stopped or tw.done) and tw.seq <= cutoff and not (tw.module and W.held[tw.module]) then
 				local ok, err = pcall(slide, tw, delta)
 				if not ok then
 					if V.strict or err == W.QUIT then
@@ -528,7 +593,7 @@ do
 		if old_update then
 			for i = 1, count do
 				local m = updaters[i]
-				if not V.gone(m) then
+				if not V.gone(m) and not W.held[m] then
 					local f, path = W.update_for(m)
 					if f then
 						W.piece(m, W.update_scope(m, path), f, m)
@@ -539,9 +604,10 @@ do
 		else
 			local ready = W.ready
 			local no_option = W.no_option
+			local held = W.held
 			for i = 1, count do
 				local m = updaters[i]
-				if m.__gone ~= true then
+				if m.__gone ~= true and not held[m] then
 					local f, path
 					local cache = rawget(getmetatable(m), "__found")
 					local found = cache and cache[rawget(m, "v_state") or no_option]
@@ -572,7 +638,16 @@ do
 		while heap[1] and heap[1][1] <= W.now + EPS and heap[1][2] <= cutoff do
 			local item = W.pop()
 			local thing, wait = item[3], item[4]
-			if wait == nil then
+			local owner = thing.module
+			if owner and W.held[owner] then
+				-- Its module is held: it waits, its time standing still, until it's let go.
+				local parked = W.parked[owner]
+				if parked == nil then
+					parked = {}
+					W.parked[owner] = parked
+				end
+				table.insert(parked, item)
+			elseif wait == nil then
 				if not (thing.stopped or thing.done) then
 					fire(thing, item)
 				end
@@ -594,6 +669,11 @@ do
 				continue
 			end
 			local yes = false
+			if t.module and W.held[t.module] then
+				-- Held: the question isn't asked, and its time limit stands still.
+				table.insert(W.conds, w)
+				continue
+			end
 			if w.seq <= cutoff then
 				local ok, answer = pcall(w.question)
 				if not ok then

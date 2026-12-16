@@ -362,6 +362,28 @@ impl Hosted {
         sent.map_err(|e| self.problem(e))
     }
 
+    /// Holds `module`, one of the program's modules ([`Module::table`]), still (`held` true),
+    /// or lets it go (`held` false): while held, its time stands still. Its `update` doesn't
+    /// run, its tweens don't slide, and its timers, waiting code and `wait { … }` don't come
+    /// due; let go, they carry on as if no time had passed for it. It still hears events, and
+    /// its methods still run when called. Holding one already held, or letting go of one that
+    /// isn't, changes nothing. Anything but a module is a `Stop::Problem`. Since 0.34.
+    pub fn hold(&self, module: &Table, held: bool) -> Result<(), Stop> {
+        let ran = (|| -> mlua::Result<()> {
+            let hold: Function = self.helpers.get("hold")?;
+            hold.call((module, held))
+        })();
+        ran.map_err(|e| self.problem(e))
+    }
+
+    /// Whether `module` is held still ([`Hosted::hold`]).
+    pub fn is_held(&self, module: &Table) -> bool {
+        self.helpers
+            .get::<Function>("module_held")
+            .and_then(|f| f.call::<bool>(module))
+            .unwrap_or(false)
+    }
+
     /// Links `sender`'s event called `event` to `receiver`'s method called `method`, exactly as
     /// `link` written in the receiver's code does: from now on, each time `sender` sends the
     /// event, the method runs on `receiver` with what it carries. Each end is one of the

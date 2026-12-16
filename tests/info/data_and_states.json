@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "veer": "0.33.0",
+  "veer": "0.34.0",
   "file": "data_and_states.vr",
   "files": ["data_and_states.vr"],
   "definitions": [

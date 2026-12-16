@@ -203,6 +203,28 @@ game.unlink(id);
 - **Linking what's linked already changes nothing,** as in Veer, and the id given for it then cuts nothing the game's code made.
 - **Through a reload,** each of the host's links is kept while its event and method still fit (a method made `async`, or no longer, is taken up). One that doesn't fit any more is cut, and the reload's [`Report`](#putting-new-code-in-while-the-game-runs) says which and why in **`report.links`**, each a `LinkDropped { id, message }` whose message is the very one `link` would refuse it with now, ready for the engine to show.
 
+## Holding a module still
+
+Since 0.34 (decision 201), a host can hold one of the program's modules still while the rest goes on: a game holding its world's things still while a conversation, a menu or its screens run.
+
+```rust
+game.hold(goblin.table(), true)?;   // its time stands still
+game.hold(goblin.table(), false)?;  // it carries on where it stopped
+assert!(!game.is_held(goblin.table()));
+```
+
+```lua
+V.hold(goblin, true)
+V.module_held(goblin)
+```
+
+- **While held, its time stands still:** its `update` doesn't run, its tweens don't slide, and its timers (`after`, `every`), its waiting code (`wait 2;`, `await`ed tasks' waits) and its `wait { … }` don't come due; a `wait { … }`'s question isn't asked and its time limit doesn't run out.
+- **Let go, everything carries on as if no time had passed for it:** a timer due half a second after the hold began fires half a second after it's let go. `timer.left()` stays where it was meanwhile.
+- **It still hears events, and its methods still run when called,** by the host or by other code; waiting code they start belongs to it, and stands still with it.
+- **Cooldowns aren't held:** they count the game's own time.
+- **Holding one already held, or letting go of one that isn't, changes nothing.** Anything but one of the program's modules (a stand-in, a plain table) is a `Stop::Problem`; from Luau, a problem at the caller's line. Holding is per module: a module made by a held one isn't held, and the host holds what it means to.
+- Nothing is saved about holds: the host holds again after loading, as it knows why.
+
 ## Sending a thing's event
 
 A host often knows first that something happened to one of its things: an entity landed, a clip's frame came. Since 0.20.3 it sends the thing's own event, written in its library (`event Landed();`, `event Frame(FrameEvent which);` in `Entity`), as if the thing's code had sent it, and the game's code hears it through `link entity.Landed: landed;` as any event.
