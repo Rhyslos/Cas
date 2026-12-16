@@ -81,7 +81,10 @@ impl Writer {
         }
         out.push(')');
         match (c, start) {
-            (Some(c), Some(start)) => format!("(function({c}) return {out} end)({start})"),
+            (Some(c), Some(start)) => format!(
+                "({}function({c}) return {out} end)({start})",
+                self.native_if_hot()
+            ),
             _ => out,
         }
     }

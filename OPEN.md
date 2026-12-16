@@ -856,6 +856,18 @@ Building the project lead's decisions 194 and 195 (2026-12-11): comments over se
 - **A vector's name in its message** is the vector as the program wrote it (`ship.pos`, `[1, 1]`); the fix `ship.pos.y: 0;` is shown only for a name that can be given a value. Which vector is named, when both hold `nothing`, follows the order Luau works the sum out in (`b` first in `a + b * 2`). `perpendicular` is covered too, and a tween's vector, which the runtime uses itself, is "this vector". (0.32)
 - **Spring.follow checks a vector only where it would do maths on it,** so a `follow` with a `delta` of 0 still gives back the value it was handed, as before. (0.32)
 
+### Made in 0.33
+
+Building decision 200 (2026-12-16): only the code that runs often made native, and reloads making again only what changed. Each below is Claude's choice where the brief left a gap.
+
+- **What counts as running often:** methods (a module's and at the top of a file, linked ones among them), `update`, `enter` and `exit`, every block made on the spot (a timer's `after` and `every`, a rule like `e => e.hp > 0`, a method kept as a value), the question a `wait { is hp <= 0? }` asks every frame, and a tween's getting and setting of its value. The little functions Veer writes inside code to give a long value room of its own, or for `try` and `??`, follow the code around them. (0.33)
+- **Setting up isn't:** `init`, a module's fields' starting values (`__own`), its tables (`__about`, `__fields`, links), states, data blocks' shapes, `test` blocks, and the code that starts the program. `init` and fields' starting values run once for each module made, which a game making many bullets does often; measured on the `game` speed program, which makes bullets all the time, the frame took the same. (0.33)
+- **A piece of the top of a file with a loop in it is made native,** as Luau itself chooses for a whole file: a loop at the top of a file may run for long (`tests/speed` has several). A piece without one runs once and isn't. (0.33)
+- **A piece of a program with nothing that runs often** (the start and end of a program of several files, or a file of setting up only) is given an empty function marked native on its first line as it loads, rather than turning native code off for it: Luau makes only that native, the line numbers stay the same, and a host that turned native code off (`game.lua().enable_jit(false)`) still gets plain Luau, as before. (0.33)
+- **On a reload, a file whose Luau is exactly what was loaded last time isn't made again:** the function Luau made from it then is run again, which does what loading the same text again does. The only difference Luau could show is that a method written with nothing changing around it may be the very same function as before rather than a copy of it, which nothing in Veer can tell apart: a method kept as a value is swapped for the new one either way, and a copy would do the same. Not when debugging, where nothing is native and each reload's pieces are numbered anew. (0.33)
+- **The first reload of a session still makes every file again,** as the code written for new code differs from the code a program starts with (it runs only new variables' starting values); from the second on, only the files that changed. Making the first reload's code the same as the start's would change what starting runs, so it was left. (0.33)
+- **The rest of a reload's time is translating the whole project again,** about 120 ms of 160 for 14,000 lines; translating only what changed is a bigger change, left for another time. (0.33)
+
 ## Set aside, to bring back if needed
 
 - **Allowed moves between a state's options** (decision 101). If they come back: `moves Door { Locked -> Shut; }`, beside the state like `attach`.

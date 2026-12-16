@@ -6,7 +6,9 @@ It follows [Lust 2](https://github.com/Rhyslos/Lust), but starts over: only what
 
 Veer programs are translated into [Luau](https://luau.org), the fast Lua made by Roblox, which runs them. The translator is written in Rust.
 
-## What works today (version 0.32.0)
+## What works today (version 0.33.0)
+
+Version 0.33 makes **big programs start and reload quicker, doing exactly the same** (decision 200, and the [changelog](CHANGELOG.md)): only the code that runs often (methods, `update`, `enter`, `exit`, timers, blocks made on the spot) is made native code, not the setting up, and a reload makes again only the files that changed. A 14,000-line game starts about a tenth quicker, and a changed method goes in in about 160 ms rather than 420, from the second reload on. Every method keeps its own guard, and nothing a program does or prints changes.
 
 Version 0.32 makes **Veer faster again, doing exactly the same**, from the speed review (decision 199, and the [changelog](CHANGELOG.md)): the runtime is made ready when Veer is built and its busiest helpers run as native code, loops read their arrays in the program's own code, destroying a module kept in a big array goes straight to it, `has` and `remove` by value compare plainly, `veer check` writes no Luau, and numbers and text are shown and compared quicker. A game's frame of 300 enemies went from 0.71 to 0.52 ms, and forty tests from 3.4 seconds to a quarter of one. It also **fixes a bug:** maths on a vector with `nothing` in a part now stops with a plain message naming the part and the line ("at's y is nothing, so at can't be added to. Give y a number first: `at.y: 0;`.") rather than Luau's own.
 

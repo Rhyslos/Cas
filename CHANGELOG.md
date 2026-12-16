@@ -2,6 +2,47 @@
 
 What each version of Veer added, newest first.
 
+## 0.33.0: big programs start and reload quicker
+
+Decision 200 (2026-12-16), the project lead's, on two conditions: it causes no issues, and it doesn't touch the method safety net. Nothing a program does or prints changes: the same output, the same mistakes and problems with the same words and lines, every method still guarded on its own (a problem stops only that method), and the debugger, hot reload's reports and kept values, hosts and saves as before.
+
+- **Only the code that runs often is made native code.** Since 0.30, the whole program was turned into the computer's own native code every time it started, setting up included, which took longer the bigger the program got (about 590 ms for 14,000 lines on a slow computer). Now only the code that runs often is: methods, `update`, `enter` and `exit`, timers' blocks and other blocks made on the spot, the question waiting code asks every frame, tweens, and pieces of the top of a file with a loop in them. Setting up (the rest of the top of a file, `init`, fields' starting values, modules' tables, states and data blocks) runs once and stays plain Luau. It's done by marking that code `@native` in the Luau Veer writes, which Luau reads as "make only these native". A program of 14,000 lines starts about a tenth quicker; frames run as fast as before.
+- **A reload makes again only the files that changed.** Before, every reload (saving in Ledger with `--reload`, or a host's `Hosted::reload`) turned every file of the project into Luau's bytecode and native code again. Now a file whose new Luau is exactly what was loaded last time runs what was made from it then, which does the very same. From the second reload of a session, changing one method in a 14,000-line game goes in in about 160 ms rather than 420; the first reload of a session still makes every file once, as new code is written a little differently from the code a program starts with. Most of what's left is translating the project again.
+- **`veer test`** makes less native code for each test too, as each test loads the program afresh.
+- **Tests:** `tests/native.rs` writes big programs (many files of modules with states, methods, `update`, `enter` and `exit`, events, timers and setting up) and runs them, every program in `tests/run` and `tests/projects`, problems in native and plain code, and a session of ten reloads, both ways: as now, and with every piece native and reloaded whole, as before (`veer::luau::native_everywhere`). They must print, stop and report exactly the same. `tests/speed.rs` checks that setting up is never marked, and its random programs written the old way are now also made native whole. `tools/speed/big.sh` times the big programs starting and reloading.
+
+Before and after, on big programs (`tools/speed/big.sh`; the first reload of a session, and the quickest after it; 2-core computer):
+
+| Program | Veer 0.32.0 | Veer 0.33.0 |
+| --- | ---: | ---: |
+| small (3371 lines): start | 126 ms | 113 ms |
+| small: reload one method (first / later) | 107 / 98 ms | 90 / 39 ms |
+| small: reload one file (first / later) | 110 / 98 ms | 93 / 40 ms |
+| small: a frame | 0.13 ms | 0.12 ms |
+| large (13466 lines): start | 502 ms | 454 ms |
+| large: reload one method (first / later) | 453 / 426 ms | 386 / 163 ms |
+| large: reload one file (first / later) | 423 / 421 ms | 408 / 161 ms |
+| large: a frame | 1.00 ms | 0.97 ms |
+
+The speed programs, the quickest of seven runs, with starting Veer:
+
+| Program | Veer 0.32.0 | Veer 0.33.0 |
+| --- | ---: | ---: |
+| arithmetic | 82 ms | 81 ms |
+| arrays | 140 ms | 141 ms |
+| events | 371 ms | 374 ms |
+| game | 251 ms | 246 ms |
+| methods | 211 ms | 213 ms |
+| mixed | 256 ms | 258 ms |
+| movement | 236 ms | 205 ms |
+| states | 416 ms | 414 ms |
+| timers | 197 ms | 198 ms |
+| vectors | 64 ms | 63 ms |
+
+These differ by no more than the noise between runs (a few milliseconds either way).
+
+**Changing your code:** nothing needs changing. Hosts: nothing needs changing either (docs/host-api.md, "Changed in 0.33").
+
 ## 0.32.0: faster again, from the speed review, and plain messages for vectors with nothing in a part
 
 Decision 199 (2026-12-12), the project lead's: the speed review's nine findings, all approved, and one bug fixed. Apart from the bug fix, nothing a program does or prints changes: the same output, the same mistakes and problems with the same words and lines, and the debugger, hot reload, hosts and saves as before.

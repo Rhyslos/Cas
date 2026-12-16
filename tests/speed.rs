@@ -177,18 +177,34 @@ fn tasks_reuse_their_coroutines() {
 
 /// A program as Luau, written the old way (`old`) or the new. Writing the old way is one
 /// switch for the whole process, so only one translation happens at a time.
+/// The switches for the old way are one for the whole process: one test at a time uses them.
+static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 fn translate(source: &str, old: bool) -> Result<String, Vec<veer::Mistake>> {
-    static TRANSLATING: std::sync::Mutex<()> = std::sync::Mutex::new(());
-    let _one = TRANSLATING.lock().unwrap_or_else(|e| e.into_inner());
+    let _one = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+    translate_locked(source, old)
+}
+
+fn translate_locked(source: &str, old: bool) -> Result<String, Vec<veer::Mistake>> {
     veer::luau::write_checks_as_calls(old);
     let translated = veer::translate(source);
     veer::luau::write_checks_as_calls(false);
     translated
 }
 
-/// What a program prints, written the old way (`old`) or the new.
+/// What a program prints, written the old way (`old`) or the new. The old way makes every
+/// piece of the program native code too, as before 0.33 (`veer::luau::native_everywhere`), so
+/// it's held from being translated to the end of its run.
 fn printed(source: &str, old: bool) -> Option<String> {
-    let mut luau = translate(source, old).ok()?;
+    let _one = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+    veer::luau::native_everywhere(old);
+    let text = printed_locked(source, old);
+    veer::luau::native_everywhere(false);
+    text
+}
+
+fn printed_locked(source: &str, old: bool) -> Option<String> {
+    let mut luau = translate_locked(source, old).ok()?;
     if old {
         let start = "local V = ...;";
         assert!(luau.starts_with(start), "{luau}");
@@ -584,4 +600,89 @@ fn only_a_few_runtime_helpers_are_native() {
     // Neither the debugger's side nor reloading's has any: they're loaded as plain Luau.
     assert!(!veer::luau::DEBUG_RUNTIME.contains("@native"));
     assert!(!veer::luau::RELOAD_RUNTIME.contains("@native"));
+}
+
+/// Only the code that runs often is made native code (0.33, decision 200): methods, `update`,
+/// `enter`, `exit`, timers' and other blocks made on the spot, and pieces of the top of the
+/// file with a loop. Setting up (the top of the file without a loop, `init`, a module's fields'
+/// starting values, its table and the shapes of data blocks) never is, as it runs once and
+/// making it native would only make starting slower.
+#[test]
+fn setting_up_is_never_made_native() {
+    let source = "\
+data Move { float speed; }
+state Mood = [Calm, Angry];
+module Goblin {
+    state: Mood.Calm;
+    int hp: 3;
+    Move move: { speed: 2 };
+    link Hurt: ouch;
+    init { print(\"made\"); every 1 { hp -: 1; } }
+    method ouch(int n) { hp -: n; }
+    update Calm { hp +: 0; }
+    enter Angry { print(\"angry\"); }
+    exit Calm { print(\"calm no more\"); }
+}
+event Hurt(int n);
+Goblin g: new Goblin;
+print(g.hp);
+method int twice(int n) { return n * 2; }
+print(twice(2));
+loop 3 { send Hurt(1); }
+print(g.hp);
+end
+";
+    let luau = {
+        let _one = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+        translate_locked(source, false).unwrap()
+    };
+    let marked = |text: &str| luau.contains(&format!("{text}@native function("));
+    for hot in [
+        "M.v_ouch = ",
+        "M[\"update:Calm\"] = ",
+        "M[\"enter:Angry\"] = ",
+        "M[\"exit:Calm\"] = ",
+        "V.every(self, 1, ",
+        "v_twice = ",
+    ] {
+        assert!(marked(hot), "{hot} isn't marked native:\n{luau}");
+    }
+    for setting_up in [
+        "M.__init = ",
+        "M.__own = ",
+        "M.__about = ",
+        "M.__linking = ",
+        "V.begin(",
+    ] {
+        assert!(
+            !marked(setting_up),
+            "{setting_up} is marked native:\n{luau}"
+        );
+    }
+    assert!(
+        !luau.contains("V.shape(\"Move\", {\"speed\"}, {\"speed\"}, @native"),
+        "{luau}"
+    );
+    // Of the pieces of the top of the file, only the one with the loop.
+    assert_eq!(
+        luau.matches("P[#P + 1] = @native function()").count(),
+        1,
+        "{luau}"
+    );
+    assert!(
+        luau.matches("P[#P + 1] = function()").count() >= 2,
+        "{luau}"
+    );
+    // As many marks as the code that runs often: no more.
+    assert_eq!(luau.matches("@native").count(), 7, "{luau}");
+    // Before 0.33, nothing was marked: every piece was made native.
+    let before = {
+        let _one = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+        veer::luau::native_everywhere(true);
+        let luau = translate_locked(source, false).unwrap();
+        veer::luau::native_everywhere(false);
+        luau
+    };
+    assert!(!before.contains("@native"), "{before}");
+    assert_eq!(printed(source, false), printed(source, true));
 }

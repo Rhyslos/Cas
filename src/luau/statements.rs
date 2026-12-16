@@ -13,12 +13,13 @@ impl Writer {
         }
         self.naming = Some(("method", m.name.clone()));
         let head = format!(
-            "end; {} = function({})",
+            "end; {} = {}function({})",
             self.name(&m.name),
+            self.native(),
             params.join(", ")
         );
         self.put(m.pos.line, &head);
-        self.function_body(m.pos.line, m.body.close.line, &m.body.statements, true);
+        self.hot_body(m.pos.line, m.body.close.line, &m.body.statements, true);
         let name = self.name(&m.name);
         let guard = if self.guard && !m.is_async {
             format!(" {name} = V.guard({name});")
@@ -115,7 +116,11 @@ impl Writer {
             .statements
             .first()
             .map_or(block.close.line, |s| s.pos().line);
-        self.put(line, &format!("do local {kind}, {value} = (function()"));
+        let native = self.native_if_hot();
+        self.put(
+            line,
+            &format!("do local {kind}, {value} = ({native}function()"),
+        );
         let outer = (self.in_try, self.try_loops);
         self.in_try = true;
         self.try_loops = 0;
@@ -303,6 +308,7 @@ impl Writer {
     }
 
     fn repeat(&mut self, line: usize, kind: &LoopKind, body: &Block) {
+        self.loop_at_top();
         self.try_loops += 1;
         let outer = self.count_round.take();
         self.repeat_inside(line, kind, body);

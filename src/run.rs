@@ -243,27 +243,71 @@ pub(crate) fn fast_builtins(lua: &Lua) {
 
 /// Loads a translated program's pieces into `lua`, which runs its top of the file until it
 /// ends or first waits.
+///
+/// Only the code marked to run often ([`crate::luau::NATIVE_MARK`]) is made native code as it
+/// loads (0.33, decision 200), when native code is on: a piece with none is given one empty
+/// marked function, so nothing else in it is. Native code is left on or off as it was, so a
+/// host that turned it off gets plain Luau, as before. In an editor's
+/// session, a piece whose Luau is exactly what was loaded last time (a file that didn't change)
+/// isn't turned into Luau's bytecode and native code again on a reload: the function loaded
+/// then is run again, which does exactly what loading the same text again would. Never when
+/// debugging, where nothing is native and each reload's pieces are numbered anew.
 pub(crate) fn load(lua: &Lua, helpers: &Table, program: &Translated) -> mlua::Result<()> {
-    if !program.several {
-        return lua
-            .load(&program.chunks[0])
-            .set_name("=program")
-            .call::<()>(helpers);
+    let debugging = program.debug.is_some();
+    let everywhere = crate::luau::native_everywhere_on();
+    let keep = program.shape.is_some() && !debugging && !everywhere;
+    let before = if keep {
+        lua.remove_app_data::<Loaded>().unwrap_or_default()
+    } else {
+        Loaded::default()
+    };
+    let mut now = Loaded::default();
+    let mut compile = |chunk: &String, name: String| -> mlua::Result<Function> {
+        let key = (name, chunk.clone());
+        if let Some(f) = before.0.get(&key) {
+            now.0.insert(key, f.clone());
+            return Ok(f.clone());
+        }
+        let f = if debugging || everywhere || chunk.contains(crate::luau::NATIVE_MARK) {
+            lua.load(chunk).set_name(&key.0).into_function()?
+        } else {
+            // A piece with nothing that runs often gets an empty function marked native on
+            // its first line, so Luau makes only that native, not the whole piece.
+            lua.load(format!("{NOTHING_NATIVE}{chunk}"))
+                .set_name(&key.0)
+                .into_function()?
+        };
+        if keep {
+            now.0.insert(key, f.clone());
+        }
+        Ok(f)
+    };
+    let loaded = (|| {
+        if !program.several {
+            return compile(&program.chunks[0], "=program".to_string())?.call::<()>(helpers);
+        }
+        let shared: Table = compile(&program.chunks[0], "=veer".to_string())?.call(helpers)?;
+        for (i, file) in program.order.iter().enumerate() {
+            compile(&program.chunks[i + 1], format!("=program{file}"))?
+                .call::<()>((helpers, &shared))?;
+        }
+        let last = program.chunks.last().expect("a program has an end");
+        compile(last, "=veer".to_string())?.call::<()>((helpers, &shared))
+    })();
+    if keep {
+        lua.set_app_data(now);
     }
-    let shared: Table = lua
-        .load(&program.chunks[0])
-        .set_name("=veer")
-        .call(helpers)?;
-    for (i, file) in program.order.iter().enumerate() {
-        lua.load(&program.chunks[i + 1])
-            .set_name(format!("=program{file}"))
-            .call::<()>((helpers, &shared))?;
-    }
-    let last = program.chunks.last().expect("a program has an end");
-    lua.load(last)
-        .set_name("=veer")
-        .call::<()>((helpers, &shared))
+    loaded
 }
+
+/// Put before a piece of a program with nothing marked to be made native (see [`load`]): on
+/// the same line, so every line keeps its number.
+const NOTHING_NATIVE: &str = "do local _ = @native function() end end; ";
+
+/// The pieces of a program last loaded in an editor's session, by their name and Luau, so a
+/// reload loads again only those that changed (see [`load`]).
+#[derive(Default)]
+struct Loaded(HashMap<(String, String), Function>);
 
 /// The table of what `Save` uses to keep saves (see `saves.luau`).
 pub(crate) fn store(lua: &Lua, saves: &Saves) -> mlua::Result<Table> {
