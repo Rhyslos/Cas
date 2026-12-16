@@ -401,7 +401,7 @@ The tests are described in [tests/README.md](tests/README.md), and how the code 
 | [tools/speed/](tools/speed/README.md) | `speed.sh`, which times the speed programs in `tests/speed`, before and after a change. |
 | [build.rs](build.rs) | Joins the runtime's Luau files into one before Cas is built, and turns it into Luau's bytecode once, so starting a program doesn't. |
 | [.cargo/config.toml](.cargo/config.toml) | Builds Luau without its self-checks in release builds, so it runs at full speed. |
-| [.github/](.github/README.md) | The checks GitHub runs on every change, and the workflow that makes a release. |
+| [.github/](.github/workflows/README.md) | The checks GitHub runs on every change, and the workflow that makes a release. |
 | [CLAUDE.md](CLAUDE.md) | Working notes for Claude sessions. |
 | [LICENSE](LICENSE) | The MIT licence. |
 
