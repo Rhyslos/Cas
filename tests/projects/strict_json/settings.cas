@@ -1,0 +1,10 @@
+export data Settings {
+    float volume;
+    string name;
+}
+
+export method Settings load(string text) {
+    Settings got: Json.read(text);
+    return got;
+}
+end

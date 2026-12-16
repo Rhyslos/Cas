@@ -1,0 +1,96 @@
+-- Json.read given text that doesn't fit (0.36): it gives nothing, or changes nothing, and
+-- a warning says why, naming the line and the first thing wrong, with where it is. The
+-- code goes on; each warning is shown once for each line and message.
+state Mood = [Calm, Awake [Wary, Bold]];
+data Item { string name; int price; }
+data Shop { Array(Item) items; Colour sign; Vector2 at; }
+module Door { int strength: 3; }
+assembly Hero {
+    int hp: 10;
+    Door front;
+    Mood mood: Mood.Calm;
+    Blueprint(Door) kind: Door;
+    state: Mood.Calm;
+}
+module Goblin { int hp: 2; }
+single module Game {
+    float volume: 1;
+}
+
+print("--- not JSON");
+Item a: Json.read('');
+Item b: Json.read('   ');
+Item c: Json.read('hello');
+Item d: Json.read('\{"name": "x", "price": 3');
+Item e: Json.read('\{name: "x"\}');
+Item f: Json.read('\{"name" "x"\}');
+Item g: Json.read('\{"name": "x",\}');
+Item h: Json.read('\{"name": "x"\} and more');
+Item i: Json.read('\{"name": "x", "name": "y"\}');
+Item j: Json.read('\{"name": "unclosed\}');
+Item k: Json.read('\{"name": "bad \\q"\}');
+Item l: Json.read('\{"price": 01\}');
+Item m: Json.read('\{"price": 1.\}');
+Item n: Json.read('\{"name": "\\ud83d"\}');
+Item o: Json.read('[1, 2');
+string nothingText: nothing;
+Item p: Json.read(nothingText);
+Item q: Json.read('\{"name": "é", "price": tru\}');
+print(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q);
+
+print("--- the wrong type");
+Item r: Json.read('\{"name": "sword", "price": "ten"\}');
+Item s: Json.read('\{"name": "sword", "price": 2.5\}');
+Item t: Json.read('\{"name": 3\}');
+Item u: Json.read('[1, 2]');
+Item v: Json.read('"sword"');
+Shop w: Json.read('\{"items": [\{"name": "a", "price": 1\}, \{"name": "b", "price": 2\}, \{"name": "c", "price": false\}]\}');
+Shop x: Json.read('\{"sign": \{"r": 255, "g": 0, "b": 0\}\}');
+Shop y: Json.read('\{"sign": \{"r": 1, "g": 0\}\}');
+Shop z: Json.read('\{"at": [1, 2]\}');
+Shop aa: Json.read('\{"items": 5\}');
+int big: Json.read('1e30');
+float huge: Json.read('1e400');
+Mood mood: Json.read('"Happy"');
+Mood group: Json.read('"Awake"');
+Hero hero: Json.read('\{"front": \{"strength": "strong"\}\}');
+Hero hero2: Json.read('\{"state": "Asleep"\}');
+Hero hero3: Json.read('\{"kind": "Goblin"\}');
+Hero hero4: Json.read('\{"front": 3\}');
+Hero hero5: Json.read('[]');
+Grid(int) grid: Json.read('[[1, 2], [3]]');
+Grid(int) grid2: Json.read('[1, 2]');
+Grid(int) grid3: Json.read('[[1, "x"]]');
+Array(int) keys: Json.read('\{"1": 1, "01": 2, "x": "y"\}');
+bigInt bad: Json.read('"12a"');
+bool yes: Json.read('1');
+print(r, s, t, u, v, w, x, y, z, aa, big, huge, mood, group, hero, hero2, hero3, hero4, hero5);
+print(grid, grid2, grid3, keys, bad, yes);
+
+print("--- into a module: nothing changes");
+Json.read('\{"volume": "loud"\}', Game);
+print(Game.volume);
+Hero kept: new Hero { hp: 4 };
+Json.read('\{"hp": 9, "front": \{"strength": "x"\}\}', kept);
+print(kept.hp, kept.front.strength);
+Json.read('[]', kept);
+Json.read('broken', kept);
+
+print("--- once for each line and message");
+loop (int round in 1..3) {
+    Item same: Json.read('oops');
+    print(same);
+}
+loop (int count in 1..12) {
+    Item different: Json.read('\{"price": "{count}"\}');
+}
+print("still going");
+
+print("--- a try doesn't catch a warning");
+try {
+    Item caught: Json.read('nope');
+    print("after", caught);
+} error (string message) {
+    print("caught", message);
+}
+end

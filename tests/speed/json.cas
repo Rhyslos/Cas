@@ -1,0 +1,31 @@
+-- Speed: Json (0.36). A thousand small modules written as JSON text and read back as new
+-- modules, ten times over.
+state Mood = [Calm, Angry];
+data Stats { int str; float speed; }
+module Goblin {
+    int hp: 10;
+    string name: "Gob";
+    Vector2 at: [0, 0];
+    Stats stats: { str: 1, speed: 2.5 };
+    Array(int) loot: [];
+    state: Mood.Calm;
+}
+Array(Goblin) goblins: [];
+loop (int i in 0..999) {
+    goblins.add(new Goblin { hp: i, name: "Gob {i}", at: [i, i / 2], loot: [i, i + 1] });
+}
+int total: 0;
+int letters: 0;
+loop 10 {
+    Array(string) texts: [];
+    loop (Goblin g in goblins) {
+        texts.add(Json.write(g));
+    }
+    loop (string text in texts) {
+        letters +: text.count();
+        Goblin back: Json.read(text);
+        total +: back.hp + back.loot[1];
+    }
+}
+print(total, letters);
+end

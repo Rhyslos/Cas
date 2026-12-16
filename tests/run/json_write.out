@@ -1,0 +1,39 @@
+--- plain values
+3
+-12
+2.5
+3.0
+0.1
+1e+20
+"123456789012345678901234567890"
+true false
+"Hi \"you\"\né \\ done"
+null
+null
+--- vectors, rotations and colours
+{"x":1.0,"y":-2.5}
+{"x":1.0,"y":2.0,"z":3.0}
+{"x":0.0,"y":90.0,"z":0.0}
+{"r":1.0,"g":0.5,"b":0.0,"a":1.0}
+{"r":0.5294117647058824,"g":0.807843137254902,"b":0.9215686274509803,"a":1.0}
+--- options and blueprints
+"Calm"
+"Awake.Wary"
+"Ogre"
+--- data blocks
+{"level":3,"coins":2.5,"score":"1234567890123456789012","won":false,"mood":"Awake.Bold","at":{"x":1.0,"y":-2.0,"z":3.25},"facing":{"x":0.0,"y":90.0,"z":0.0},"tint":{"r":1.0,"g":0.5,"b":0.0,"a":1.0},"favourite":"sword","spot":{"at":{"x":4.0,"y":5.0},"label":"home"},"note":null,"scores":[5,6]}
+--- arrays
+[10,20,30]
+{"0":10,"2":30}
+[]
+{"sword":3.0,"apple":0.5}
+{"Mood.Calm":1,"Mood.Awake.Wary":2}
+[["a","b"],[],["c"]]
+[{"at":{"x":0.0,"y":0.0},"label":"a"},null]
+--- grids
+[[0,0,0],[0,0,5]]
+[]
+--- modules
+{"state":"Calm","hp":7,"name":"Ann","speed":2.5,"front":{"strength":3},"target":null,"foes":[],"map":[[null,null],[null,null]],"spawns":"Ogre"}
+{"hp":2,"size":4}
+null

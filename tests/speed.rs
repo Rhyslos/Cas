@@ -36,6 +36,7 @@ const MOST_CALLS: &[(&str, &[(&str, usize)])] = &[
     ("arrays", &[]),
     ("events", &[("V.m(", 1), ("V.guard(", 1)]),
     ("game", &[("V.m(", 4), ("V.whole(", 5), ("V.guard(", 1)]),
+    ("json", &[("V.whole(", 2), ("V.each(", 0)]),
     ("methods", &[("V.whole(", 1), ("V.guard(", 3)]),
     ("mixed", &[("V.guard(", 1)]),
     ("movement", &[("V.m(", 2)]),

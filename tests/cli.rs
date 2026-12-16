@@ -778,3 +778,46 @@ fn libraries_work_with_test_format_and_check() {
     );
     let _ = std::fs::remove_dir_all(&folder);
 }
+
+#[test]
+fn warnings_are_shown_but_stop_nothing_and_fail_nothing() {
+    // `cas run`: on the error output, with its file and line, and the run still ends with 0.
+    let folder = fresh_folder("warnings");
+    let file = folder.join("main.cas");
+    std::fs::write(
+        &file,
+        "data Item { int price; }\nItem a: Json.read('\\{\"price\": \"ten\"\\}');\nprint(a);\nend\n",
+    )
+    .unwrap();
+    let out = cas(&["run", &file.display().to_string()]);
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    assert_eq!(text(&out.stdout), "nothing\n");
+    assert_eq!(
+        text(&out.stderr),
+        format!(
+            "{}, line 2: Warning: Json.read gave nothing: `price` should be a whole number \
+             (int), but the text has \"ten\". Check the text, or ask `is a != nothing?` before \
+             using it.\n",
+            file.display()
+        )
+    );
+    // `cas test`: shown with the test's output, and the test still passes.
+    std::fs::write(
+        folder.join("main.cas"),
+        "data Item { int price; }\ntest \"reads\" {\n    print(\"before\");\n    Item a: Json.read('[1]');\n    assert a == nothing;\n}\nend\n",
+    )
+    .unwrap();
+    let out = cas_in(&folder, &["test", "main.cas"]);
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stdout));
+    let shown = text(&out.stdout);
+    assert!(
+        shown.contains(
+            "  passed: reads (line 2)\n    | before\n    main.cas, line 4: Warning: Json.read gave \
+             nothing: the text should be an object of an `Item`'s values, but it has a list, \
+             `[…]`."
+        ),
+        "{shown}"
+    );
+    assert!(shown.contains("1 test: 1 passed."), "{shown}");
+    let _ = std::fs::remove_dir_all(&folder);
+}

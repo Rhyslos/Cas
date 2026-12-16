@@ -19,7 +19,7 @@ pub const CAS_WORDS: &[&str] = &[
     "test", "export", "import", "from", "init", "quit", "strict", "single", "private", "static",
     "base", "can", "ability", "group", "self",
     // Ready-made tools.
-    "Maths", "Random", "Save", "Ease",
+    "Maths", "Random", "Save", "Ease", "Json",
 ];
 
 /// Words this version of Cas can already use. Every other word in [`CAS_WORDS`] comes in a
@@ -51,6 +51,8 @@ const BUILT: &[&str] = &[
     "Blueprint",
     // 0.26: game extras.
     "Spring", "Tween",
+    // 0.36: values as JSON text.
+    "Json",
 ];
 
 /// Cas's words that have a job in only one place, and are names everywhere else (decision

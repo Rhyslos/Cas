@@ -1,0 +1,22 @@
+json_mistakes.cas, line 12: `Json.write()` takes one value, the one to write as JSON text: `string text: Json.write(hero);`.
+json_mistakes.cas, line 13: `Json.write()` takes one value, the one to write as JSON text: `string text: Json.write(hero);`.
+json_mistakes.cas, line 14: `Json` has no tool called `make`. Its tools are `Json.write(value)`, which gives the value as JSON text, and `Json.read(text)`, which reads it back: `string text: Json.write(hero);`, `Hero h: Json.read(text);`.
+json_mistakes.cas, line 15: `Json.write()` doesn't take named values: leave out `value:`.
+json_mistakes.cas, line 16: `Json.write( … )` gives the value back as text, and changes nothing, so on a line of its own it does nothing. Keep the text: `string text: Json.write(g);`.
+json_mistakes.cas, line 17: `scraps` can't be written as JSON: a plain `Array` could hold anything, even modules. Give it the type of what it holds, like `Array(int)`, and it can be.
+json_mistakes.cas, line 18: `scraps[0]` comes from a plain `Array`, so its type isn't known before running. Take it out into a variable of its type first, like `int best: scraps[0];`, and write that.
+json_mistakes.cas, line 19: `goblins` can't be written as JSON: it holds modules, which are living things. A module is written on its own, `Json.write(hero)`, not inside an array or a grid. To write many, keep their values in data blocks instead: `Array(Stats)`.
+json_mistakes.cas, line 20: `t` can't be written as JSON: JSON holds values, never what's happening, so a `Timer` can't go in it. Write the values the game needs instead, like the seconds left.
+json_mistakes.cas, line 21: An array with a module as a key (`g`) can't be written as JSON: JSON holds values, and a module as a key is the living thing itself. Key it by something that can be written instead, like its name: `g.name`.
+json_mistakes.cas, line 22: `Json.read()` takes the JSON text, and a module to put its values into if you like: `Hero h: Json.read(text);`, or `Json.read(text, Game);`.
+json_mistakes.cas, line 23: `Json.read` gives back the text's values as the type of the place they go, so it needs one: keep them in a variable of their type first, like `Settings s: Json.read(text);`.
+json_mistakes.cas, line 24: `Json.read` reads JSON text, but `5` is an `int`. Give it text, like `Hero h: Json.read(text);`, where `text` holds what `Json.write` gave.
+json_mistakes.cas, line 25: `Game` is a single module, and there's only ever one, so `Json.read` can't make another: put the values into it, `Json.read(text, Game);`.
+json_mistakes.cas, line 26: `Hittable` is an ability, which many modules can, and JSON text doesn't say which module it holds, so `Json.read` can't tell which to make. Read it as the module itself: `Hero h: Json.read(text);`.
+json_mistakes.cas, line 27: This can't be read from JSON: it holds modules, which are living things. A module is written on its own, `Json.write(hero)`, not inside an array or a grid. To write many, keep their values in data blocks instead: `Array(Stats)`.
+json_mistakes.cas, line 28: This can't be read from JSON: a plain `Array` could hold anything, even modules. Give it the type of what it holds, like `Array(int)`, and it can be.
+json_mistakes.cas, line 29: `Json.read(text, …)` puts the text's values into a module already made, and `5` is an `int`. To read other values, keep them in a variable of their type: `Settings s: Json.read(text);`.
+json_mistakes.cas, line 30: `Json.read(text, g)` puts the values into `g` and gives nothing back, so it can't be used as a value: write it on a line of its own, like `Json.read(text, g);`.
+json_mistakes.cas, line 31: This can't be read from JSON: JSON holds values, never what's happening, so a `Timer` can't go in it. Write the values the game needs instead, like the seconds left.
+json_mistakes.cas, line 32: `Json` holds the tools for turning values into JSON text and back, used after a `.`: `string text: Json.write(hero);`.
+Nothing was run.

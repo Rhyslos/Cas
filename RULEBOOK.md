@@ -1717,6 +1717,79 @@ Save.read("game", Game);       -- a single module, put back in place
 - **A single module** is never made a second time: `Save.read("game", Game);` puts the save back into it, and works for any module already made (`Save.read("hero", hero);`). A missing save, or one that doesn't fit, changes nothing.
 - **An array with a module as a key** can't be saved: key it by something that can, like the module's name.
 
+### Values as JSON text: Json
+
+`Json` turns values into **JSON** text and back: the text most programs and websites use to hand data to each other. It's for data files, settings, mods, and the web. `Json.write(value)` gives the text; `Json.read(text)` reads it back as the type of the place it goes, as `Save.read` does:
+
+```
+state Mood = [Calm, Angry];
+data Item {
+    string name;
+    int price;
+}
+
+module Shopkeeper {
+    string name: "Bo";
+    Vector2 at: [3, 4];
+    Array(Item) stock: [];
+    private int mood: 5;
+    state: Mood.Calm;
+}
+
+Shopkeeper bo: new Shopkeeper;
+bo.stock.add({ name: "rope", price: 3 });
+string text: Json.write(bo);
+print(text);
+
+Shopkeeper copy: Json.read(text);
+print(copy.name, copy.at, copy.stock[0].price);
+
+Item web: Json.read('\{"name": "lamp", "price": 12, "colour": "red"\}');
+print(web);
+
+Item broken: Json.read('\{"name": "lamp", "price": "ten"\}');
+print(broken);
+end
+```
+
+```
+{"state":"Calm","name":"Bo","at":{"x":3.0,"y":4.0},"stock":[{"name":"rope","price":3}]}
+Bo [3.0, 4.0] 3
+Item { name: "lamp", price: 12 }
+main.cas, line 26: Warning: Json.read gave nothing: `price` should be a whole number (int), but the text has "ten". Check the text, or ask `is broken != nothing?` before using it.
+nothing
+```
+
+(Braces in text are values, section 9, so JSON written straight in the code puts `\` before each: `'\{"price": 12\}'`. Text read from a file or the web needs nothing.)
+
+**What `Json.write` writes,** with no spaces:
+
+| Value | JSON |
+| --- | --- |
+| numbers, text, `true` and `false` | as they are: `12`, `2.5`, `"Bo"`, `true` (a `float` always with its point: `3.0`) |
+| `bigInt` | text, `"123456789012345678901234567890"`, since most other programs lose digits of numbers that big |
+| `nothing` | `null` |
+| vectors and rotations | their parts by name: `{"x":3.0,"y":4.0}`, with `"z"` for a `Vector3` or a `Rotation` (in degrees) |
+| colours | `{"r":1.0,"g":0.5,"b":0.0,"a":1.0}` |
+| a state's option | its name as text: `"Calm"`, and `"Awake.Wary"` for an option inside another |
+| a blueprint | its module's name: `"Ogre"` |
+| a data block | an object of its values |
+| an array keyed 0, 1, 2 … | a list: `[10,20,30]` |
+| any other array | an object, each key written as text: `{"sword":3,"apple":5}`, `{"0":10,"2":30}` for whole numbers, `{"Mood.Calm":1}` for an option (its state and name) |
+| a grid | a list of rows, top row first: `[[0,0,0],[0,0,5]]` for a grid 3 wide and 2 high |
+| a module | an object of its fields, `"state"` first for its own state, and its parts inside, each as an object |
+
+- **A module's private fields aren't written,** nor its static ones, which belong to the template. Timers, tasks and tweens aren't (they're what's happening), nor cooldowns, springs and methods kept as values (they start as written when it's read). Saving still keeps private fields.
+- **A field holding another module is written as `null`,** an array of them as `[]`, and a grid of them with every square `null`, as a save keeps them, and the `Json.write` line gets the same hint before running that `Save.write` gets. An array or grid of modules, a plain `Array`, an array with a module as a key, methods and what's happening can't be written at all: each is a mistake with the fix.
+
+**Reading:**
+
+- **The type comes from where it goes:** `Item web: Json.read(text);`, `Array(int) scores: Json.read(text);`, `Hero h: Json.read(text);`. Where there's none, it's a mistake showing the typed form.
+- **Reading a module makes a new one without running its `init` or `enter`,** in the option `"state"` names, as reading a save does. A module that's an ability can't be read (the text doesn't say which module to make), and a single module is never made again: `Json.read(text, Game);` puts the text's values into it instead, and works for any module already made (`Json.read(text, bo);`). Put into a module already made, fields holding other modules keep what they hold; a new one has them `nothing` or empty, as from a save.
+- **A name the text has that the type doesn't is passed over quietly,** since web data often has more than a game needs. **One the text leaves out keeps its starting value** (`nothing`, in a data block), and `null` gives `nothing`.
+- **An object's names become an array's keys:** a whole number written plainly (`"12"`) is that number, a state's option by its state and name (`"Mood.Calm"`) is that option, and anything else is text.
+- **When the text doesn't fit,** because it isn't JSON at all, or a value is of the wrong type anywhere in it, `Json.read` **gives `nothing`, never half a value,** and shows a warning (section 16) naming the line and the first thing wrong, with where it is in the text (`items[2].price`). Into a module, nothing in it changes. Ask before using what it gave: `is broken != nothing? then { … }`.
+
 ## 16. Finding problems
 
 ### When something goes wrong
@@ -1732,6 +1805,8 @@ import Hero from "hero";
 ```
 
 It goes on the very first line of `main.cas`, the file a game starts from, and counts for every file. `cas test` always stops a test at its first problem, so a problem fails the test either way.
+
+**A warning** is shown the same way, with `Warning:` after the line, when something went wrong that the code can carry on from: `Json.read` given text that doesn't fit, which gives `nothing` (section 15). A warning stops nothing, even with `strict;`, and a `try` doesn't catch it. It's shown once for each line and message, at most ten different ones for a line, and in `cas test` it doesn't fail the test.
 
 `try` catches such a problem, with or without `strict;`, so the rest of the code around it carries on:
 

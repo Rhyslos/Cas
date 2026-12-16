@@ -31,6 +31,19 @@ pub enum Stop {
     },
 }
 
+impl Stop {
+    /// Whether it's a warning (0.36): something went wrong that stopped no code, like
+    /// `Json.read` given text that doesn't fit. A warning comes to the same places a problem
+    /// shown while the game carries on does, as a [`Stop::Problem`] whose message starts with
+    /// `Warning: `, so hosts written before warnings show it as they show problems.
+    pub fn is_warning(&self) -> bool {
+        matches!(self, Stop::Problem { message, .. } if message.starts_with(WARNING))
+    }
+}
+
+/// How a warning's message starts.
+pub const WARNING: &str = "Warning: ";
+
 /// How the game's clock runs.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Clock {
@@ -556,6 +569,9 @@ pub struct TestResult {
     pub printed: String,
     /// `None` when it passed; otherwise why it failed.
     pub failed: Option<Stop>,
+    /// The warnings shown while it ran (0.36), in the order they happened: they don't fail
+    /// it.
+    pub warnings: Vec<Stop>,
 }
 
 /// The longest a test may run, in seconds of game time, before it counts as failed.
@@ -574,18 +590,21 @@ pub fn run_tests(program: &Translated, step: f64) -> Vec<TestResult> {
             // Only what's printed once the test begins: the top of the file is only setting up.
             let begun = Rc::new(std::cell::Cell::new(false));
             let listening = begun.clone();
-            let failed = run_test(program, i, step, begun, move |text| {
+            let warnings: Rc<RefCell<Vec<Stop>>> = Rc::default();
+            let failed = run_test(program, i, step, begun, warnings.clone(), move |text| {
                 if listening.get() {
                     into.borrow_mut().push_str(text)
                 }
             })
             .err();
             let printed = printed.borrow().clone();
+            let warnings = std::mem::take(&mut *warnings.borrow_mut());
             TestResult {
                 name,
                 line,
                 printed,
                 failed,
+                warnings,
             }
         })
         .collect()
@@ -596,6 +615,7 @@ fn run_test(
     i: usize,
     step: f64,
     begun: Rc<std::cell::Cell<bool>>,
+    warnings: Rc<RefCell<Vec<Stop>>>,
     write: impl FnMut(&str) + 'static,
 ) -> Result<(), Stop> {
     let lua = Lua::new();
@@ -607,8 +627,23 @@ fn run_test(
             write(&text.to_str()?);
             Ok(())
         })?;
-        let helpers: Table =
-            load_runtime(&lua, false, false, (show, store(&lua, &Saves::Memory)?))?;
+        // Tests run as strict, so the only thing told this way is a warning, which fails
+        // nothing.
+        // Only once the test begins, as for what's printed.
+        let r = renamed.clone();
+        let since = begun.clone();
+        let warned = lua.create_function(move |_, text: String| {
+            if since.get() {
+                warnings.borrow_mut().push(shown_problem(&text, &r));
+            }
+            Ok(())
+        })?;
+        let helpers: Table = load_runtime(
+            &lua,
+            false,
+            false,
+            (show, store(&lua, &Saves::Memory)?, warned),
+        )?;
         // The program is native code, as for `cas run`.
         lua.enable_jit(true);
         // Tests run as strict, so a problem fails the test: none is shown on the way.

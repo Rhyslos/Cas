@@ -175,13 +175,16 @@ fn run_file(file: &str, clock: Clock) -> ExitCode {
     let stdout = std::io::stdout();
     let saves = Saves::Folder(folder.join("saves"));
     // Without `strict;`, problems are shown as they happen while the game carries on; the run
-    // still ends with 1 when there were any, so scripts and editors know.
+    // still ends with 1 when there were any, so scripts and editors know. Warnings are shown
+    // the same way, but stopped nothing, so they don't count.
     let mut problems = 0usize;
     let mut show = |stop: Stop| {
         use std::io::Write as _;
         let _ = std::io::stdout().flush();
         eprint!("{}", shown_line(&built.names, &stop));
-        problems += 1;
+        if !stop.is_warning() {
+            problems += 1;
+        }
     };
     match run_translated(&program, &mut stdout.lock(), &mut show, clock, &saves) {
         Ok(()) if problems == 0 => ExitCode::SUCCESS,
@@ -550,6 +553,9 @@ fn show_test(names: &[String], result: &TestResult) {
     println!("  {word}: {} (line {})", result.name, result.line);
     for line in result.printed.lines() {
         println!("    | {line}");
+    }
+    for warning in &result.warnings {
+        print!("    {}", shown_line(names, warning));
     }
     if let Some(stop) = &result.failed {
         let report = report_in(names, stop);

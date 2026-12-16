@@ -1,0 +1,8 @@
+data Item { int price; }
+method load(string text) {
+    Item got: Json.read(text);
+    print(got);
+}
+load('\{"price": "ten"\}');
+print("carried on");
+end

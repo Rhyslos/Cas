@@ -76,6 +76,8 @@ with the thing's name as written, where it's written (in the new code; in the ol
 | Saves | Untouched. |
 | Breakpoints (`--debug`) | Put on the new code's lines again. |
 
+A warning (since 0.36, such as `Json.read` given text that doesn't fit) comes as a `warning` message, as in [debug-json.md](debug-json.md), in a `--reload` session too.
+
 A problem in a new variable's or field's starting value is shown as any problem is (a `problem` message, with `"stopped": false`, as in [debug-json.md](debug-json.md)), and the game goes on (it stops only with `strict;`).
 
 ## How it works

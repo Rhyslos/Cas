@@ -55,15 +55,15 @@ use crate::ast::{Program, Statement};
 /// The helpers a translated program needs, as Luau. Run it first, giving it a function that
 /// shows text; it gives back the helpers, which the program takes as its one value.
 ///
-/// It's kept in thirteen files, joined into one by `build.rs` before Cas is built (which also
+/// It's kept in fourteen files, joined into one by `build.rs` before Cas is built (which also
 /// turns it into Luau's bytecode for `cas run`, 0.32): `runtime.luau` (nothing, numbers, text, states
 /// and modules), `letters.luau` (capitals, small letters and alphabetical order), `arrays.luau`
 /// (arrays and grids), `maths.luau` (vectors, rotations, colours, `Maths` and `Random`),
 /// `data.luau` (data blocks), `kinds.luau` (showing, comparing and checking values of any type),
 /// `work.luau` (waiting code, where work belongs, `destroy self;`, problems and `quit;`), `events.luau` (events
 /// and links), `react.luau` (`update`, `enter`, `exit` and state changes), `time.luau` (timers,
-/// cooldowns, tweens and the frame loop), `problems.luau` (`try` and tests) and `saves.luau`
-/// (`Save`), and `host.luau` (what a host uses: `V.attach` puts a module on one of its things,
+/// cooldowns, tweens and the frame loop), `problems.luau` (`try` and tests), `saves.luau`
+/// (`Save`), `json.luau` (`Json`, 0.36), and `host.luau` (what a host uses: `V.attach` puts a module on one of its things,
 /// and `V.hosted` fills in its library's methods). The debugger's side ([`DEBUG_RUNTIME`]) and
 /// reloading's ([`RELOAD_RUNTIME`]) are kept apart, loaded only when wanted, so a plain run
 /// loads nothing of theirs. It's given three values: a function that shows text, the store `Save` keeps saves
@@ -593,6 +593,9 @@ struct Writer {
     notes: Option<Notes>,
     /// What the next function body is, for the debugger: its kind and its name.
     naming: Option<(&'static str, String)>,
+    /// The variable or field the `Json.read` about to be written goes into, as written, for
+    /// its warning's fix (`is copy != nothing?`).
+    reading_into: Option<String>,
     /// The piece of code being written, as the call stack names it.
     piece: String,
     /// The number of this file's top of the file, as a piece of code.
@@ -644,6 +647,7 @@ impl Writer {
             host_fields: Default::default(),
             notes: None,
             naming: None,
+            reading_into: None,
             piece: String::new(),
             top_piece: 0,
             module_name: None,
@@ -902,6 +906,7 @@ impl Writer {
             host_fields: self.host_fields.clone(),
             notes: self.notes.clone(),
             naming: None,
+            reading_into: None,
             piece: self.piece.clone(),
             top_piece: self.top_piece,
             module_name: self.module_name.clone(),

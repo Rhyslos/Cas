@@ -1,6 +1,6 @@
 //! Gets Cas's runtime ready before Cas is built.
 //!
-//! The runtime is kept in thirteen files in `src/luau`; they're joined into one here, in the
+//! The runtime is kept in fourteen files in `src/luau`; they're joined into one here, in the
 //! order below, as `runtime.luau` (which `cas::luau::RUNTIME` is). With the `run` feature, the
 //! joined runtime is also turned into Luau's bytecode here, once, at optimisation level 2
 //! (0.32, decision 199): starting a program then loads it ready-made rather than reading 8,500
@@ -11,7 +11,7 @@ use std::path::Path;
 /// The runtime's files, in the order they're joined.
 const FILES: &[&str] = &[
     "runtime", "letters", "arrays", "maths", "data", "kinds", "work", "events", "react", "time",
-    "problems", "saves", "host",
+    "problems", "saves", "json", "host",
 ];
 
 fn main() {

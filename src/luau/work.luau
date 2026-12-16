@@ -260,6 +260,53 @@ do
 		end
 	end
 
+	-- Warnings (0.36): something went wrong that doesn't stop any code, like `Json.read`
+	-- given text that doesn't fit. Shown as problems are, `Warning:` after the file and line
+	-- (`program:12: Warning: …`), to the same place, but even with `strict;` nothing stops, and
+	-- a `try` doesn't catch it. Each is shown once for each line and message, and at most
+	-- MOST_WARNINGS different ones for a line, then a note that no more are shown, so a line
+	-- in a loop reading many broken texts doesn't bury everything else.
+	local MOST_WARNINGS = 10
+	local warned = {}
+	local warned_lines = {}
+	function V.warn(message: string)
+		local at = nil
+		local level = 2
+		while true do
+			local source, line = debug.info(level, "sl")
+			if source == nil then
+				break
+			end
+			local chunk = V.chunk(source)
+			if chunk then
+				at = chunk .. ":" .. line
+				break
+			end
+			level += 1
+		end
+		local text = if at then at .. ": Warning: " .. message else "Warning: " .. message
+		if warned[text] then
+			return
+		end
+		local count = warned_lines[at or ""] or 0
+		if count > MOST_WARNINGS then
+			return
+		end
+		warned_lines[at or ""] = count + 1
+		warned[text] = true
+		if count == MOST_WARNINGS then
+			text = (if at then at .. ": " else "")
+				.. "Warning: this line has given "
+				.. MOST_WARNINGS
+				.. " different warnings, so no more from it are shown, to keep the rest in sight."
+		end
+		if problem then
+			problem(text)
+		else
+			write(text .. "\n")
+		end
+	end
+
 	-- A method that can't wait, guarded: a problem inside it stops it (it gives back nothing)
 	-- and is shown, unless it goes on past it (`strict;`, a `try`, code being stopped, or
 	-- `quit;`).
