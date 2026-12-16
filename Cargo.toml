@@ -1,6 +1,6 @@
 [package]
 name = "veer"
-version = "0.33.0"
+version = "0.34.0"
 edition = "2021"
 description = "Veer, a game-first scripting language: its translator into Luau, and the veer command"
 repository = "https://github.com/Rhyslos/veer"

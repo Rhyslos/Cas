@@ -2,6 +2,15 @@
 
 What each version of Veer added, newest first.
 
+## 0.34.0: a host can hold a module still
+
+Decision 201 (2026-12-16), the project lead's, for Veer Game Engine's dialogue: a conversation holds the game still, while the dialogue box, screens and code for the whole game go on. Nothing a program does changes unless its host holds something; no new words in the language.
+
+- **`Hosted::hold(module, true)`** holds one of the program's modules still, and `Hosted::hold(module, false)` lets it go (`V.hold` from a host's Luau; `Hosted::is_held` and `V.module_held` ask). While it's held, its time stands still: its `update` doesn't run, its tweens don't slide, and its timers (`after`, `every`), its waiting code (`wait 2;`, and code waiting in its methods) and its `wait { … }` (neither asked nor timed out) don't come due. Let go, they all carry on as if no time had passed for it: a timer half a second from firing fires half a second later. It still hears events and its methods still run when called; waiting code they start stands still with it. Holding one already held, or letting go of one that isn't, changes nothing; anything but a module is a plain problem.
+- `timer.left()` on a held module's timer stays where it was when the hold began.
+- Cooldowns aren't held: they count the game's own time, as before.
+- **Tests:** `tests/host_hold.rs`: a held module's `update`, tween, timers and waiting stand still for four seconds while another module goes on, then carry on from exactly where they stopped; events and methods while held, and waiting code they start; holding twice; and the refusal.
+
 ## 0.33.0: big programs start and reload quicker
 
 Decision 200 (2026-12-16), the project lead's, on two conditions: it causes no issues, and it doesn't touch the method safety net. Nothing a program does or prints changes: the same output, the same mistakes and problems with the same words and lines, every method still guarded on its own (a problem stops only that method), and the debugger, hot reload's reports and kept values, hosts and saves as before.

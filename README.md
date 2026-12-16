@@ -6,7 +6,9 @@ It follows [Lust 2](https://github.com/Rhyslos/Lust), but starts over: only what
 
 Veer programs are translated into [Luau](https://luau.org), the fast Lua made by Roblox, which runs them. The translator is written in Rust.
 
-## What works today (version 0.33.0)
+## What works today (version 0.34.0)
+
+Version 0.34 lets **a host hold a module still** (decision 201, and the [changelog](CHANGELOG.md)): `Hosted::hold` stops a module's `update`, tweens, timers and waiting code until it's let go, when they carry on as if no time had passed, while the rest of the program goes on. Veer Game Engine uses it to hold the game still during a conversation. No new words in the language.
 
 Version 0.33 makes **big programs start and reload quicker, doing exactly the same** (decision 200, and the [changelog](CHANGELOG.md)): only the code that runs often (methods, `update`, `enter`, `exit`, timers, blocks made on the spot) is made native code, not the setting up, and a reload makes again only the files that changed. A 14,000-line game starts about a tenth quicker, and a changed method goes in in about 160 ms rather than 420, from the second reload on. Every method keeps its own guard, and nothing a program does or prints changes.
 
