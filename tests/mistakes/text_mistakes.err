@@ -1,8 +1,8 @@
-text_mistakes.vr, line 1: This text isn't closed: it needs a `"` at its end, on the same line.
-text_mistakes.vr, line 2: The `{` in this text isn't closed: it needs a `}` before the text's closing `"`.
-text_mistakes.vr, line 3: `\t` isn't part of Veer. A backslash takes the sign after it as it is, as in `\{` or `\"`, and `\n` starts a new line.
-text_mistakes.vr, line 4: This text isn't closed: it needs a `'` at its end, on the same line. An apostrophe in text in single quotes is written `\'`, as in `'it\'s'`, or the text can go in double quotes: `"it's"`.
-text_mistakes.vr, line 5: This `}` in the text has no `{` before it. For a plain brace, write `\}`.
-text_mistakes.vr, line 6: There's nothing between `{` and `}` in this text. To write the braces themselves, use `\{` and `\}`.
-text_mistakes.vr, line 7: Only one value goes between `{` and `}` in text. Give each value its own braces: `"{a} and {b}"`.
+text_mistakes.cas, line 1: This text isn't closed: it needs a `"` at its end, on the same line.
+text_mistakes.cas, line 2: The `{` in this text isn't closed: it needs a `}` before the text's closing `"`.
+text_mistakes.cas, line 3: `\t` isn't part of Cas. A backslash takes the sign after it as it is, as in `\{` or `\"`, and `\n` starts a new line.
+text_mistakes.cas, line 4: This text isn't closed: it needs a `'` at its end, on the same line. An apostrophe in text in single quotes is written `\'`, as in `'it\'s'`, or the text can go in double quotes: `"it's"`.
+text_mistakes.cas, line 5: This `}` in the text has no `{` before it. For a plain brace, write `\}`.
+text_mistakes.cas, line 6: There's nothing between `{` and `}` in this text. To write the braces themselves, use `\{` and `\}`.
+text_mistakes.cas, line 7: Only one value goes between `{` and `}` in text. Give each value its own braces: `"{a} and {b}"`.
 Nothing was run.

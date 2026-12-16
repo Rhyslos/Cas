@@ -1,2 +1,2 @@
 4
-stops_missing_row.vr, line 10: `bag` has no key `"pear"`. Use `bag.get("pear")` when it might be missing, or `bag.get("pear", …)` for a fallback.
+stops_missing_row.cas, line 10: `bag` has no key `"pear"`. Use `bag.get("pear")` when it might be missing, or `bag.get("pear", …)` for a fallback.

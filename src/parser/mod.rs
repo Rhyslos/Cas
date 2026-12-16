@@ -57,7 +57,7 @@ pub const MOST_VALUES: usize = 100;
 
 /// How many values one statement may join with signs (`1 + 2 + …`), counting those in
 /// the blocks inside it along the way. Thousands are fine; past
-/// this, the statement is too long for Veer.
+/// this, the statement is too long for Cas.
 pub const MOST_JOINED: usize = 10_000;
 
 pub(crate) struct Parser<'t, 'm> {
@@ -187,7 +187,7 @@ impl<'t> Parser<'t, '_> {
                 at += 1;
             }
         }
-        // `Node? next`: Veer has no `?` after a type, but reading it as one lets the mistake
+        // `Node? next`: Cas has no `?` after a type, but reading it as one lets the mistake
         // say so where the type is read, rather than that a name is missing. Each caller still
         // checks the name after it (`is ready? then` never has a type in it).
         if self.peek_at(at).is_some_and(|t| t.is_sign("?"))
@@ -291,7 +291,7 @@ impl<'t> Parser<'t, '_> {
                 at,
                 format!(
                     "This statement joins more than {MOST_JOINED} values, which is too long for \
-                     Veer to read. Split it into smaller variables: `int first: a + b + c;`, \
+                     Cas to read. Split it into smaller variables: `int first: a + b + c;`, \
                      then `int total: first + d + e;`."
                 ),
             );
@@ -309,7 +309,7 @@ impl<'t> Parser<'t, '_> {
         self.fail(
             at,
             format!(
-                "{what} takes more than {MOST_VALUES} values, more than Veer can hand over at \
+                "{what} takes more than {MOST_VALUES} values, more than Cas can hand over at \
                  once. Keep values that belong together in a data block, and give it that: \
                  `data Stats {{ int hp; int speed; }}`, then `(Stats stats)`."
             ),
@@ -418,7 +418,7 @@ impl<'t> Parser<'t, '_> {
                         if late {
                             self.mistakes.add(
                                 statement.pos(),
-                                "`strict;` goes at the very top of `main.vr`, before anything \
+                                "`strict;` goes at the very top of `main.cas`, before anything \
                                  else, imports too, so it's seen at once. Move it up to the \
                                  first line.",
                             );

@@ -1,2 +1,2 @@
-comment_not_closed.vr, line 4: This comment, opened with `--[[`, isn't closed, so everything after it was read as part of it. Add `]]` where the comment should end: `--[[ a note ]]`.
+comment_not_closed.cas, line 4: This comment, opened with `--[[`, isn't closed, so everything after it was read as part of it. Add `]]` where the comment should end: `--[[ a note ]]`.
 Nothing was run.

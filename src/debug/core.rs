@@ -1,5 +1,5 @@
 //! The debugger itself, in Rust, for a host to drive (docs/host-api.md): breakpoints, pausing,
-//! stepping, and reading the call stack and values while paused. `veer run --debug`'s JSON
+//! stepping, and reading the call stack and values while paused. `cas run --debug`'s JSON
 //! messages (`super`) are a thin layer over it, so both always do the same.
 //!
 //! A program translated for debugging has a mark before each statement (`src/luau/notes.rs`),
@@ -50,7 +50,7 @@ pub enum Reason {
 }
 
 impl Reason {
-    /// As `veer run --debug` names it: `breakpoint`, `step`, `pause` or `problem`.
+    /// As `cas run --debug` names it: `breakpoint`, `step`, `pause` or `problem`.
     pub fn word(self) -> &'static str {
         match self {
             Reason::Breakpoint => "breakpoint",
@@ -78,7 +78,7 @@ impl Pause {
     }
 }
 
-/// A frame of the call stack: a piece of Veer code running.
+/// A frame of the call stack: a piece of Cas code running.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CallFrame {
     /// As the call stack shows it: `Goblin.hit`, `update Calm in Goblin`, `the top of the file`.
@@ -105,7 +105,7 @@ pub struct Scope {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Shown {
     pub name: String,
-    /// Its type as Veer writes it.
+    /// Its type as Cas writes it.
     pub ty: String,
     /// As text: like printing it, but short, with what's deep inside shown as `…`.
     pub text: String,
@@ -131,8 +131,8 @@ pub struct Page {
 pub struct Breakpoints {
     /// The file as the host named it.
     pub file: String,
-    /// The file's number and its name as Veer shows it, when it's one of the program's.
-    pub veer_file: Option<(usize, String)>,
+    /// The file's number and its name as Cas shows it, when it's one of the program's.
+    pub cas_file: Option<(usize, String)>,
     /// Each line asked for, and the line its breakpoint went on: the same line, or the next
     /// below it with code on; `None` when there's none.
     pub lines: Vec<(usize, Option<usize>)>,
@@ -169,14 +169,14 @@ struct Step {
     kind: StepKind,
     /// The coroutine it started in, unless it started outside any.
     thread: Option<Thread>,
-    /// The call it started in (its `_veer`), and how deep that call is in its coroutine.
+    /// The call it started in (its `_cas`), and how deep that call is in its coroutine.
     call: u64,
     depth: i32,
     file: usize,
     line: usize,
 }
 
-/// A frame of the call stack, with the levels of Luau's stack that are its own (code Veer
+/// A frame of the call stack, with the levels of Luau's stack that are its own (code Cas
 /// wrote inside it, like a `try`'s block, has levels of its own).
 struct Frame {
     levels: Vec<stack::Level>,
@@ -317,7 +317,7 @@ impl Core {
         self.names[file.min(self.names.len().saturating_sub(1))].clone()
     }
 
-    /// The number of the file the host means: its name as Veer shows it, or the same file by
+    /// The number of the file the host means: its name as Cas shows it, or the same file by
     /// another path.
     fn file_named(&self, name: &str) -> Option<usize> {
         if let Some(i) = self.names.iter().position(|n| n == name) {
@@ -356,7 +356,7 @@ impl Core {
         }
         Breakpoints {
             file: name.to_string(),
-            veer_file: file.map(|f| (f, self.names[f].clone())),
+            cas_file: file.map(|f| (f, self.names[f].clone())),
             lines: placed,
         }
     }
@@ -620,7 +620,7 @@ impl Debugger<'_> {
     }
 
     /// Sets a file's breakpoints, all at once (an empty list clears them). `file` is its name
-    /// as Veer shows it, or another path to the same file. Each goes on the line given, or the
+    /// as Cas shows it, or another path to the same file. Each goes on the line given, or the
     /// next line below it with code on. They're kept, and put on the new code's lines after a
     /// reload.
     pub fn set_breakpoints(&mut self, file: &str, lines: &[usize]) -> Breakpoints {
@@ -730,7 +730,7 @@ impl Debugger<'_> {
                 .piece
                 .and_then(|p| core.notes.pieces.get(p))
                 .map_or(1, |p| p.head);
-            // The piece's own level first, then the code Veer wrote inside it, so the
+            // The piece's own level first, then the code Cas wrote inside it, so the
             // variables made innermost win.
             let mut found: Vec<(String, Value)> = Vec::new();
             let mut this = None;
@@ -838,13 +838,13 @@ impl Debugger<'_> {
     }
 }
 
-/// The levels of the stack grouped into frames, each piece of Veer code with the levels of
-/// code Veer wrote inside it, the one running now first.
+/// The levels of the stack grouped into frames, each piece of Cas code with the levels of
+/// code Cas wrote inside it, the one running now first.
 fn frames_of(levels: Vec<stack::Level>) -> Vec<Frame> {
     let mut frames = Vec::new();
     let mut group: Vec<stack::Level> = Vec::new();
     for level in levels {
-        let starts = level.veer.is_some();
+        let starts = level.cas.is_some();
         group.push(level);
         if starts {
             let top = &group[0];
@@ -856,7 +856,7 @@ fn frames_of(levels: Vec<stack::Level>) -> Vec<Frame> {
             });
         }
     }
-    // Levels below the last piece of Veer code are only Veer's way in (`V.begin`), unless
+    // Levels below the last piece of Cas code are only Cas's way in (`V.begin`), unless
     // nothing else is there.
     if let Some(top) = group.first().filter(|_| frames.is_empty()) {
         frames.push(Frame {
@@ -876,7 +876,7 @@ fn step_from(lua: &Lua, kind: StepKind, frames: &[Frame]) -> Step {
         Some((frame, level)) => Step {
             kind,
             thread: stack::coroutine(lua),
-            call: level.veer.unwrap_or(0),
+            call: level.cas.unwrap_or(0),
             depth: level.depth,
             file: frame.file,
             line: frame.line,

@@ -1,23 +1,23 @@
-time_parse_mistakes.vr, line 1: `update` goes inside a module with a state of its own, before or after its methods: `module Hero { update Calm { … } }`.
-time_parse_mistakes.vr, line 2: `wait` says how long, in seconds (`wait 2;`), or what to wait for, in braces: `wait { is hp <= 0? }`.
-time_parse_mistakes.vr, line 3: Inside `wait { }` goes a question, with `is` and `?`: `wait { is hp <= 0? }`.
-time_parse_mistakes.vr, line 4: The question in `wait { }` ends with `?`: `wait { is hp <= 0? }`.
-time_parse_mistakes.vr, line 5: After `wait { … } or`, write `after` and the most seconds to wait: `wait { is true? } or after 5;`.
-time_parse_mistakes.vr, line 6: Veer writes `:` between the event and the method, not `to`: `link front.Opened: alarm.ring;`.
-time_parse_mistakes.vr, line 7: After the `:`, name the method to run: `link front.Opened: alarm.ring;`.
-time_parse_mistakes.vr, line 8: `send` names the event, then its values in brackets: `send Opened();`.
-time_parse_mistakes.vr, line 9: `send` gives the event's values in brackets, even when it has none: `send Opened();`.
-time_parse_mistakes.vr, line 10: An event's values have no defaults: `send` gives every one. Leave out `: …` after `damage`.
-time_parse_mistakes.vr, line 11: An event has no code of its own: it only says that something happened. End it with `;` (`event Opened();`), and link methods to it to make things happen.
-time_parse_mistakes.vr, line 12: `tween` needs `:` between the value and where it slides to: `tween hp: 0 over 2;`.
-time_parse_mistakes.vr, line 13: `tween` needs `over` and the seconds it takes: `tween hp: 0 over 2;`.
-time_parse_mistakes.vr, line 14: After `ease`, write how it slides: `Ease.Linear`, `Ease.In`, `Ease.Out`, `Ease.InOut`, `Ease.Bounce`, `Ease.Elastic`, `Ease.Back`.
-time_parse_mistakes.vr, line 15: There's no `Ease.out`. Capitals matter in names: write `Ease.Out`.
-time_parse_mistakes.vr, line 16: `after` says how many seconds, then its block: `after 2 { … }`.
-time_parse_mistakes.vr, line 17: `async` goes in front of `method`, for a method that waits: `async method openForAWhile() { … }`.
-time_parse_mistakes.vr, line 18: `await` names what to wait for: `await gate.open();` or `await opening;`.
-time_parse_mistakes.vr, line 19: Veer doesn't know `hp`. A variable is made with its type first, as in `int hp: 0;`.
-time_parse_mistakes.vr, line 20: `Ease.Out` says how a tween slides, after `ease`: `tween hp: 0 over 2 ease Ease.Out;`. As a tool, it takes how far through, from 0 to 1, and gives how far along: `Ease.Out(0.5)`.
-time_parse_mistakes.vr, line 22: A link written in a module is made for every one of it, so there's nothing to unlink there. To cut a link, write `unlink` inside one of its methods: `method quiet() { unlink … : …; }`.
-time_parse_mistakes.vr, line 25: Veer doesn't know `all`. To wait for all of several tasks, name them in brackets after `await`: `await all(openA, openB);`. As a name, `all` is made with its type first, as in `int all: 0;`.
+time_parse_mistakes.cas, line 1: `update` goes inside a module with a state of its own, before or after its methods: `module Hero { update Calm { … } }`.
+time_parse_mistakes.cas, line 2: `wait` says how long, in seconds (`wait 2;`), or what to wait for, in braces: `wait { is hp <= 0? }`.
+time_parse_mistakes.cas, line 3: Inside `wait { }` goes a question, with `is` and `?`: `wait { is hp <= 0? }`.
+time_parse_mistakes.cas, line 4: The question in `wait { }` ends with `?`: `wait { is hp <= 0? }`.
+time_parse_mistakes.cas, line 5: After `wait { … } or`, write `after` and the most seconds to wait: `wait { is true? } or after 5;`.
+time_parse_mistakes.cas, line 6: Cas writes `:` between the event and the method, not `to`: `link front.Opened: alarm.ring;`.
+time_parse_mistakes.cas, line 7: After the `:`, name the method to run: `link front.Opened: alarm.ring;`.
+time_parse_mistakes.cas, line 8: `send` names the event, then its values in brackets: `send Opened();`.
+time_parse_mistakes.cas, line 9: `send` gives the event's values in brackets, even when it has none: `send Opened();`.
+time_parse_mistakes.cas, line 10: An event's values have no defaults: `send` gives every one. Leave out `: …` after `damage`.
+time_parse_mistakes.cas, line 11: An event has no code of its own: it only says that something happened. End it with `;` (`event Opened();`), and link methods to it to make things happen.
+time_parse_mistakes.cas, line 12: `tween` needs `:` between the value and where it slides to: `tween hp: 0 over 2;`.
+time_parse_mistakes.cas, line 13: `tween` needs `over` and the seconds it takes: `tween hp: 0 over 2;`.
+time_parse_mistakes.cas, line 14: After `ease`, write how it slides: `Ease.Linear`, `Ease.In`, `Ease.Out`, `Ease.InOut`, `Ease.Bounce`, `Ease.Elastic`, `Ease.Back`.
+time_parse_mistakes.cas, line 15: There's no `Ease.out`. Capitals matter in names: write `Ease.Out`.
+time_parse_mistakes.cas, line 16: `after` says how many seconds, then its block: `after 2 { … }`.
+time_parse_mistakes.cas, line 17: `async` goes in front of `method`, for a method that waits: `async method openForAWhile() { … }`.
+time_parse_mistakes.cas, line 18: `await` names what to wait for: `await gate.open();` or `await opening;`.
+time_parse_mistakes.cas, line 19: Cas doesn't know `hp`. A variable is made with its type first, as in `int hp: 0;`.
+time_parse_mistakes.cas, line 20: `Ease.Out` says how a tween slides, after `ease`: `tween hp: 0 over 2 ease Ease.Out;`. As a tool, it takes how far through, from 0 to 1, and gives how far along: `Ease.Out(0.5)`.
+time_parse_mistakes.cas, line 22: A link written in a module is made for every one of it, so there's nothing to unlink there. To cut a link, write `unlink` inside one of its methods: `method quiet() { unlink … : …; }`.
+time_parse_mistakes.cas, line 25: Cas doesn't know `all`. To wait for all of several tasks, name them in brackets after `await`: `await all(openA, openB);`. As a name, `all` is made with its type first, as in `int all: 0;`.
 Nothing was run.

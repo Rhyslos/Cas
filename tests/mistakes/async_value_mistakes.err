@@ -1,4 +1,4 @@
-async_value_mistakes.vr, line 3: `a` holds an `async` method, one that can wait, and `now` doesn't wait. Mark that method `async` (`async method …`), or keep it in a `method()`.
-async_value_mistakes.vr, line 4: An `async method()` is wanted here, and a block made on the spot can't wait. Write an `async method` at the top of the file and use its name here: `async method step() { wait 1; }`, then `step`.
-async_value_mistakes.vr, line 5: `later` waits (it's `async`), and `c` holds a method that doesn't. Keep it in an `async method()` instead, so calling it can run it alongside or wait for it with `await`.
+async_value_mistakes.cas, line 3: `a` holds an `async` method, one that can wait, and `now` doesn't wait. Mark that method `async` (`async method …`), or keep it in a `method()`.
+async_value_mistakes.cas, line 4: An `async method()` is wanted here, and a block made on the spot can't wait. Write an `async method` at the top of the file and use its name here: `async method step() { wait 1; }`, then `step`.
+async_value_mistakes.cas, line 5: `later` waits (it's `async`), and `c` holds a method that doesn't. Keep it in an `async method()` instead, so calling it can run it alongside or wait for it with `await`.
 Nothing was run.

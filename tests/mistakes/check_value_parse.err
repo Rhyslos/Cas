@@ -1,9 +1,9 @@
-check_value_parse.vr, line 6: `or` comes last in a `check`, after every `when`: it runs when none of them does. Move the `or` on line 5 below this `when`.
-check_value_parse.vr, line 10: `or` goes on with `=>`, then one statement or a block: `or => { … }`.
-check_value_parse.vr, line 13: Each `when` in a `check` with questions asks one question. To answer to either, join them with `||`: `when lives > 1 || lives < 5 => …`.
-check_value_parse.vr, line 17: `when` asks a question, then `=>`: `when hp <= 0 => die();`.
-check_value_parse.vr, line 20: Each value a `check` gives ends with `;`, the last one too: `or => 2;`.
-check_value_parse.vr, line 21: In a `check` that gives a value, each `when` gives its value after `=>`, ending with `;`: `when 0 => …;`.
-check_value_parse.vr, line 23: After `when 0`, write `=>` and one statement, or a block: `when 0 => gameOver();` or `when 0 => { … }`.
-check_value_parse.vr, line 26: `check` is followed by the value it checks and a `when` for each value (`check lives { when 0 => gameOver(); or => keepGoing(); }`), or straight by questions in braces (`check { when hp <= 0 => die(); or => heal(); }`).
+check_value_parse.cas, line 6: `or` comes last in a `check`, after every `when`: it runs when none of them does. Move the `or` on line 5 below this `when`.
+check_value_parse.cas, line 10: `or` goes on with `=>`, then one statement or a block: `or => { … }`.
+check_value_parse.cas, line 13: Each `when` in a `check` with questions asks one question. To answer to either, join them with `||`: `when lives > 1 || lives < 5 => …`.
+check_value_parse.cas, line 17: `when` asks a question, then `=>`: `when hp <= 0 => die();`.
+check_value_parse.cas, line 20: Each value a `check` gives ends with `;`, the last one too: `or => 2;`.
+check_value_parse.cas, line 21: In a `check` that gives a value, each `when` gives its value after `=>`, ending with `;`: `when 0 => …;`.
+check_value_parse.cas, line 23: After `when 0`, write `=>` and one statement, or a block: `when 0 => gameOver();` or `when 0 => { … }`.
+check_value_parse.cas, line 26: `check` is followed by the value it checks and a `when` for each value (`check lives { when 0 => gameOver(); or => keepGoing(); }`), or straight by questions in braces (`check { when hp <= 0 => die(); or => heal(); }`).
 Nothing was run.

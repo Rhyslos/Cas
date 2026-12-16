@@ -1,7 +1,7 @@
 //! A module's fields, written straight in it (decision 193): `int hp: 10;`, `Door front;` (a
 //! part, in an assembly), `cost: 7;` (a field the module it's built on has, given a new
 //! starting value), the module's own `state: Mood.Calm;`, `group "Movement";` headings, and
-//! the hints after a field's value. Before Veer 0.28 they went in a `has { }`, which is now a
+//! the hints after a field's value. Before Cas 0.28 they went in a `has { }`, which is now a
 //! mistake showing the lines to write instead.
 
 use super::Parser;
@@ -145,7 +145,7 @@ impl<'t> Parser<'t, '_> {
         })
     }
 
-    /// `has { … }`, with `has` next: how fields were written before Veer 0.28 (decision 193).
+    /// `has { … }`, with `has` next: how fields were written before Cas 0.28 (decision 193).
     /// Its fields are read and kept, so nothing else is said about them, and the mistake shows
     /// them written straight in the module.
     pub(super) fn old_has(&mut self, into: &mut Fields) {
@@ -192,10 +192,10 @@ impl<'t> Parser<'t, '_> {
         }
         let message = match lines.len() {
             0 if read > 0 => "Fields go straight in the module now, with no `has { }` around \
-                              them (Veer 0.28): take out `has {` and its `}`, and write its fields \
+                              them (Cas 0.28): take out `has {` and its `}`, and write its fields \
                               on their own."
                 .to_string(),
-            0 => "Fields go straight in the module now, with no `has { }` around them (Veer \
+            0 => "Fields go straight in the module now, with no `has { }` around them (Cas \
                   0.28), so this empty `has { }` can be taken out."
                 .to_string(),
             n => {
@@ -217,7 +217,7 @@ impl<'t> Parser<'t, '_> {
                     format!("{listed} on {own} own")
                 };
                 format!(
-                    "Fields go straight in the module now, with no `has {{ }}` around them (Veer \
+                    "Fields go straight in the module now, with no `has {{ }}` around them (Cas \
                      0.28): take out `has {{` and its `}}`, and write {write}."
                 )
             }

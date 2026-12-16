@@ -1,4 +1,4 @@
-//! Veer 0.30 and 0.31 made programs faster without changing what they do (decisions 197 and
+//! Cas 0.30 and 0.31 made programs faster without changing what they do (decisions 197 and
 //! 198). These tests keep it that way.
 //!
 //! Times are too noisy to test on shared computers, so slowdowns are caught by counting
@@ -6,21 +6,21 @@
 //! runtime's checking helpers than they have now. `tools/speed/speed.sh` times them.
 //!
 //! What a program does is checked by writing it both ways: with each check asked in the
-//! program's own code, as Veer does now, and with each check a call to the runtime and every
-//! loop copying its array, as Veer did before 0.30; and since 0.31, with every vector sum asking
+//! program's own code, as Cas does now, and with each check a call to the runtime and every
+//! loop copying its array, as Cas did before 0.30; and since 0.31, with every vector sum asking
 //! the vector's size while running, every task its own new coroutine, and every event's links
-//! copied before it's heard, as Veer did before 0.31; and since 0.32, with every loop through an
+//! copied before it's heard, as Cas did before 0.31; and since 0.32, with every loop through an
 //! array calling `V.each`, `has(value: …)` and `remove(value: …)` comparing the general way, the
 //! tools that take a rule copying their array, destroying looking through every array holding
 //! the module, each `update` found through the calls it used, and whole numbers and text
-//! compared the long way (`V.old_ways_032()`), as Veer did before 0.32. Every program in
+//! compared the long way (`V.old_ways_032()`), as Cas did before 0.32. Every program in
 //! `tests/run` written the old way must still print its `.out`, and random programs must print
 //! exactly the same both ways.
 
 use std::fs;
 use std::path::Path;
 
-use veer::run::{run_luau, Clock};
+use cas::run::{run_luau, Clock};
 
 /// Frames of a quarter of a second, and never more than a few hundred, so every run ends.
 const CLOCK: Clock = Clock {
@@ -88,14 +88,14 @@ fn speed_programs_make_no_needless_calls() {
     let mut wrong = Vec::new();
     for entry in fs::read_dir(&folder).expect("tests/speed is there") {
         let path = entry.expect("a file").path();
-        if path.extension().is_none_or(|e| e != "vr") {
+        if path.extension().is_none_or(|e| e != "cas") {
             continue;
         }
         let name = path.file_stem().unwrap().to_string_lossy().to_string();
         let most = MOST_CALLS
             .iter()
             .find(|(n, _)| *n == name)
-            .unwrap_or_else(|| panic!("{name}.vr needs its line in MOST_CALLS"))
+            .unwrap_or_else(|| panic!("{name}.cas needs its line in MOST_CALLS"))
             .1;
         let source = fs::read_to_string(&path).unwrap();
         let luau = translate(&source, false).expect("the speed programs have no mistakes");
@@ -107,7 +107,7 @@ fn speed_programs_make_no_needless_calls() {
             let found = calls(&luau, helper);
             if found > allowed {
                 wrong.push(format!(
-                    "{name}.vr calls {helper}…) {found} times, but at most {allowed}"
+                    "{name}.cas calls {helper}…) {found} times, but at most {allowed}"
                 ));
             }
         }
@@ -180,26 +180,26 @@ fn tasks_reuse_their_coroutines() {
 /// The switches for the old way are one for the whole process: one test at a time uses them.
 static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
-fn translate(source: &str, old: bool) -> Result<String, Vec<veer::Mistake>> {
+fn translate(source: &str, old: bool) -> Result<String, Vec<cas::Mistake>> {
     let _one = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
     translate_locked(source, old)
 }
 
-fn translate_locked(source: &str, old: bool) -> Result<String, Vec<veer::Mistake>> {
-    veer::luau::write_checks_as_calls(old);
-    let translated = veer::translate(source);
-    veer::luau::write_checks_as_calls(false);
+fn translate_locked(source: &str, old: bool) -> Result<String, Vec<cas::Mistake>> {
+    cas::luau::write_checks_as_calls(old);
+    let translated = cas::translate(source);
+    cas::luau::write_checks_as_calls(false);
     translated
 }
 
 /// What a program prints, written the old way (`old`) or the new. The old way makes every
-/// piece of the program native code too, as before 0.33 (`veer::luau::native_everywhere`), so
+/// piece of the program native code too, as before 0.33 (`cas::luau::native_everywhere`), so
 /// it's held from being translated to the end of its run.
 fn printed(source: &str, old: bool) -> Option<String> {
     let _one = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
-    veer::luau::native_everywhere(old);
+    cas::luau::native_everywhere(old);
     let text = printed_locked(source, old);
-    veer::luau::native_everywhere(false);
+    cas::luau::native_everywhere(false);
     text
 }
 
@@ -216,21 +216,21 @@ fn printed_locked(source: &str, old: bool) -> Option<String> {
     if let Err(stop) = result {
         text.push_str(&format!(
             "(didn't run to its end)\n{}",
-            veer::run::report("program.vr", &stop)
+            cas::run::report("program.cas", &stop)
         ));
     }
     Some(text)
 }
 
 /// Every program in `tests/run`, written the old way, still prints its `.out`: so comparing
-/// with the old way compares with what Veer did before.
+/// with the old way compares with what Cas did before.
 #[test]
 fn run_programs_print_the_same_written_the_old_way() {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/run");
     let mut wrong = Vec::new();
     for entry in fs::read_dir(&folder).unwrap() {
         let path = entry.unwrap().path();
-        if path.extension().is_none_or(|e| e != "vr") {
+        if path.extension().is_none_or(|e| e != "cas") {
             continue;
         }
         let source = fs::read_to_string(&path).unwrap().replace("\r\n", "\n");
@@ -493,18 +493,18 @@ fn random_programs_print_the_same_both_ways() {
         let source = program(&mut Random(7));
         panic!(
             "only {ran} of 300 random programs ran; this one has mistakes:\n{source}\n{:?}",
-            veer::translate(&source).err()
+            cas::translate(&source).err()
         );
     }
 }
 
 /// The runtime's helpers, in a Luau of their own, with Luau code run on them as `V`.
 fn with_runtime(code: &str) -> String {
-    let lua = veer::mlua::Lua::new();
+    let lua = cas::mlua::Lua::new();
     let write = lua
-        .create_function(|_, _: veer::mlua::LuaString| Ok(()))
+        .create_function(|_, _: cas::mlua::LuaString| Ok(()))
         .unwrap();
-    let helpers: veer::mlua::Table = lua.load(veer::luau::RUNTIME).call(write).unwrap();
+    let helpers: cas::mlua::Table = lua.load(cas::luau::RUNTIME).call(write).unwrap();
     lua.globals().set("V", helpers).unwrap();
     lua.load(code).eval().unwrap()
 }
@@ -592,14 +592,14 @@ fn text_compares_the_same_letter_by_letter() {
 /// its place, and this number then goes up with it.
 #[test]
 fn only_a_few_runtime_helpers_are_native() {
-    let native = veer::luau::RUNTIME.matches("@native").count();
+    let native = cas::luau::RUNTIME.matches("@native").count();
     assert!(
         (40..=75).contains(&native),
         "{native} of the runtime's helpers are marked @native"
     );
     // Neither the debugger's side nor reloading's has any: they're loaded as plain Luau.
-    assert!(!veer::luau::DEBUG_RUNTIME.contains("@native"));
-    assert!(!veer::luau::RELOAD_RUNTIME.contains("@native"));
+    assert!(!cas::luau::DEBUG_RUNTIME.contains("@native"));
+    assert!(!cas::luau::RELOAD_RUNTIME.contains("@native"));
 }
 
 /// Only the code that runs often is made native code (0.33, decision 200): methods, `update`,
@@ -678,9 +678,9 @@ end
     // Before 0.33, nothing was marked: every piece was made native.
     let before = {
         let _one = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
-        veer::luau::native_everywhere(true);
+        cas::luau::native_everywhere(true);
         let luau = translate_locked(source, false).unwrap();
-        veer::luau::native_everywhere(false);
+        cas::luau::native_everywhere(false);
         luau
     };
     assert!(!before.contains("@native"), "{before}");

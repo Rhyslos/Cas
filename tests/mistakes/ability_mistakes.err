@@ -1,27 +1,27 @@
-ability_mistakes.vr, line 6: `Crate` can `Hittable`, so it needs these methods, which it doesn't have yet: `method hit(int damage)` and `method int armour()`. Add them to `module Crate`, with their insides: `method hit(int damage) { … }`.
-ability_mistakes.vr, line 10: `Barrel` can `Hittable`, so its `hit` has the same head as in `Hittable` (line 2): the same values, with the same names, types and defaults, and gives back the same type. Write it as `method hit(int damage)`.
-ability_mistakes.vr, line 11: `armour` is private, and `Hittable`'s methods are there for anyone to call. Take `private` out: `method int armour() { … }`.
-ability_mistakes.vr, line 14: `Hittable` is named twice after `can`: once is enough. Take this one out.
-ability_mistakes.vr, line 16: `armour` is static: it belongs to `Wall`, not to each one, so it can't be `Hittable`'s `armour`. Write one that works on each one: `method int armour() { … }`.
-ability_mistakes.vr, line 19: Veer doesn't know an ability called `Nope`. Make it, listing the methods it needs: `ability Nope { method hit(int damage); }`.
-ability_mistakes.vr, line 22: `Hittable` is an ability, a list of methods, and `like` builds on a module. To promise its methods, write `can`: `module Tree can Hittable { … }`.
-ability_mistakes.vr, line 25: `like` comes first, then `can`: `module Fox like Crate can Hittable { … }`.
-ability_mistakes.vr, line 29: `Door` can `Hittable`, which needs a method called `armour`, and `armour` here is a field. Give the field another name, and write the method: `method int armour() { … }`.
-ability_mistakes.vr, line 30: `Door` can `Hittable`, so its `hit` has the same head as in `Hittable` (line 2): the same values, with the same names, types and defaults, and gives back the same type. Write it as `method hit(int damage)`.
-ability_mistakes.vr, line 33: `Crate` is a module, and `can` names abilities: lists of methods a module promises to have. To build on it, write `like`: `module Shelf like Crate { … }`.
-ability_mistakes.vr, line 36: `Crate` is a module, and `can` names abilities: lists of methods an ability promises to have. An ability builds only on other abilities; to have `Crate`'s methods, list them in `Breakable` instead.
-ability_mistakes.vr, line 47: `Tough` gets `armour` from `Strong` too, where its head is `method armour()` (line 44). A method means one thing, so write the same head in both, or give one another name.
-ability_mistakes.vr, line 56: `Bag` is a data block, and `can` names abilities: lists of methods a module promises to have. Name an ability: `ability Hittable { method hit(int damage); }`.
-ability_mistakes.vr, line 60: There's already an ability called `Hittable` (line 1). Give this one another name.
-ability_mistakes.vr, line 63: `Hittable` is an ability: a list of methods a module promises to have, so there's nothing in it to make. Make a module that can `Hittable`: `new Crate`.
-ability_mistakes.vr, line 64: `Hittable` is an ability: a list of methods a module promises to have, not a thing to use by its name. Use a module that can `Hittable`, kept in a variable: `Hittable thing: new Crate;`, then `thing.…`.
-ability_mistakes.vr, line 67: `k` is a `Hittable`, an ability, so only its methods can be used through it, and it lists `hit` and `armour`. No module that can `Hittable` has `strength` either. To use it through `k`, add `strength` to `ability Hittable` and to each module that can `Hittable`.
-ability_mistakes.vr, line 68: `k` is a `Hittable`, an ability, so only its methods can be used through it, and it lists `hit` and `armour`. No module that can `Hittable` has `jump` either. To use it through `k`, add `jump` to `ability Hittable` and to each module that can `Hittable`.
-ability_mistakes.vr, line 70: `bad` is a `Hittable`, an ability, but `n` is an `int`. Give it a module that can `Hittable`, such as `new Crate`.
-ability_mistakes.vr, line 71: `Hittable` is an ability, and `like` asks what a module really is. To ask whether it has the ability, write `can`: `is c can Hittable? then { … }`.
-ability_mistakes.vr, line 72: `Crate` is a module, and `can` asks about abilities. To ask what a module really is, write `like`: `is c like Crate? then { … }`.
-ability_mistakes.vr, line 73: `can` asks whether a module has an ability, and `n` is an `int`. Ask it about a module: `is thing can Hittable? then { … }`.
-ability_mistakes.vr, line 74: Veer doesn't know an ability called `Hitable`. `can` asks whether a module has an ability: `is thing can Hittable? then { … }`, with `ability Hittable { … }` written at the top of a file.
-ability_mistakes.vr, line 75: `k` is a `Hittable`, an ability, and no `Rock` (nor any module built on one) can `Hittable`, so it can never be a `Rock`. Ask about a module that can `Hittable`, or write `can Hittable` after `Rock`'s name: `module Rock can Hittable { … }`.
-ability_mistakes.vr, line 78: An ability is written at the top of the file, not inside a block or method: move `ability Later { … }` out to the top.
+ability_mistakes.cas, line 6: `Crate` can `Hittable`, so it needs these methods, which it doesn't have yet: `method hit(int damage)` and `method int armour()`. Add them to `module Crate`, with their insides: `method hit(int damage) { … }`.
+ability_mistakes.cas, line 10: `Barrel` can `Hittable`, so its `hit` has the same head as in `Hittable` (line 2): the same values, with the same names, types and defaults, and gives back the same type. Write it as `method hit(int damage)`.
+ability_mistakes.cas, line 11: `armour` is private, and `Hittable`'s methods are there for anyone to call. Take `private` out: `method int armour() { … }`.
+ability_mistakes.cas, line 14: `Hittable` is named twice after `can`: once is enough. Take this one out.
+ability_mistakes.cas, line 16: `armour` is static: it belongs to `Wall`, not to each one, so it can't be `Hittable`'s `armour`. Write one that works on each one: `method int armour() { … }`.
+ability_mistakes.cas, line 19: Cas doesn't know an ability called `Nope`. Make it, listing the methods it needs: `ability Nope { method hit(int damage); }`.
+ability_mistakes.cas, line 22: `Hittable` is an ability, a list of methods, and `like` builds on a module. To promise its methods, write `can`: `module Tree can Hittable { … }`.
+ability_mistakes.cas, line 25: `like` comes first, then `can`: `module Fox like Crate can Hittable { … }`.
+ability_mistakes.cas, line 29: `Door` can `Hittable`, which needs a method called `armour`, and `armour` here is a field. Give the field another name, and write the method: `method int armour() { … }`.
+ability_mistakes.cas, line 30: `Door` can `Hittable`, so its `hit` has the same head as in `Hittable` (line 2): the same values, with the same names, types and defaults, and gives back the same type. Write it as `method hit(int damage)`.
+ability_mistakes.cas, line 33: `Crate` is a module, and `can` names abilities: lists of methods a module promises to have. To build on it, write `like`: `module Shelf like Crate { … }`.
+ability_mistakes.cas, line 36: `Crate` is a module, and `can` names abilities: lists of methods an ability promises to have. An ability builds only on other abilities; to have `Crate`'s methods, list them in `Breakable` instead.
+ability_mistakes.cas, line 47: `Tough` gets `armour` from `Strong` too, where its head is `method armour()` (line 44). A method means one thing, so write the same head in both, or give one another name.
+ability_mistakes.cas, line 56: `Bag` is a data block, and `can` names abilities: lists of methods a module promises to have. Name an ability: `ability Hittable { method hit(int damage); }`.
+ability_mistakes.cas, line 60: There's already an ability called `Hittable` (line 1). Give this one another name.
+ability_mistakes.cas, line 63: `Hittable` is an ability: a list of methods a module promises to have, so there's nothing in it to make. Make a module that can `Hittable`: `new Crate`.
+ability_mistakes.cas, line 64: `Hittable` is an ability: a list of methods a module promises to have, not a thing to use by its name. Use a module that can `Hittable`, kept in a variable: `Hittable thing: new Crate;`, then `thing.…`.
+ability_mistakes.cas, line 67: `k` is a `Hittable`, an ability, so only its methods can be used through it, and it lists `hit` and `armour`. No module that can `Hittable` has `strength` either. To use it through `k`, add `strength` to `ability Hittable` and to each module that can `Hittable`.
+ability_mistakes.cas, line 68: `k` is a `Hittable`, an ability, so only its methods can be used through it, and it lists `hit` and `armour`. No module that can `Hittable` has `jump` either. To use it through `k`, add `jump` to `ability Hittable` and to each module that can `Hittable`.
+ability_mistakes.cas, line 70: `bad` is a `Hittable`, an ability, but `n` is an `int`. Give it a module that can `Hittable`, such as `new Crate`.
+ability_mistakes.cas, line 71: `Hittable` is an ability, and `like` asks what a module really is. To ask whether it has the ability, write `can`: `is c can Hittable? then { … }`.
+ability_mistakes.cas, line 72: `Crate` is a module, and `can` asks about abilities. To ask what a module really is, write `like`: `is c like Crate? then { … }`.
+ability_mistakes.cas, line 73: `can` asks whether a module has an ability, and `n` is an `int`. Ask it about a module: `is thing can Hittable? then { … }`.
+ability_mistakes.cas, line 74: Cas doesn't know an ability called `Hitable`. `can` asks whether a module has an ability: `is thing can Hittable? then { … }`, with `ability Hittable { … }` written at the top of a file.
+ability_mistakes.cas, line 75: `k` is a `Hittable`, an ability, and no `Rock` (nor any module built on one) can `Hittable`, so it can never be a `Rock`. Ask about a module that can `Hittable`, or write `can Hittable` after `Rock`'s name: `module Rock can Hittable { … }`.
+ability_mistakes.cas, line 78: An ability is written at the top of the file, not inside a block or method: move `ability Later { … }` out to the top.
 Nothing was run.

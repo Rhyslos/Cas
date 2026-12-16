@@ -160,12 +160,12 @@ impl Checker<'_> {
         } else {
             match self.data.keys().find(|d| d.eq_ignore_ascii_case(&a.data)) {
                 Some(close) => format!(
-                    "Veer doesn't know a data block called `{}`. Capitals matter in names: did \
+                    "Cas doesn't know a data block called `{}`. Capitals matter in names: did \
                      you mean `{close}`?",
                     a.data
                 ),
                 None => format!(
-                    "Veer doesn't know a data block called `{}`. Make it, with its values: \
+                    "Cas doesn't know a data block called `{}`. Make it, with its values: \
                      `data {} {{ float speed; }}`.",
                     a.data, a.data
                 ),
@@ -197,12 +197,12 @@ impl Checker<'_> {
                 .find(|s| s.eq_ignore_ascii_case(&a.state))
             {
                 Some(close) => format!(
-                    "Veer doesn't know a state called `{}`. Capitals matter in names: did you \
+                    "Cas doesn't know a state called `{}`. Capitals matter in names: did you \
                      mean `{close}`?",
                     a.state
                 ),
                 None => format!(
-                    "Veer doesn't know a state called `{}`. Make it, with its options: \
+                    "Cas doesn't know a state called `{}`. Make it, with its options: \
                      `state {} = [Idle, Run];`.",
                     a.state, a.state
                 ),

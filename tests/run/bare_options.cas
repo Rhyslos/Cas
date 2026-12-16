@@ -1,0 +1,117 @@
+-- A state's option written without the state's name, where Cas knows the state (0.27).
+state Mood = [Calm, Busy, Angry, Awake [Wary, Alert]];
+
+data Look {
+    Mood mood;
+    string face;
+}
+
+event Changed(Mood to);
+
+Mood mood: Calm;
+print(mood);
+mood: Busy;
+print(mood);
+mood: Awake.Wary;                       -- options inside options, without `Mood.`
+print(mood);
+mood: Mood.Calm;                        -- the full form keeps working
+print(mood);
+
+-- Comparing, either side, and `in`.
+is mood == Calm? then {
+    print("calm");
+}
+is Calm == mood? then {
+    print("still calm");
+}
+is mood != Busy? then {
+    print("not busy");
+}
+mood: Awake.Alert;
+is mood in Awake? then {
+    print("awake");
+}
+is not (mood in Awake.Wary)? then {
+    print("not wary");
+}
+
+-- Methods: values given, default values and what they give back.
+method Mood calmer(Mood m: Busy) {
+    is m in Awake? then {
+        return Awake.Wary;
+    }
+    return Calm;
+}
+print(calmer(Angry));
+print(calmer(Awake.Alert));
+print(calmer());
+print(calmer(m: Busy));
+
+-- Arrays typed with the state.
+Array(Mood) moods: [Calm, Busy, Awake.Alert];
+moods.add(Awake.Wary);
+moods[0]: Busy;
+print(moods);
+print(moods.has(value: Calm));
+
+-- `either`, `??` and `check` going into a place of the state.
+int hp: 2;
+Mood picked: either hp < 3? Angry or Calm;
+print(picked);
+picked: either hp > 3? Mood.Calm or Busy;
+print(picked);
+Mood maybe: nothing;
+Mood sure: maybe ?? Calm;
+print(sure);
+Mood chosen: check {
+    when hp <= 0 => Calm;
+    when hp < 3 => Awake.Alert;
+    or => Busy;
+};
+print(chosen);
+Mood back: mood is? Calm: Busy | Busy, Angry: Calm | Awake: Calm;
+print(back);
+
+-- Data blocks and events.
+Look look: { mood: Busy, face: ":|" };
+print(look.mood);
+look.mood: Calm;
+print(look.mood);
+
+method heard(Mood to) {
+    print("changed to {to}");
+}
+link Changed: heard;
+send Changed(Awake.Wary);
+
+-- A module's fields and its own state.
+module Guard {
+    state: Mood.Calm;
+    Mood last: Busy;
+
+    method wake() {
+        state: Awake.Wary;
+        last: Calm;
+    }
+
+    method anger() {
+        is state == Awake.Wary? then {
+            state: Angry;
+        }
+    }
+}
+
+Guard g: new Guard { last: Awake.Alert };
+print(g.last);
+g.wake();
+print(g.state);
+g.anger();
+print(g.state);
+print(g.last);
+g.last: Busy;
+print(g.last);
+
+lock Mood fixed: Busy;
+print(fixed);
+
+end

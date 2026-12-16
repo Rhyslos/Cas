@@ -1,69 +1,69 @@
 # Tools for hosts: running, reloading, debugging and reading fields from Rust
 
-A **host** is a program that runs Veer inside itself, such as a game engine (the rulebook's section 18). Since 0.19, a host written in Rust can do everything `veer run` and an editor can, from its own code and on its own frame loop:
+A **host** is a program that runs Cas inside itself, such as a game engine (the rulebook's section 18). Since 0.19, a host written in Rust can do everything `cas run` and an editor can, from its own code and on its own frame loop:
 
 - **run** a program in its own Luau, calling a frame whenever it draws one;
 - **put new code in while the game runs**, keeping every value, at a frame boundary it picks;
 - **debug** it: breakpoints, pausing, stepping, and reading the call stack and values, without any JSON;
-- **read and write a module's fields by name**, with Veer's types, for a Properties panel and for saving a game and loading it back;
+- **read and write a module's fields by name**, with Cas's types, for a Properties panel and for saving a game and loading it back;
 - **stand in for its own things** with fields and methods of its own (since 0.20.4), and **link** one thing's event to another's method from Rust, as an editor's Links tab does.
 
-Everything here is in the `veer` crate with its default `run` feature: `veer::host`, `veer::debug` and `veer::project`. `veer run --debug` and `veer run --reload` are a thin layer of JSON over the same calls ([debug-json.md](debug-json.md), [reload-json.md](reload-json.md)), so the two always behave the same.
+Everything here is in the `cas` crate with its default `run` feature: `cas::host`, `cas::debug` and `cas::project`. `cas run --debug` and `cas run --reload` are a thin layer of JSON over the same calls ([debug-json.md](debug-json.md), [reload-json.md](reload-json.md)), so the two always behave the same.
 
-## Use `veer::mlua`, never a mlua of your own
+## Use `cas::mlua`, never a mlua of your own
 
-A host hands Veer its Luau and gets Veer's values back as Luau's own: `Lua`, `Table`, `Function`, `Value`. These come from the `mlua` crate, which carries a copy of Luau inside it, and a program can hold only one copy of Luau, so the host must use exactly the `mlua` Veer uses. Veer gives it as **`veer::mlua`** (since 0.20.1, which moved Veer to mlua 0.12): write `veer::mlua::Lua`, `use veer::mlua::{Function, Lua, Table};` and so on, and leave `mlua` out of the host's Cargo.toml.
+A host hands Cas its Luau and gets Cas's values back as Luau's own: `Lua`, `Table`, `Function`, `Value`. These come from the `mlua` crate, which carries a copy of Luau inside it, and a program can hold only one copy of Luau, so the host must use exactly the `mlua` Cas uses. Cas gives it as **`cas::mlua`** (since 0.20.1, which moved Cas to mlua 0.12): write `cas::mlua::Lua`, `use cas::mlua::{Function, Lua, Table};` and so on, and leave `mlua` out of the host's Cargo.toml.
 
 ```toml
 [dependencies]
-veer = { git = "https://github.com/Rhyslos/veer" }                     # right: Luau comes with it
+cas = { git = "https://github.com/Rhyslos/Cas" }                     # right: Luau comes with it
 # mlua = { version = "0.12", features = ["luau", "vendored"] }       # wrong: a second Luau, which can't be built in
 ```
 
-Luau's C++ is built by mlua's `luau0-src` crate, which since mlua 0.12 leaves Luau's self-checks (its asserts) on in release builds, about 1.4 to 1.5 times as slow. Veer turns them off in its own `.cargo/config.toml`, but Cargo reads only the top program's, so a host puts the same in its own `.cargo/config.toml`:
+Luau's C++ is built by mlua's `luau0-src` crate, which since mlua 0.12 leaves Luau's self-checks (its asserts) on in release builds, about 1.4 to 1.5 times as slow. Cas turns them off in its own `.cargo/config.toml`, but Cargo reads only the top program's, so a host puts the same in its own `.cargo/config.toml`:
 
 ```toml
 [env]
 LUAU_CXXFLAGS = "-DNDEBUG"
 ```
 
-**Native code** (since 0.30, decision 197): Veer's `run` feature turns on mlua's `luau-jit`, so the Luau Veer brings can turn code into the computer's own native code, which runs faster. Cargo joins features together, so this is the host's Luau too, on Windows and Linux alike. `Hosted::new` loads Veer's runtime ready-made, as Luau's bytecode made when Veer was built, with only its busiest helpers made native code (since 0.32; made native whole, it would take about 86 ms longer to load), then leaves native code on for what's loaded after it: the program, new code from a reload, and the host's own Luau. Of the program, only the code that runs often is made native (since 0.33; see below). When the program was translated for debugging, native code stays off, since the debugger reads each piece of code's place on the call stack, which only plain Luau keeps exactly. A host that wants plain Luau calls `game.lua().enable_jit(false)` after `Hosted::new` and before `start()`: the program and everything loaded after it is then plain Luau, doing exactly the same, only slower. What a host chooses before `Hosted::new` is replaced by it.
+**Native code** (since 0.30, decision 197): Cas's `run` feature turns on mlua's `luau-jit`, so the Luau Cas brings can turn code into the computer's own native code, which runs faster. Cargo joins features together, so this is the host's Luau too, on Windows and Linux alike. `Hosted::new` loads Cas's runtime ready-made, as Luau's bytecode made when Cas was built, with only its busiest helpers made native code (since 0.32; made native whole, it would take about 86 ms longer to load), then leaves native code on for what's loaded after it: the program, new code from a reload, and the host's own Luau. Of the program, only the code that runs often is made native (since 0.33; see below). When the program was translated for debugging, native code stays off, since the debugger reads each piece of code's place on the call stack, which only plain Luau keeps exactly. A host that wants plain Luau calls `game.lua().enable_jit(false)` after `Hosted::new` and before `start()`: the program and everything loaded after it is then plain Luau, doing exactly the same, only slower. What a host chooses before `Hosted::new` is replaced by it.
 
 **Changed in 0.33** (decision 200): nothing a host must do. In detail:
 
-- **`Hosted::start` makes only the code that runs often native:** methods, `update`, `enter` and `exit`, timers' and other blocks made on the spot, and pieces of the top of a file with a loop, which Veer marks `@native` in the Luau it writes. Setting up (the rest of the top of a file, `init`, fields' starting values, modules' tables) stays plain Luau, so a big program starts quicker; frames run as fast as before. A piece with nothing marked gets an empty marked function on its first line as it loads, so Luau makes nothing else in it native; lines keep their numbers. Native code is still left on or off as the host had it: a host that turned it off with `game.lua().enable_jit(false)` still gets plain Luau, and when debugging nothing is native, as before.
-- **`Hosted::reload` makes again only the files that changed:** Veer keeps the functions Luau made from each piece of the program (in the `Lua`'s app data, under a type of its own), and a piece whose new Luau is exactly what was loaded last time is run again rather than made anew, which does the very same. From the second reload, a changed method in a 14,000-line game goes in in about a third of the time. Not when debugging. The reports, kept values and everything the game does are as before.
-- **A host translating with `luau::write_files` or `veer::translate` itself** gets Luau with `@native` marks in it; loaded with native code on, Luau makes only those native. Loaded with native code off, the marks change nothing.
+- **`Hosted::start` makes only the code that runs often native:** methods, `update`, `enter` and `exit`, timers' and other blocks made on the spot, and pieces of the top of a file with a loop, which Cas marks `@native` in the Luau it writes. Setting up (the rest of the top of a file, `init`, fields' starting values, modules' tables) stays plain Luau, so a big program starts quicker; frames run as fast as before. A piece with nothing marked gets an empty marked function on its first line as it loads, so Luau makes nothing else in it native; lines keep their numbers. Native code is still left on or off as the host had it: a host that turned it off with `game.lua().enable_jit(false)` still gets plain Luau, and when debugging nothing is native, as before.
+- **`Hosted::reload` makes again only the files that changed:** Cas keeps the functions Luau made from each piece of the program (in the `Lua`'s app data, under a type of its own), and a piece whose new Luau is exactly what was loaded last time is run again rather than made anew, which does the very same. From the second reload, a changed method in a 14,000-line game goes in in about a third of the time. Not when debugging. The reports, kept values and everything the game does are as before.
+- **A host translating with `luau::write_files` or `cas::translate` itself** gets Luau with `@native` marks in it; loaded with native code on, Luau makes only those native. Loaded with native code off, the marks change nothing.
 
 **Changed in 0.32** (decision 199): nothing a host must do. In detail:
 
-- **`Hosted::new` loads the runtime ready-made:** Veer's runtime is turned into Luau's bytecode once, when Veer is built (`build.rs`, using the same `mlua` as a build dependency), at Luau's optimisation level 2, and `Hosted::new` loads that rather than reading the runtime's text, so starting takes a few milliseconds less. Its busiest helpers, marked `@native` in it, are made native code as it loads; the rest stays plain Luau. When debugging, `Hosted::new` reads the runtime's text as before, with the debugger's compiler at level 0 and nothing native. Problems inside the runtime name the same lines as before.
+- **`Hosted::new` loads the runtime ready-made:** Cas's runtime is turned into Luau's bytecode once, when Cas is built (`build.rs`, using the same `mlua` as a build dependency), at Luau's optimisation level 2, and `Hosted::new` loads that rather than reading the runtime's text, so starting takes a few milliseconds less. Its busiest helpers, marked `@native` in it, are made native code as it loads; the rest stays plain Luau. When debugging, `Hosted::new` reads the runtime's text as before, with the debugger's compiler at level 0 and nothing native. Problems inside the runtime name the same lines as before.
 - **A host that loads `luau::RUNTIME` itself** gets the same text as before, joined by `build.rs` now rather than in `luau/mod.rs`, with `@native` marks on its busiest helpers: loaded with native code on, Luau makes only those native, not the whole runtime as before, which took about 86 ms longer.
 - **Translated programs call new helpers,** in the 0.32 runtime: loops read arrays through `V.walk`, `V.walk_full` and `V.walk_end`, and `has`/`remove` by value may call `V.has_plain` and `V.remove_plain`. The vector helpers take the vectors' names as written as extra values at the end, for a message when a part is `nothing`; a host's own calls to them, without names, get "this vector" in that message. `V.each`, the stable helper for going through an array, is unchanged.
-- **Messages:** maths on a vector with `nothing` in a part now stops that code with Veer's own message, naming the part and the line, rather than Luau's own; a host told of problems (the `problem` it gives in `Options`) gets that message.
+- **Messages:** maths on a vector with `nothing` in a part now stops that code with Cas's own message, naming the part and the line, rather than Luau's own; a host told of problems (the `problem` it gives in `Options`) gets that message.
 
 **Changed in 0.31** (decision 198): nothing a host must do. In detail:
 
-- **Vectors are the same tables as before**, read with `.x`, `.y` and `.z` and made with `V.vector2` and `V.vector3`; what a host's methods receive and give back, `gather_hosted`, `attach_with` and `Fields` are unchanged. Translated programs now call new helpers for vector maths (`V.v3add`, `V.v2length` …), which are in the 0.31 runtime: a host that loads `luau::RUNTIME` itself always loads the one from the same Veer, so this needs nothing.
-- **A host can make its Luau's built-in tools faster:** `veer run` tells Luau that its globals never change (`lua.globals().set_safeenv(true)`, before loading anything), so Luau finds `math.sqrt`, `setmetatable` and the rest once and runs the simplest in place. Events and states ran about a quarter faster with it. `Hosted::new` doesn't do this for a host, since a host's own Luau may change a global it reads, which code already loaded would then not see. A host whose Luau never changes its globals after loading code, other than by adding new ones, can call `lua.globals().set_safeenv(true)` on its `Lua` before `Hosted::new`; leave it off when debugging.
+- **Vectors are the same tables as before**, read with `.x`, `.y` and `.z` and made with `V.vector2` and `V.vector3`; what a host's methods receive and give back, `gather_hosted`, `attach_with` and `Fields` are unchanged. Translated programs now call new helpers for vector maths (`V.v3add`, `V.v2length` …), which are in the 0.31 runtime: a host that loads `luau::RUNTIME` itself always loads the one from the same Cas, so this needs nothing.
+- **A host can make its Luau's built-in tools faster:** `cas run` tells Luau that its globals never change (`lua.globals().set_safeenv(true)`, before loading anything), so Luau finds `math.sqrt`, `setmetatable` and the rest once and runs the simplest in place. Events and states ran about a quarter faster with it. `Hosted::new` doesn't do this for a host, since a host's own Luau may change a global it reads, which code already loaded would then not see. A host whose Luau never changes its globals after loading code, other than by adding new ones, can call `lua.globals().set_safeenv(true)` on its `Lua` before `Hosted::new`; leave it off when debugging.
 
-When Veer moves to a newer `mlua`, the host moves with it by taking the newer Veer, and Veer's changelog says what changed for hosts.
+When Cas moves to a newer `mlua`, the host moves with it by taking the newer Cas, and Cas's changelog says what changed for hosts.
 
 ## Running a program: `Hosted`
 
 ```rust
-use veer::host::{Hosted, Options, Status};
-use veer::luau::Editing;
-use veer::project::{translate_hosted_for_editor, Host};
+use cas::host::{Hosted, Options, Status};
+use cas::luau::Editing;
+use cas::project::{translate_hosted_for_editor, Host};
 
 let host = Host { library: "game".into(), fields: vec![("entity".into(), "Entity".into())] };
 // For a session that can be reloaded; `debug: Some(Vec::new())` debugs it too.
 let editing = Editing { debug: None, reload: false };
-let built = translate_hosted_for_editor("main.vr", "main", &text, &mut files, &host, &editing);
+let built = translate_hosted_for_editor("main.cas", "main", &text, &mut files, &host, &editing);
 let program = built.result.as_ref().expect("no mistakes");   // or show them
 
 let options = Options { print: Box::new(|text| print!("{text}")), ..Options::default() };
-let mut game = Hosted::new(veer::mlua::Lua::new(), program, &built.names, options)?;
+let mut game = Hosted::new(cas::mlua::Lua::new(), program, &built.names, options)?;
 // Set up the host's side here, with game.helpers() (`V`): V.hosted, its things…
 game.start()?;                                    // runs the top of the file
 loop {
@@ -75,8 +75,8 @@ loop {
 }
 ```
 
-- **`Hosted::new(lua, program, names, options)`** loads Veer's runtime into the host's own Luau (it takes the `Lua`), with reloading's side when the program was translated for an editor's session and the debugger's when for debugging, and turns on native code for what's loaded after it unless debugging ([above](#use-veermlua-never-a-mlua-of-your-own)). Nothing of the program runs yet, so the host can set up `V.hosted` and its own Luau first, through **`helpers()`**.
-- **`Options`** says where what's printed goes (`print`), where problems go (`problem`; without it they're kept for `take_problems()`), where `Save` keeps saves (`saves`), the host's own random numbers (`chance`, anything with `float()` and `seed(n)`, so a game plays the same every run; it gives the shared `Random`'s numbers and `Random.seed`, while a game's own generators, `Random dice: 42;` since 0.26, are Veer's own and never call it), and the debugger's [`Steer`](#debugging-from-rust).
+- **`Hosted::new(lua, program, names, options)`** loads Cas's runtime into the host's own Luau (it takes the `Lua`), with reloading's side when the program was translated for an editor's session and the debugger's when for debugging, and turns on native code for what's loaded after it unless debugging ([above](#use-casmlua-never-a-mlua-of-your-own)). Nothing of the program runs yet, so the host can set up `V.hosted` and its own Luau first, through **`helpers()`**.
+- **`Options`** says where what's printed goes (`print`), where problems go (`problem`; without it they're kept for `take_problems()`), where `Save` keeps saves (`saves`), the host's own random numbers (`chance`, anything with `float()` and `seed(n)`, so a game plays the same every run; it gives the shared `Random`'s numbers and `Random.seed`, while a game's own generators, `Random dice: 42;` since 0.26, are Cas's own and never call it), and the debugger's [`Steer`](#debugging-from-rust).
 - **`start()`** runs the top of the file. **`frame(delta)`** runs one frame; it does nothing while the program is paused or stopped. **`status()`** says `Busy`, `Done` or `Quit` (waiting code stuck for good is a problem). **`quit()`** stops the program as `quit;` does.
 - **`attach(module, fields)`** puts a module on one of the host's things, as `V.attach` does, and gives it back as a [`Module`](#reading-and-writing-fields).
 - **`attach_with(module, fields, values)`** (since 0.20.2) does the same with starting values for the module's own fields, given from Rust as [`Value`s](#reading-and-writing-fields), before its `init` runs, as the host's `fields` are:
@@ -95,43 +95,43 @@ Translating: `translate_hosted` (a plain run), `translate_hosted_for_editor` (a 
 
 ## Libraries
 
-A game keeps libraries in a `libraries` folder next to its `main.vr` (the rulebook's section 17): `import Button from "veer-kit";` reads `libraries/veer-kit/main.vr`. A host finds them the same way, through the `Files` it gives the translator:
+A game keeps libraries in a `libraries` folder next to its `main.cas` (the rulebook's section 17): `import Button from "cas-kit";` reads `libraries/cas-kit/main.cas`. A host finds them the same way, through the `Files` it gives the translator:
 
-- **`Files::is_folder(name)`** (since 0.25) says whether there's a folder of that name from the project folder (`"libraries/veer-kit"`). It has a default, "no", so a host's own `Files` written before 0.25 keeps building, but then its games can't use libraries: answer it to let them. `Disk` and `Edited` look on the disk; `InMemory` says yes when any file's name starts with the folder's name and a `/`.
-- **A library's files are read by their names from the project folder,** as any file is: `read("libraries/veer-kit/main")`, `read("libraries/veer-kit/parts/frame")`. Nothing else is new: problems, breakpoints, reloading and `veer info` name them by those names.
+- **`Files::is_folder(name)`** (since 0.25) says whether there's a folder of that name from the project folder (`"libraries/cas-kit"`). It has a default, "no", so a host's own `Files` written before 0.25 keeps building, but then its games can't use libraries: answer it to let them. `Disk` and `Edited` look on the disk; `InMemory` says yes when any file's name starts with the folder's name and a `/`.
+- **A library's files are read by their names from the project folder,** as any file is: `read("libraries/cas-kit/main")`, `read("libraries/cas-kit/parts/frame")`. Nothing else is new: problems, breakpoints, reloading and `cas info` name them by those names.
 - **The host's own library** (`Host::library`, such as `"game"`) is still read by its name, not from `libraries/`. A game with a library folder of the same name (`libraries/game/`) gets a mistake, since `import … from "game"` couldn't tell them apart.
 
 Modules that take a type (`module Pool(T)`) need nothing from a host: each filled-in one is a module like any other, named as written (`Pool(Bullet)`), for `Fields`, `attach` by that name, and saves.
 
 ## Stable Luau helpers
 
-A host's own versions of its library's methods (`V.hosted`) give Veer's values back from Luau: Veer Game Engine's `position()` gives a `Vector2`, its `lineTrace` a `Vector3`. These helpers, on `V` (`game.helpers()`), make them. **What's documented here keeps working between versions, or the changelog says what changed for hosts;** `tests/host_helpers.rs` pins each one. The runtime's other names (`V.v2`, `V.rot`, `V.hex`, `V.states`, …) are the translator's own and may change; those used before 0.20.2 still work.
+A host's own versions of its library's methods (`V.hosted`) give Cas's values back from Luau: Cascade Engine's `position()` gives a `Vector2`, its `lineTrace` a `Vector3`. These helpers, on `V` (`game.helpers()`), make them. **What's documented here keeps working between versions, or the changelog says what changed for hosts;** `tests/host_helpers.rs` pins each one. The runtime's other names (`V.v2`, `V.rot`, `V.hex`, `V.states`, …) are the translator's own and may change; those used before 0.20.2 still work.
 
 | Helper | Gives |
 | --- | --- |
 | `V.vector2(x, y)` | a `Vector2` |
 | `V.vector3(x, y, z)` | a `Vector3` |
-| `V.rotation(x, y, z)` | a `Rotation`: its turns about x, y and z, in degrees, as written in Veer |
+| `V.rotation(x, y, z)` | a `Rotation`: its turns about x, y and z, in degrees, as written in Cas |
 | `V.colour(r, g, b, a)` | a `Colour`, each number from 0 to 1; leave out `a` (how see-through) for 1, solid |
 | `V.web_colour(code)` | a `Colour` from its web code: `"#87ceeb"`, or `"#87ceeb80"` with how see-through |
 | `V.option(state, path)` | one of a state's options, by the state's name and the option's path, as written: `V.option("Mood", "Awake.Wary")`. The same option every time, so `==` works on it. It works once the program has started (`start()`), since its states are made as the top of its files runs |
 | `V.attach(module, fields)` | a new module put on one of the host's things (see [Running a program](#running-a-program-hosted)); `module` is its name or a blueprint given to the host's method |
 | `V.like(m, blueprint)` | whether module `m` is the module a blueprint names, or built on it |
 | `V.list(modules, blueprint.__shown)` | an array of modules a blueprint names, for a method that gives back `Array(K)` |
-| `V.attach_with(module, fields, values)` | (since 0.20.3) `V.attach` with starting values for the module's own fields, by name, as Veer's values: `V.attach_with("Hit", { entity = e }, { point = V.vector2(1, 2), distance = 2.5 })`. Each is checked as `V.field_set` checks it, every one before anything is made; fields not given start as written. For a call that gives back a module of the host's library, or puts one on a thing |
-| `V.each(array)` | (promised since 0.20.3) each key and item of an array given to the host's call, in order, as they were when it started: `for key, item in V.each(list) do … end`. Keys are as Veer has them: positions counted from 0, or the array's own keys. `nothing` items come as `nil` |
+| `V.attach_with(module, fields, values)` | (since 0.20.3) `V.attach` with starting values for the module's own fields, by name, as Cas's values: `V.attach_with("Hit", { entity = e }, { point = V.vector2(1, 2), distance = 2.5 })`. Each is checked as `V.field_set` checks it, every one before anything is made; fields not given start as written. For a call that gives back a module of the host's library, or puts one on a thing |
+| `V.each(array)` | (promised since 0.20.3) each key and item of an array given to the host's call, in order, as they were when it started: `for key, item in V.each(list) do … end`. Keys are as Cas has them: positions counted from 0, or the array's own keys. `nothing` items come as `nil` |
 | `V.send_from(thing, event, …)` | (since 0.20.3) the thing sends its event, as if its own code had: see [Sending a thing's event](#sending-a-things-event) |
 | `V.option_path(value)` | (since 0.20.4) the path of an option a host's call is given, as written: `"Awake.Wary"`. Given anything that isn't an option, it stops plainly |
 | `V.option_state(value)` | (since 0.20.4) the name of that option's state, as written: `"Mood"` |
 | `V.stand_in(module, is_gone)` | (since 0.20.4) a new stand-in for one of the host's things, as a module of its library: see [A host's own things](#a-hosts-own-things-stand-ins-and-their-fields) |
-| `V.destroy(module)` | (promised since 0.25.1) destroys a module as Veer's own `destroy` does: events it sent still waiting are heard first, `exit` runs for its option, its timers and waiting code stop, it leaves every array holding it, its parts go with it, and it counts as `nothing` from then on. Destroying one already gone does nothing. For a host taking away a thing its modules are on |
-| `V.stop(message)` | (promised since 0.20.3) stops the code that called the host, with a plain message shown like Veer's own problems, with the caller's file and line: `main.vr, line 12: entity.tileAt( … ) was given nothing: …`. As with Veer's own problems, that piece of code stops and the game goes on (the whole program stops under `strict;`). Write it as Veer's messages are: what's wrong, and how to put it right |
+| `V.destroy(module)` | (promised since 0.25.1) destroys a module as Cas's own `destroy` does: events it sent still waiting are heard first, `exit` runs for its option, its timers and waiting code stop, it leaves every array holding it, its parts go with it, and it counts as `nothing` from then on. Destroying one already gone does nothing. For a host taking away a thing its modules are on |
+| `V.stop(message)` | (promised since 0.20.3) stops the code that called the host, with a plain message shown like Cas's own problems, with the caller's file and line: `main.cas, line 12: entity.tileAt( … ) was given nothing: …`. As with Cas's own problems, that piece of code stops and the game goes on (the whole program stops under `strict;`). Write it as Cas's messages are: what's wrong, and how to put it right |
 
 `V.modules` and the runtime's other names aren't promised: find a module by its name (`V.attach("Hit", …)`), or check one against a blueprint with `V.like`.
 
 An option given to a host's call is read with `V.option_path` and `V.option_state`, never by reaching inside it: `engine.play(self, V.option_path(clip))`. `V.option(state, path)` goes the other way, and `Value::Option { state, option }` does both from Rust.
 
-The rest of Veer's values are Luau's own: a number for an `int` or a `float`, a string for text, `true` and `false`, and `nil` for `nothing`. Each helper given something wrong stops with a plain message saying what it takes, with an example: "`V.vector2` takes 2 numbers (x, y), and y was nothing. Give it ordinary numbers, like `V.vector2(1, 2)`."; "`Mood` has no option `Sleepy`. Its options are `Calm`, `Awake.Alert` and `Awake.Wary`, …"; "`Mood.Awake` holds options of its own, and a value is always one of them: give `Awake.Alert` or `Awake.Wary`."
+The rest of Cas's values are Luau's own: a number for an `int` or a `float`, a string for text, `true` and `false`, and `nil` for `nothing`. Each helper given something wrong stops with a plain message saying what it takes, with an example: "`V.vector2` takes 2 numbers (x, y), and y was nothing. Give it ordinary numbers, like `V.vector2(1, 2)`."; "`Mood` has no option `Sleepy`. Its options are `Calm`, `Awake.Alert` and `Awake.Wary`, …"; "`Mood.Awake` holds options of its own, and a value is always one of them: give `Awake.Alert` or `Awake.Wary`."
 
 ```lua
 local V = ...
@@ -145,15 +145,15 @@ V.hosted = {
 }
 ```
 
-Veer checks the game's own code before running, but trusts what the host's methods give back: a method written to give a `Vector2` must give one.
+Cas checks the game's own code before running, but trusts what the host's methods give back: a method written to give a `Vector2` must give one.
 
 **`V.hosted` is checked against the library as the program starts** (since 0.20.4), and `start()` gives a `Stop::Problem` naming the first thing wrong, so the program doesn't start: a module the library doesn't have (since 0.20.5, a module the library has that the program never loaded, because nothing imports from the library, is passed over quietly, as nothing can call it); for a module given, a method the library doesn't write in it (with those it does), one it writes that isn't given (every method but its private ones must be, so none is left a stand-in by mistake), and a method that isn't a function; and for the fields it's given, those [below](#a-hosts-own-things-stand-ins-and-their-fields). On a reload it's checked again against the new code.
 
-**A game file named like the library** (since 0.20.6) is a plain mistake before anything else: "`game.vr` has the same name as the library it's run with, `game`, so `import … from "game"` couldn't tell them apart. Rename the file, like `main.vr`." A host whose games are files in a folder may want to say the same about any file it's given with that name.
+**A game file named like the library** (since 0.20.6) is a plain mistake before anything else: "`game.cas` has the same name as the library it's run with, `game`, so `import … from "game"` couldn't tell them apart. Rename the file, like `main.cas`." A host whose games are files in a folder may want to say the same about any file it's given with that name.
 
 ## A host's own things: stand-ins and their fields
 
-A game engine's entities aren't Veer's modules: their place, layers and clip live in the engine. Since 0.20.4, the host gives an entity to Veer as a **stand-in**, made with `V.stand_in`, whose fields and methods are its own, given in `V.hosted` beside the methods, under `fields`:
+A game engine's entities aren't Cas's modules: their place, layers and clip live in the engine. Since 0.20.4, the host gives an entity to Cas as a **stand-in**, made with `V.stand_in`, whose fields and methods are its own, given in `V.hosted` beside the methods, under `fields`:
 
 ```lua
 local ids = setmetatable({}, { __mode = "k" })
@@ -174,25 +174,25 @@ local e = V.stand_in("Entity", function(e) return not engine.exists(ids[e]) end)
 ids[e] = id
 ```
 
-- **Game code uses a stand-in like any module:** `entity.position` runs the field's `get`, given the stand-in; `entity.position: [1, 2];` (and `+:` and the rest) its `set`, given the stand-in and the value; `entity.lineTrace(…)` the host's method. Values are Veer's own, as for methods.
+- **Game code uses a stand-in like any module:** `entity.position` runs the field's `get`, given the stand-in; `entity.position: [1, 2];` (and `+:` and the rest) its `set`, given the stand-in and the value; `entity.lineTrace(…)` the host's method. Values are Cas's own, as for methods.
 - **A field with only `get` can only be read.** It's written `lock` in the library (`lock bool isOnGround: false;`), and setting it is a mistake before running, wherever the checker can see it: "`entity.isOnGround` can only be read: the host keeps it, so game code reads it but never sets it. To change it, look in the host's documents for a method of `Entity` that does." (Changing a part of one, `entity.velocity.x: 2;`, and tweening one are mistakes too.) Should a set get past the checker, it stops plainly as it happens.
 - **Everything given is checked against the library as the program starts:** a field the library's module doesn't have (with those it has), one it has that isn't given (every field but its static ones, parts and private ones), a `set` given for a `lock` field ("Leave its `set` out."), only a `get` for a field that isn't `lock` ("Write it `lock` in `Entity` …, or give it a `set` too."), and a field given anything but `{ get = …, set = … }` functions. Each is a plain problem naming it.
 - **`V.stand_in(module, is_gone)`** gives a new, empty table standing for one of the host's things, as a module of its library, by its name as written. The host keeps what it needs about the thing in its own tables, keyed by the stand-in (weakly, as above). `is_gone`, if given, is asked whether the thing is gone; once it says so, the stand-in counts as `nothing` for game code, and what's linked to it no longer hears it. It works once the program has started (`start()`), and only for a module `V.hosted` gives, with `fields` when the module has any. Each refusal says plainly what it takes.
 - **A stand-in is one of its module's kind** everywhere a module is: `entity like Entity`, a field or variable holding an `Entity`, what an event carries (`V.send_from(zone, "Entered", hero)`), and `V.send_from` and `Hosted::send` sending its events.
-- **A stand-in is never `self`** (since 0.21): `self` is always the Veer module whose code is running. In a module put on one of the host's things with `V.attach`, `self` is that module, and `entity` the thing it's on; game code can hand on either (`World.all.add(self);`, `follow(entity);`).
-- **Modules Veer makes of the same library module** (`new Entity`, `V.attach("Entity", …)`) keep their fields themselves, as written: `fields` is for the host's stand-ins.
-- The keys Veer keeps its fields and methods under are its own, and may change: a host never reads or writes them.
+- **A stand-in is never `self`** (since 0.21): `self` is always the Cas module whose code is running. In a module put on one of the host's things with `V.attach`, `self` is that module, and `entity` the thing it's on; game code can hand on either (`World.all.add(self);`, `follow(entity);`).
+- **Modules Cas makes of the same library module** (`new Entity`, `V.attach("Entity", …)`) keep their fields themselves, as written: `fields` is for the host's stand-ins.
+- The keys Cas keeps its fields and methods under are its own, and may change: a host never reads or writes them.
 
 ## Linking from the host
 
-An editor's Links tab lists the links each thing is part of (see [`veer info`](#veer-info-for-a-program-run-inside-a-host)), and makes new ones without code. Since 0.20.4:
+An editor's Links tab lists the links each thing is part of (see [`cas info`](#cas-info-for-a-program-run-inside-a-host)), and makes new ones without code. Since 0.20.4:
 
 ```rust
 let id = game.link(door.table(), "Opened", alarm.table(), "ring")?;   // as `link door.Opened: alarm.ring;`
 game.unlink(id);
 ```
 
-- **`Hosted::link(sender, event, receiver, method) -> Result<LinkId, Stop>`** links `sender`'s event to `receiver`'s method, exactly as `link` written in the receiver's code does: each time the event is sent, by the host or by Veer's own `send`, the method runs on `receiver` with what it carries (alongside, for an `async` method). Each end is one of the program's modules ([`Module::table`](#reading-and-writing-fields)) or one of the host's stand-ins. There's no form in Luau: the host makes these from Rust.
+- **`Hosted::link(sender, event, receiver, method) -> Result<LinkId, Stop>`** links `sender`'s event to `receiver`'s method, exactly as `link` written in the receiver's code does: each time the event is sent, by the host or by Cas's own `send`, the method runs on `receiver` with what it carries (alongside, for an `async` method). Each end is one of the program's modules ([`Module::table`](#reading-and-writing-fields)) or one of the host's stand-ins. There's no form in Luau: the host makes these from Rust.
 - **Everything is checked first,** and nothing is linked when anything's wrong. The `Stop::Problem` says why, with the fix:
   - an event the sender doesn't have: "`Door` has no event called `Opend`. Its events are `Opened` and `Slammed`.";
   - a method the receiver doesn't have: "`Bell` has no method called `rnig`. Its methods are `ring`, `welcome` and `slowly`.";
@@ -200,7 +200,7 @@ game.unlink(id);
   - an end that isn't one of the game's things, or is gone.
 - **`Hosted::unlink(id) -> bool`** cuts it, as `unlink` would, and says whether there was one to cut: a link already cut (by the host, the game's code or a reload), or gone with one of its ends, changes nothing.
 - **When either end is destroyed, the link goes,** as written links do.
-- **Linking what's linked already changes nothing,** as in Veer, and the id given for it then cuts nothing the game's code made.
+- **Linking what's linked already changes nothing,** as in Cas, and the id given for it then cuts nothing the game's code made.
 - **Through a reload,** each of the host's links is kept while its event and method still fit (a method made `async`, or no longer, is taken up). One that doesn't fit any more is cut, and the reload's [`Report`](#putting-new-code-in-while-the-game-runs) says which and why in **`report.links`**, each a `LinkDropped { id, message }` whose message is the very one `link` would refuse it with now, ready for the engine to show.
 
 ## Holding a module still
@@ -239,24 +239,24 @@ V.send_from(entity, "Landed")
 V.send_from(entity, "Frame", V.option("FrameEvent", "Step"))
 ```
 
-- **`Hosted::send(thing, event, values)`** from Rust, with each value a [`Value`](#reading-and-writing-fields), and **`V.send_from(thing, event, …)`** from Luau, with Veer's values.
-- **The thing** is one of the program's modules ([`Module::table`](#reading-and-writing-fields)), or the host's own stand-in for a module of its library: a table whose metatable's `__shown` names the module, as Veer Game Engine's entities are. Its events are those written in its module, and in the modules it's built on.
-- **When it's heard:** between frames, at once, before the call gives back, as an event sent at the top of a file is. From inside running code (a host's call made from `update`, say), as that code ends, as Veer's own `send` is: code after the call isn't interrupted. Like Veer's own, an event still waiting when its thing (a Veer module) is destroyed is heard first, with it still whole (since 0.22.1).
+- **`Hosted::send(thing, event, values)`** from Rust, with each value a [`Value`](#reading-and-writing-fields), and **`V.send_from(thing, event, …)`** from Luau, with Cas's values.
+- **The thing** is one of the program's modules ([`Module::table`](#reading-and-writing-fields)), or the host's own stand-in for a module of its library: a table whose metatable's `__shown` names the module, as Cascade Engine's entities are. Its events are those written in its module, and in the modules it's built on.
+- **When it's heard:** between frames, at once, before the call gives back, as an event sent at the top of a file is. From inside running code (a host's call made from `update`, say), as that code ends, as Cas's own `send` is: code after the call isn't interrupted. Like Cas's own, an event still waiting when its thing (a Cas module) is destroyed is heard first, with it still whole (since 0.22.1).
 - **Everything is checked first,** and nothing is sent when anything's wrong: a thing that isn't one, an event it doesn't have (with the ones it has: "`Entity` has no event called `Fram`. Its events are `Landed`, `Frame` and `Pushed`."), too many or too few values (with the event as written), and a value of the wrong type, in `Fields::set`'s words. From Rust that's a `Stop::Problem`; from Luau, a problem at the caller's line.
-- A problem inside a linked method is Veer's own, as for any event: that method stops, and the game goes on.
+- A problem inside a linked method is Cas's own, as for any event: that method stops, and the game goes on.
 
-## `veer info` for a program run inside a host
+## `cas info` for a program run inside a host
 
-An editor inside a host (Veer Game Engine's) asks what every name is with **`veer::info::gather_hosted(shown, name, text, files, &host)`** (since 0.20.2), or `info_hosted` for the JSON, taking the host's `Host` as `translate_hosted` does. The host's library is read and checked with the program, even when nothing imports it, so a module using the host's fields (`entity.position`, `entity.get(Health)`) has no false mistakes, and the library's modules, methods and fields are in the info, among its `files`, with every use in the game's code pointing at them. The host's fields themselves (`entity`) have no definition, as they're written nowhere in a file; the host knows them. `gather` and `veer info` without a host are as before.
+An editor inside a host (Cascade Engine's) asks what every name is with **`cas::info::gather_hosted(shown, name, text, files, &host)`** (since 0.20.2), or `info_hosted` for the JSON, taking the host's `Host` as `translate_hosted` does. The host's library is read and checked with the program, even when nothing imports it, so a module using the host's fields (`entity.position`, `entity.get(Health)`) has no false mistakes, and the library's modules, methods and fields are in the info, among its `files`, with every use in the game's code pointing at them. The host's fields themselves (`entity`) have no definition, as they're written nowhere in a file; the host knows them. `gather` and `cas info` without a host are as before.
 
-The `veer` command has no way in for this: `veer info` doesn't know a host's library or fields, and an editor inside the host calls the library instead.
+The `cas` command has no way in for this: `cas info` doesn't know a host's library or fields, and an editor inside the host calls the library instead.
 
 **Links** (since 0.20.4): `Info::links` (`"links"` in the JSON, [docs/editor-json.md](editor-json.md#a-link)) lists every `link` and `unlink` written in the program, in the order written, each a `LinkInfo`: the event's name; where it's from (`from`: `"host"` for the module's own host field such as `entity`, `"field"` for one of its fields such as `door`, `"part"`, `"self"`, `"game"` for a game-wide event, `"variable"`, `"single"` or `"value"`, with `from_name`, the name as written); the sender's type, as the checker knows it; the method it goes to and the receiver's type; the module it's written in; and its place (file, line and column of `link`). A link the checker can't place says `"unknown"`, never a guess. With [`Hosted::link`](#linking-from-the-host), that's an engine's Links tab.
 
 ## Putting new code in while the game runs
 
 ```rust
-let built = translate_hosted_for_editor("main.vr", "main", &new_text, &mut files, &host,
+let built = translate_hosted_for_editor("main.cas", "main", &new_text, &mut files, &host,
                                         &game.reload_editing());
 match game.reload(&built)? {
     Reload::In { report, breakpoints } => println!("{}", report.summary()),
@@ -264,7 +264,7 @@ match game.reload(&built)? {
 }
 ```
 
-- **The host picks the frame boundary:** call `reload` between two frames (never from inside one; it says so if it's tried). The new code runs from the next frame; every module keeps its fields and state, new fields and variables get their starting values, and the top of the file doesn't run again, exactly as with `veer run --reload`.
+- **The host picks the frame boundary:** call `reload` between two frames (never from inside one; it says so if it's tried). The new code runs from the next frame; every module keeps its fields and state, new fields and variables get their starting values, and the top of the file doesn't run again, exactly as with `cas run --reload`.
 - **`reload_editing()`** says how to translate the new code: as new code for a running program, with the debugger's marks when this one has them.
 - **What comes back is the same as the JSON's:** `Reload::In` holds the `Report` (`changed`, `kept`, `reset` and `dropped`, each thing's name, place and what happened, in plain words, and `summary()`; since 0.20.4, `links`: the [host's links](#linking-from-the-host) the reload cut, and why), and, when debugging, where the breakpoints asked for went on the new code's lines. `Reload::Mistakes` holds the mistakes and hints, and the message `reloadMistakes` gives. `Err` only when the new code couldn't be loaded, which leaves the program partly changed.
 
@@ -273,7 +273,7 @@ match game.reload(&built)? {
 Translate for debugging, give `Options` a `steer`, and drive the debugger with `game.debugger(|d| …)`:
 
 ```rust
-use veer::debug::{Debugger, Go, Steer};
+use cas::debug::{Debugger, Go, Steer};
 
 struct Panel { /* the host's debugger window */ }
 
@@ -288,14 +288,14 @@ impl Steer for Panel {
     }
 }
 
-game.debugger(|d| d.set_breakpoints("main.vr", &[12, 30]));
+game.debugger(|d| d.set_breakpoints("main.cas", &[12, 30]));
 ```
 
-**Two kinds of pause.** A pause **between frames** is only a state: `game.is_paused()` is true, `frame()` does nothing, and the host stops calling frames, keeps drawing, and reads values with `game.debugger(|d| d.values(None))`, which gives the names at the top of every file (there's no call stack between frames). It goes on with `d.go(Go::Continue)` (or a step, which pauses on the next line run anywhere, in the next frame). A pause **in the middle of running code** can't hand a half-run frame back to the host, so Veer calls the steer's `paused`, and the program stays paused, inside the frame, until it answers how to go on. That's how debuggers in game engines usually work: the host draws its window and answers its user from inside `paused`.
+**Two kinds of pause.** A pause **between frames** is only a state: `game.is_paused()` is true, `frame()` does nothing, and the host stops calling frames, keeps drawing, and reads values with `game.debugger(|d| d.values(None))`, which gives the names at the top of every file (there's no call stack between frames). It goes on with `d.go(Go::Continue)` (or a step, which pauses on the next line run anywhere, in the next frame). A pause **in the middle of running code** can't hand a half-run frame back to the host, so Cas calls the steer's `paused`, and the program stays paused, inside the frame, until it answers how to go on. That's how debuggers in game engines usually work: the host draws its window and answers its user from inside `paused`.
 
 - **`d.pause()`** pauses at once between frames, or on the next line while code runs (and before `start`, on the first line). **`d.pause_on_next_line()`** always waits for the next line run; if a frame runs none (the game is only waiting, say for a timer), it pauses once that frame ends. **`d.stop()`** stops the program.
 - **`d.set_breakpoints(file, lines)`** sets a file's breakpoints all at once (an empty list clears them), each on the line given or the next one below it with code; it says where each went. They're kept, and put on the new code's lines after a reload.
-- **`d.is_paused()`, `d.pause_info()`** say whether, why (`Reason`: breakpoint, step, pause or problem, with the problem's message) and where: the call stack, each frame's name as Veer shows it (`Goblin.hit`, `update Calm in Goblin`), its kind, module, file and line.
+- **`d.is_paused()`, `d.pause_info()`** say whether, why (`Reason`: breakpoint, step, pause or problem, with the problem's message) and where: the call stack, each frame's name as Cas shows it (`Goblin.hit`, `update Calm in Goblin`), its kind, module, file and line.
 - **`d.values(frame)`** gives a frame's values in scopes (`variables`, `this`, `top`), each value's name, type, text and a `reference` to look inside it; **`d.expand(reference, from, count)`** gives what's inside, a page at a time. References last only while the program stays paused.
 - The steer's **`running(d)`** is called every few thousand statements while code runs, so a host can pause or stop code that never ends; **`waiting(file, line)`** says the code being stepped over is waiting (`await`, `wait`), so the game runs on until it goes on.
 - Code the host runs while paused (writing a field, `set_state`) never pauses again.
@@ -315,9 +315,9 @@ fields.set_state(&goblin, &Value::Option { state: "Mood".into(), option: "Angry"
 fields.set_static("Goblin", "count", &Value::Int(0))?;
 ```
 
-**Values** (`veer::host::Value`) are Veer's own, each with its type, so an `int` and a `float` are never mixed up:
+**Values** (`cas::host::Value`) are Cas's own, each with its type, so an `int` and a `float` are never mixed up:
 
-| Veer | `Value` |
+| Cas | `Value` |
 | --- | --- |
 | `nothing` | `Nothing` (any field may hold it) |
 | `int`, `bigInt`, `float` | `Int(i64)`, `BigInt(digits)`, `Float(f64)` |
@@ -331,16 +331,16 @@ fields.set_static("Goblin", "count", &Value::Int(0))?;
 | a `Blueprint` (since 0.20, called `Kind` until 0.24) | `Blueprint("Health")`: the module's name, as written; checked, when written, to be a module that fits the field's `Blueprint(…)`. Until 0.24 this was `Value::Kind("Health")`: see the note below |
 | a method kept as a value, `Task`, `Timer`, `Cooldown`, `Tween`, `Spring`, a game's own `Random` | `Other { kind, text }`: read only |
 
-**Renamed in 0.24:** `Value::Kind` is now `Value::Blueprint`, as the type is now written `Blueprint` in Veer (decision 177). Rust can't keep an old name for one of an enum's variants beside the new one, so a host matching or making `Value::Kind(…)` changes it to `Value::Blueprint(…)`; nothing else about it changes. The Luau helpers keep their names (`V.like`, `V.list`, `V.attach` never had "kind" in them).
+**Renamed in 0.24:** `Value::Kind` is now `Value::Blueprint`, as the type is now written `Blueprint` in Cas (decision 177). Rust can't keep an old name for one of an enum's variants beside the new one, so a host matching or making `Value::Kind(…)` changes it to `Value::Blueprint(…)`; nothing else about it changes. The Luau helpers keep their names (`V.like`, `V.list`, `V.attach` never had "kind" in them).
 
-**Hints for a Properties panel** (since 0.20). A field written with hints (`float speed: 5 (0..10, "How fast it walks");` under `group "Movement";`) has them in `field.hints`, a `Hints`: `range`, two `Value`s of the field's type (`Float(0.0)` and `Float(10.0)` here; `Int`s for an `int`, `BigInt`s for a `bigInt`), `tip` and `group`, each `None` when it isn't written. Veer never keeps a value inside its range: a host showing a slider keeps it there itself, and `set` takes any value that fits the type. A Properties panel usually leaves out private fields (`field.private`). A host in Luau gets `range` (two numbers), `tip` and `group` in `V.field_list`.
+**Hints for a Properties panel** (since 0.20). A field written with hints (`float speed: 5 (0..10, "How fast it walks");` under `group "Movement";`) has them in `field.hints`, a `Hints`: `range`, two `Value`s of the field's type (`Float(0.0)` and `Float(10.0)` here; `Int`s for an `int`, `BigInt`s for a `bigInt`), `tip` and `group`, each `None` when it isn't written. Cas never keeps a value inside its range: a host showing a slider keeps it there itself, and `set` takes any value that fits the type. A Properties panel usually leaves out private fields (`field.private`). A host in Luau gets `range` (two numbers), `tip` and `group` in `V.field_list`.
 
 **Writing checks first, and changes nothing when the value doesn't fit.** The `Refused` says why in plain words, and what to give instead:
 
-- an `int` given a `float`: "`hp` is an `int`, a whole number, so it can't hold 2.5, a `float`. Give it a whole number, like 3." (An `int` fits where a `float` or a `bigInt` goes, as in Veer.)
+- an `int` given a `float`: "`hp` is an `int`, a whole number, so it can't hold 2.5, a `float`. Give it a whole number, like 3." (An `int` fits where a `float` or a `bigInt` goes, as in Cas.)
 - a field that isn't there: "`Goblin` has no field called `hpp`. Its fields are `hp`, `gold`, …"
 - an option of another state, one that isn't there, or a group: "`mood` holds one of `Mood`'s options, so it can't hold `Weather.Rainy`. Give it one of `Mood`'s options: `Calm`, `Angry`, `Combat.Melee` or `Combat.Ranged`."
-- a data block missing a value or with one too many, an array given a key twice, a grid given the wrong number of squares, a colour outside 0 to 1, a number Veer can't hold (`NaN`, infinity), a module of the wrong kind or one that was destroyed;
+- a data block missing a value or with one too many, an array given a key twice, a grid given the wrong number of squares, a colour outside 0 to 1, a number Cas can't hold (`NaN`, infinity), a module of the wrong kind or one that was destroyed;
 - an assembly's part ("can't be swapped for another. Change the part's own fields instead."), a `Cooldown`, `Timer`, `Task`, `Tween`, `Spring` or method ("only the program's own code can make"), a game's own `Random` ("a generator only the program's own code can make … a save keeps where it's got to in its numbers"), a static field through a copy or a copy's field through the template, and a module that was destroyed.
 
 **Choices made for hosts** (see OPEN.md, "Made in 0.19"):
@@ -360,11 +360,11 @@ A **`Snapshot`** is everything one module holds, as plain values: its module's n
 
 **`restore`** checks everything (every field, every part, the state) before changing anything, so a snapshot that doesn't fit, say a field taken out of the game since, changes nothing; the `Refused` names the first thing that didn't fit. Fields the snapshot doesn't name keep their values, and the state goes in quietly, as with `load_state`. A host loading saves from an older version of its game can take fields out of the snapshot first: it's plain data.
 
-**Veer's own `Save` keeps modules the same way** (since 0.22, decision 172): `Save.write("hero", hero);` in game code holds the same fields as a `Snapshot` (every field but static ones, private and locked ones too, each part inside, and the state's option), from the same list of fields, and `Save.read` puts a module's state in quietly, as `load_state` does. Two differences: a save can't hold other modules by reference, so a field holding one (or an array or grid of them) isn't in it and comes back as `nothing` (or empty); and a save is a JSON file in the store `Save` is given (`{"veer": 1, "value": {"module": "Hero", "state": …, "fields": {…}, "parts": {…}}}`), while a `Snapshot` is plain data the host keeps as it likes. A module read with `Save.read` is a new module, not put on any of the host's things, so the host's own fields (`entity`) are `nothing` in it.
+**Cas's own `Save` keeps modules the same way** (since 0.22, decision 172): `Save.write("hero", hero);` in game code holds the same fields as a `Snapshot` (every field but static ones, private and locked ones too, each part inside, and the state's option), from the same list of fields, and `Save.read` puts a module's state in quietly, as `load_state` does. Two differences: a save can't hold other modules by reference, so a field holding one (or an array or grid of them) isn't in it and comes back as `nothing` (or empty); and a save is a JSON file in the store `Save` is given (`{"cas": 1, "value": {"module": "Hero", "state": …, "fields": {…}, "parts": {…}}}`), while a `Snapshot` is plain data the host keeps as it likes. A module read with `Save.read` is a new module, not put on any of the host's things, so the host's own fields (`entity`) are `nothing` in it.
 
 ### A host in Luau
 
-A host's own Luau gets the same calls on `V`, with Veer's own Luau values, made with the [stable helpers](#stable-luau-helpers) (an option `V.option("Mood", "Angry")`; a vector `V.vector3(1, 2, 3)`), checked the same way, each refused with a Luau error holding the same message:
+A host's own Luau gets the same calls on `V`, with Cas's own Luau values, made with the [stable helpers](#stable-luau-helpers) (an option `V.option("Mood", "Angry")`; a vector `V.vector3(1, 2, 3)`), checked the same way, each refused with a Luau error holding the same message:
 
 | Call | Does |
 | --- | --- |
@@ -375,7 +375,7 @@ A host's own Luau gets the same calls on `V`, with Veer's own Luau values, made 
 
 ### Blueprints in a host's library
 
-Veer Game Engine's library reaches a thing's components with blueprints (since 0.20, called kinds until 0.24; the rulebook's section 13):
+Cascade Engine's library reaches a thing's components with blueprints (since 0.20, called kinds until 0.24; the rulebook's section 13):
 
 ```
 export module Entity {
@@ -385,7 +385,7 @@ export module Entity {
 }
 ```
 
-A game writes `Health h: entity.get(Health);`, known to be a Health before running. The host's own versions, in `V.hosted`, receive the blueprint as the module's template (`C.Health`, a table whose `__shown` is its name as written): `V.like(m, blueprint)` asks whether a module is one, `V.attach(blueprint, fields)` makes one, and the host gives back a module the blueprint names or `nil` (`nothing`). For `all`, it gives an array made with `V.list({ … }, blueprint.__shown)`. Only modules the blueprint names may be given back: Veer checks the game's own code, but trusts the host's.
+A game writes `Health h: entity.get(Health);`, known to be a Health before running. The host's own versions, in `V.hosted`, receive the blueprint as the module's template (`C.Health`, a table whose `__shown` is its name as written): `V.like(m, blueprint)` asks whether a module is one, `V.attach(blueprint, fields)` makes one, and the host gives back a module the blueprint names or `nil` (`nothing`). For `all`, it gives an array made with `V.list({ … }, blueprint.__shown)`. Only modules the blueprint names may be given back: Cas checks the game's own code, but trusts the host's.
 
 A number given for an `int` must be whole; one for a `float` may be any.
 

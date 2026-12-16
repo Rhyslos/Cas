@@ -1,1 +1,1 @@
-stops_nothing_in_a_method.vr, line 5: most is nothing, so 1 can't be added to it. Give most a value first, or ask before using it: `is most != nothing? then { … }`.
+stops_nothing_in_a_method.cas, line 5: most is nothing, so 1 can't be added to it. Give most a value first, or ask before using it: `is most != nothing? then { … }`.

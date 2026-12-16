@@ -1,18 +1,18 @@
-attach_mistakes.vr, line 12: This `attach` gives no values for `Fighting` of `Pose`. Every option needs them: add `Fighting: { … };`.
-attach_mistakes.vr, line 16: `Move` is already attached to `Pose` (line 12). Give each option its values in that one `attach`.
-attach_mistakes.vr, line 21: `Sound` and `Move` both have a value called `speed`, and both are attached to `Pose`, so `pose.speed` couldn't mean just one. Give one of them another name in its data block.
-attach_mistakes.vr, line 26: `attach` names the data block first, then the state: `attach Move: Pose { … }`.
-attach_mistakes.vr, line 27: Veer doesn't know a data block called `Nope`. Make it, with its values: `data Nope { float speed; }`.
-attach_mistakes.vr, line 28: Veer doesn't know a state called `Feeling`. Make it, with its options: `state Feeling = [Idle, Run];`.
-attach_mistakes.vr, line 36: This `attach` gives `Shut` its values twice. Give each option its values once.
-attach_mistakes.vr, line 37: Attached values are made before anything runs, so they're written out in full, like `{ width: 1 }`: they can't use variables or call methods.
-attach_mistakes.vr, line 38: `Door` has no option called `Opened`. Its options are `Shut` and `Open`.
-attach_mistakes.vr, line 40: `Pose.Run.Fast.speed` is attached to `Pose`'s options, so it's fixed: it's the same for everything in that option, and changing it would change it for every one of them at once. A change for one character lives on that character instead, as a field of its own: `float slow: 1;` in its module.
-attach_mistakes.vr, line 42: `pose.clip` is attached to `Pose`'s options, so it's fixed: it's the same for everything in that option, and changing it would change it for every one of them at once. A change for one character lives on that character instead, as a field of its own: `float slow: 1;` in its module.
-attach_mistakes.vr, line 43: `pose.speed` is attached to `Pose`'s options, so it's fixed: it's the same for everything in that option, and changing it would change it for every one of them at once. A change for one character lives on that character instead, as a field of its own: `float slow: 1;` in its module.
-attach_mistakes.vr, line 44: `Pose` has no value called `size` attached to its options. Its attached values are `speed` and `clip`. To add one, write it in the data block that's attached.
-attach_mistakes.vr, line 45: `Pose` has no value called `size` attached to its options. Its attached values are `speed` and `clip`. To add one, write it in the data block that's attached.
-attach_mistakes.vr, line 49: `Light.On` has no `width`: nothing is attached to `Light`'s options. To give each option its own values, attach a data block: `attach Move: Light { … }`, with `data Move { float width; }`.
-attach_mistakes.vr, line 51: `attach` is written at the top of the file, not inside a block or method: move `attach Gap: Light { … }` out to the top.
-attach_mistakes.vr, line 59: Attached values are made before anything runs, so one can't read another attached value: write the value out in full, like `6.5`.
+attach_mistakes.cas, line 12: This `attach` gives no values for `Fighting` of `Pose`. Every option needs them: add `Fighting: { … };`.
+attach_mistakes.cas, line 16: `Move` is already attached to `Pose` (line 12). Give each option its values in that one `attach`.
+attach_mistakes.cas, line 21: `Sound` and `Move` both have a value called `speed`, and both are attached to `Pose`, so `pose.speed` couldn't mean just one. Give one of them another name in its data block.
+attach_mistakes.cas, line 26: `attach` names the data block first, then the state: `attach Move: Pose { … }`.
+attach_mistakes.cas, line 27: Cas doesn't know a data block called `Nope`. Make it, with its values: `data Nope { float speed; }`.
+attach_mistakes.cas, line 28: Cas doesn't know a state called `Feeling`. Make it, with its options: `state Feeling = [Idle, Run];`.
+attach_mistakes.cas, line 36: This `attach` gives `Shut` its values twice. Give each option its values once.
+attach_mistakes.cas, line 37: Attached values are made before anything runs, so they're written out in full, like `{ width: 1 }`: they can't use variables or call methods.
+attach_mistakes.cas, line 38: `Door` has no option called `Opened`. Its options are `Shut` and `Open`.
+attach_mistakes.cas, line 40: `Pose.Run.Fast.speed` is attached to `Pose`'s options, so it's fixed: it's the same for everything in that option, and changing it would change it for every one of them at once. A change for one character lives on that character instead, as a field of its own: `float slow: 1;` in its module.
+attach_mistakes.cas, line 42: `pose.clip` is attached to `Pose`'s options, so it's fixed: it's the same for everything in that option, and changing it would change it for every one of them at once. A change for one character lives on that character instead, as a field of its own: `float slow: 1;` in its module.
+attach_mistakes.cas, line 43: `pose.speed` is attached to `Pose`'s options, so it's fixed: it's the same for everything in that option, and changing it would change it for every one of them at once. A change for one character lives on that character instead, as a field of its own: `float slow: 1;` in its module.
+attach_mistakes.cas, line 44: `Pose` has no value called `size` attached to its options. Its attached values are `speed` and `clip`. To add one, write it in the data block that's attached.
+attach_mistakes.cas, line 45: `Pose` has no value called `size` attached to its options. Its attached values are `speed` and `clip`. To add one, write it in the data block that's attached.
+attach_mistakes.cas, line 49: `Light.On` has no `width`: nothing is attached to `Light`'s options. To give each option its own values, attach a data block: `attach Move: Light { … }`, with `data Move { float width; }`.
+attach_mistakes.cas, line 51: `attach` is written at the top of the file, not inside a block or method: move `attach Gap: Light { … }` out to the top.
+attach_mistakes.cas, line 59: Attached values are made before anything runs, so one can't read another attached value: write the value out in full, like `6.5`.
 Nothing was run.

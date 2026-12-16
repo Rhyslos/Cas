@@ -1,4 +1,4 @@
-//! `veer format` must never change what a program does:
+//! `cas format` must never change what a program does:
 //!
 //! - every program in `tests/format/` must be laid out exactly as its `.formatted` file says;
 //! - every program in `tests/run/`, laid out, must print exactly what it printed before (a
@@ -7,14 +7,14 @@
 //! - programs with their spaces and indents shuffled at random, and random broken programs,
 //!   must give the same layout, or be left alone with their mistakes, never crash.
 //!
-//! `VEER_BLESS=1 cargo test --test format` writes the `.formatted` files from what Veer does
+//! `CAS_BLESS=1 cargo test --test format` writes the `.formatted` files from what Cas does
 //! now. Read every one it writes before keeping it.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use veer::format::{format, same_tokens};
-use veer::run::{report, run, Clock};
+use cas::format::{format, same_tokens};
+use cas::run::{report, run, Clock};
 
 /// A small, repeatable random number maker (xorshift).
 struct Random(u64);
@@ -39,20 +39,20 @@ fn vr_files(folder: &str) -> Vec<PathBuf> {
     let mut files: Vec<PathBuf> = fs::read_dir(dir)
         .unwrap()
         .map(|e| e.unwrap().path())
-        .filter(|p| p.extension().is_some_and(|e| e == "vr"))
+        .filter(|p| p.extension().is_some_and(|e| e == "cas"))
         .collect();
     files.sort();
     files
 }
 
-/// Every `.vr` in the projects' folders.
+/// Every `.cas` in the projects' folders.
 fn project_files() -> Vec<PathBuf> {
     fn walk(dir: &Path, found: &mut Vec<PathBuf>) {
         for entry in fs::read_dir(dir).unwrap() {
             let path = entry.unwrap().path();
             if path.is_dir() {
                 walk(&path, found);
-            } else if path.extension().is_some_and(|e| e == "vr") {
+            } else if path.extension().is_some_and(|e| e == "cas") {
                 found.push(path);
             }
         }
@@ -68,22 +68,22 @@ fn project_files() -> Vec<PathBuf> {
     found
 }
 
-fn tokens(source: &str) -> Vec<veer::token::Token> {
-    let mut mistakes = veer::mistake::Mistakes::default();
-    veer::lexer::lex(source, &mut mistakes)
+fn tokens(source: &str) -> Vec<cas::token::Token> {
+    let mut mistakes = cas::mistake::Mistakes::default();
+    cas::lexer::lex(source, &mut mistakes)
 }
 
 /// The clock a run test uses: as `tests/suite.rs` does.
 fn clock_for(source: &str) -> Clock {
     let mut clock = Clock::fixed(0.25, Some(2000));
     let first = source.lines().next().unwrap_or_default();
-    if let Some(options) = first.strip_prefix("-- veer run") {
+    if let Some(options) = first.strip_prefix("-- cas run") {
         let words: Vec<&str> = options.split_whitespace().collect();
         for pair in words.chunks(2) {
             match pair {
                 ["--step", step] => clock.step = Some(step.parse().unwrap()),
                 ["--frames", n] => clock.frames = Some(n.parse().unwrap()),
-                _ => panic!("unreadable `-- veer run` line"),
+                _ => panic!("unreadable `-- cas run` line"),
             }
         }
     }
@@ -98,7 +98,7 @@ fn printed(source: &str) -> String {
         Ok(()) => out,
         Err(stop) => format!(
             "{out}(didn't run to its end)\n{}",
-            report("program.vr", &stop)
+            report("program.cas", &stop)
         ),
     }
 }
@@ -125,7 +125,7 @@ fn lines_back(text: &str, lines: &[usize]) -> String {
 
 #[test]
 fn programs_are_laid_out_as_their_formatted_files_say() {
-    let bless = std::env::var_os("VEER_BLESS").is_some();
+    let bless = std::env::var_os("CAS_BLESS").is_some();
     let mut failures = Vec::new();
     let files = vr_files("format");
     assert!(!files.is_empty());
@@ -136,7 +136,7 @@ fn programs_are_laid_out_as_their_formatted_files_say() {
             Ok(f) => f.text,
             Err(mistakes) => format!(
                 "(left as it is)\n{}",
-                veer::mistake::as_text(&name, &mistakes)
+                cas::mistake::as_text(&name, &mistakes)
             ),
         };
         let expected = file.with_extension("formatted");
@@ -216,7 +216,7 @@ fn laying_out_twice_changes_nothing_and_keeps_every_token() {
 fn shuffle_spaces(source: &str, random: &mut Random) -> String {
     let lines: Vec<&str> = source.split('\n').collect();
     let (toks, comments) =
-        veer::lexer::lex_with_comments(source, 0, &mut veer::mistake::Mistakes::default());
+        cas::lexer::lex_with_comments(source, 0, &mut cas::mistake::Mistakes::default());
     let mut out = String::new();
     for (i, line) in lines.iter().enumerate() {
         let number = i + 1;
@@ -231,7 +231,7 @@ fn shuffle_spaces(source: &str, random: &mut Random) -> String {
             continue;
         }
         let chars: Vec<char> = line.chars().collect();
-        let on_line: Vec<&veer::token::Token> =
+        let on_line: Vec<&cas::token::Token> =
             toks.iter().filter(|t| t.pos.line == number).collect();
         out.push_str(&" ".repeat(random.below(9)));
         let mut at = 0;
@@ -285,7 +285,7 @@ fn shuffled_spaces_give_the_same_layout() {
     }
 }
 
-/// Pieces of Veer, to make random programs from.
+/// Pieces of Cas, to make random programs from.
 const PIECES: &[&str] = &[
     "print(",
     ")",

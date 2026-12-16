@@ -1,1 +1,1 @@
-stops_divide_by_zero.vr, line 2: boxes is 0, and numbers can't be divided by 0. Ask first: `is boxes != 0? then { … }`.
+stops_divide_by_zero.cas, line 2: boxes is 0, and numbers can't be divided by 0. Ask first: `is boxes != 0? then { … }`.

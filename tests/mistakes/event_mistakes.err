@@ -1,18 +1,18 @@
-event_mistakes.vr, line 3: There's already an event called `Paused` (line 1). Give this one another name.
-event_mistakes.vr, line 8: `Door` already has a field called `n` (line 6). A name means one thing at a time, so give the event another name.
-event_mistakes.vr, line 9: There's already a game-wide event called `Scored` (line 2), so inside `Door` its name would mean both. Give this one another name.
-event_mistakes.vr, line 13: Veer doesn't know an event called `Closed`. Declare it in `Door`: `event Closed();`, or at the top of the file for a game-wide one.
-event_mistakes.vr, line 24: A `Door` has no event called `Closed`: its events are `Opened` and `Scored`. To add one, declare it in `module Door`: `event Closed();`.
-event_mistakes.vr, line 25: `Scored` sends an `int`, but `alarm.score` takes text. A linked method takes the same values as its event, so `score` needs the head `method score(int points)`.
-event_mistakes.vr, line 26: An `Alarm` has no method called `nope`. Its methods are `ring` and `score`. To add one, write it in `module Alarm`.
-event_mistakes.vr, line 27: A link names the method without calling it, so leave out the brackets: `link … : alarm.ring;`. The event gives it its values.
-event_mistakes.vr, line 28: Veer doesn't know a method called `nope`. Check its spelling, or write the method: `method nope() { … }`.
-event_mistakes.vr, line 29: Veer doesn't know a game-wide event called `Missing`. Declare it at the top of the file: `event Missing();`. A module's own events are sent from inside its methods.
-event_mistakes.vr, line 30: `link` names an event: a module's (`front.Opened`) or a game-wide one (`Paused`), then `:` and a method: `link front.Opened: alarm.ring;`.
-event_mistakes.vr, line 31: A `Door` has no event called `n`: its events are `Opened` and `Scored`. To add one, declare it in `module Door`: `event n();`.
-event_mistakes.vr, line 33: `rule` is a variable holding a method, and a link goes to a method itself, so it can't change under the link's feet. Name the method: `link … : alarm.ring;`.
-event_mistakes.vr, line 34: Veer doesn't know a game-wide event called `Opened`. Declare it at the top of the file: `event Opened();`. A module's own events are sent from inside its methods.
-event_mistakes.vr, line 35: `points` in send Scored( … ) is an `int`, but `"a"` is text. Give it an `int` instead, like `3`.
-event_mistakes.vr, line 36: `send Paused` takes no values, but this call gives 1. Give it none: `send Paused()`.
-event_mistakes.vr, line 38: An event is declared at the top of the file, for the whole game, or in a module, for its own: move `event Inside( … );` out of here.
+event_mistakes.cas, line 3: There's already an event called `Paused` (line 1). Give this one another name.
+event_mistakes.cas, line 8: `Door` already has a field called `n` (line 6). A name means one thing at a time, so give the event another name.
+event_mistakes.cas, line 9: There's already a game-wide event called `Scored` (line 2), so inside `Door` its name would mean both. Give this one another name.
+event_mistakes.cas, line 13: Cas doesn't know an event called `Closed`. Declare it in `Door`: `event Closed();`, or at the top of the file for a game-wide one.
+event_mistakes.cas, line 24: A `Door` has no event called `Closed`: its events are `Opened` and `Scored`. To add one, declare it in `module Door`: `event Closed();`.
+event_mistakes.cas, line 25: `Scored` sends an `int`, but `alarm.score` takes text. A linked method takes the same values as its event, so `score` needs the head `method score(int points)`.
+event_mistakes.cas, line 26: An `Alarm` has no method called `nope`. Its methods are `ring` and `score`. To add one, write it in `module Alarm`.
+event_mistakes.cas, line 27: A link names the method without calling it, so leave out the brackets: `link … : alarm.ring;`. The event gives it its values.
+event_mistakes.cas, line 28: Cas doesn't know a method called `nope`. Check its spelling, or write the method: `method nope() { … }`.
+event_mistakes.cas, line 29: Cas doesn't know a game-wide event called `Missing`. Declare it at the top of the file: `event Missing();`. A module's own events are sent from inside its methods.
+event_mistakes.cas, line 30: `link` names an event: a module's (`front.Opened`) or a game-wide one (`Paused`), then `:` and a method: `link front.Opened: alarm.ring;`.
+event_mistakes.cas, line 31: A `Door` has no event called `n`: its events are `Opened` and `Scored`. To add one, declare it in `module Door`: `event n();`.
+event_mistakes.cas, line 33: `rule` is a variable holding a method, and a link goes to a method itself, so it can't change under the link's feet. Name the method: `link … : alarm.ring;`.
+event_mistakes.cas, line 34: Cas doesn't know a game-wide event called `Opened`. Declare it at the top of the file: `event Opened();`. A module's own events are sent from inside its methods.
+event_mistakes.cas, line 35: `points` in send Scored( … ) is an `int`, but `"a"` is text. Give it an `int` instead, like `3`.
+event_mistakes.cas, line 36: `send Paused` takes no values, but this call gives 1. Give it none: `send Paused()`.
+event_mistakes.cas, line 38: An event is declared at the top of the file, for the whole game, or in a module, for its own: move `event Inside( … );` out of here.
 Nothing was run.

@@ -13,7 +13,7 @@ use crate::token::{Kind, Piece, Token};
 pub struct LoadedFile {
     /// Its name as shown in messages.
     pub shown: String,
-    /// Its name from the project folder, without `.vr`: `tools/paths`.
+    /// Its name from the project folder, without `.cas`: `tools/paths`.
     pub name: String,
     pub text: String,
     pub program: Program,
@@ -92,7 +92,7 @@ pub fn clashes_with_host_library(
         },
         format!(
             "`{shown}` has the same name as the library it's run with, `{library}`, so \
-             `import … from \"{library}\"` couldn't tell them apart. Rename the file, like `main.vr`."
+             `import … from \"{library}\"` couldn't tell them apart. Rename the file, like `main.cas`."
         ),
     );
     true
@@ -117,7 +117,7 @@ pub fn load_host_library(
                         column: 1,
                     },
                     format!(
-                        "The host's library, {name}.vr, isn't there, so the fields it gives \
+                        "The host's library, {name}.cas, isn't there, so the fields it gives \
                          modules can't be known. This is a mistake in the host, not in your code."
                     ),
                 );
@@ -202,11 +202,11 @@ fn gather_words(tokens: &[Token], words: &mut HashSet<String>) {
     }
 }
 
-/// The folder a project keeps its libraries in, next to its `main.vr` (section 17).
+/// The folder a project keeps its libraries in, next to its `main.cas` (section 17).
 pub const LIBRARIES: &str = "libraries/";
 
-/// The library a file belongs to, from its name (`libraries/veer-kit/button` is in
-/// `veer-kit`), or `None` for the game's own files.
+/// The library a file belongs to, from its name (`libraries/cas-kit/button` is in
+/// `cas-kit`), or `None` for the game's own files.
 pub fn library_of(name: &str) -> Option<&str> {
     let rest = name.strip_prefix(LIBRARIES)?;
     let (library, _) = rest.split_once('/')?;
@@ -214,13 +214,13 @@ pub fn library_of(name: &str) -> Option<&str> {
 }
 
 /// Where a file's imports are named from: a library's files from the library's own folder
-/// (`libraries/veer-kit/`), the game's from the project folder (empty).
+/// (`libraries/cas-kit/`), the game's from the project folder (empty).
 fn root_of(name: &str) -> String {
     library_of(name).map_or_else(String::new, |l| format!("{LIBRARIES}{l}/"))
 }
 
 /// How the file `target` is imported from the file `here`: by its name from the same root, or
-/// by its library's name for a library's `main.vr`. `None` when it can't be imported from
+/// by its library's name for a library's `main.cas`. `None` when it can't be imported from
 /// there (a library's other files, from outside it; the game's files, from a library).
 pub fn import_name(target: &str, here: &str) -> Option<String> {
     let (root, mine) = (root_of(target), root_of(here));
@@ -232,7 +232,7 @@ pub fn import_name(target: &str, here: &str) -> Option<String> {
 }
 
 /// The number of the file an import names, reading it if it hasn't been read yet. A name with
-/// no `/` is a library when the project has one of that name (`libraries/veer-kit/main.vr`);
+/// no `/` is a library when the project has one of that name (`libraries/cas-kit/main.cas`);
 /// a library's own files name each other from the library's folder. `host` is the host's
 /// library's name, or empty.
 fn find_file(
@@ -265,7 +265,7 @@ fn find_file(
                 format!(
                     "`{written}` could be the file {file} or the library in \
                      `{library_folder}/`, so this `import` can't tell which. Rename one of them: \
-                     the file, like `{written}-own.vr`, or the library's folder."
+                     the file, like `{written}-own.cas`, or the library's folder."
                 ),
             );
             return None;
@@ -274,9 +274,9 @@ fn find_file(
             mistakes.add(
                 import.file_pos,
                 format!(
-                    "The library `{written}` has no `main.vr` in `{library_folder}/`. A library's \
-                     `main.vr` shares what it has with `export`, so copy the whole library \
-                     folder, `main.vr` and all, to `{library_folder}/`."
+                    "The library `{written}` has no `main.cas` in `{library_folder}/`. A library's \
+                     `main.cas` shares what it has with `export`, so copy the whole library \
+                     folder, `main.cas` and all, to `{library_folder}/`."
                 ),
             );
             return None;
@@ -287,7 +287,7 @@ fn find_file(
         mistakes.add(
             import.file_pos,
             format!(
-                "A library is brought in by its name, and shares what its `main.vr` exports: \
+                "A library is brought in by its name, and shares what its `main.cas` exports: \
                  `import … from \"{library}\";`."
             ),
         );
@@ -317,22 +317,22 @@ fn find_file(
             let message = match (in_library, one_word) {
                 (None, true) => format!(
                     "`{written}` isn't in this project's `{LIBRARIES}` folder, and there's no \
-                     file called {written}.vr in {}. For a library, copy the library's folder \
+                     file called {written}.cas in {}. For a library, copy the library's folder \
                      to `{library_folder}/`. For a file, check its name: files are named from \
-                     the project folder, without `.vr`, like `import Goblin from \
+                     the project folder, without `.cas`, like `import Goblin from \
                      \"enemies\";` or `import Path from \"tools/paths\";`.",
                     files.folder()
                 ),
                 (None, false) => format!(
-                    "There's no file called {written}.vr in {}. Check its name: files are named \
-                     from the project folder, without `.vr`, and with their folder in front \
+                    "There's no file called {written}.cas in {}. Check its name: files are named \
+                     from the project folder, without `.cas`, and with their folder in front \
                      when they're in one, like `import Path from \"tools/paths\";`.",
                     files.folder()
                 ),
                 (Some(library), _) => format!(
-                    "There's no file called {written}.vr in the library `{library}` \
+                    "There's no file called {written}.cas in the library `{library}` \
                      (`{root}`), and {} Check its name: a library's files are named from its \
-                     own folder, without `.vr`, and another library by its name, from the \
+                     own folder, without `.cas`, and another library by its name, from the \
                      game's `{LIBRARIES}` folder.",
                     if one_word {
                         format!("no library called `{written}` in `{LIBRARIES}`.")
@@ -347,9 +347,9 @@ fn find_file(
     }
 }
 
-/// A file's name with `.vr`, as shown in a message: `veer-kit.vr`.
+/// A file's name with `.cas`, as shown in a message: `cas-kit.cas`.
 fn shown_name(name: &str) -> String {
-    format!("{name}.vr")
+    format!("{name}.cas")
 }
 
 /// What's wrong with a file's name in an `import`, if anything.
@@ -358,9 +358,9 @@ fn bad_file_name(name: &str) -> Option<String> {
     if name.is_empty() {
         return Some(format!("Name the file to import from, {example}."));
     }
-    if let Some(without) = name.strip_suffix(".vr") {
+    if let Some(without) = name.strip_suffix(".cas") {
         return Some(format!(
-            "A file is named without its `.vr` ending: write \"{without}\"."
+            "A file is named without its `.cas` ending: write \"{without}\"."
         ));
     }
     if name.contains('\\') {
@@ -499,7 +499,7 @@ pub fn join(loaded: Loaded, mistakes: &mut Mistakes) -> Joined {
                             at,
                             format!(
                                 "`{name}` is {} in the library `{library}`, which keeps it to \
-                                 itself: a library shares only what its `main.vr` exports. \
+                                 itself: a library shares only what its `main.cas` exports. \
                                  {shares}",
                                 m.what
                             ),
@@ -750,7 +750,7 @@ fn shares(made: &HashMap<String, Made>) -> String {
     names.sort();
     let names: Vec<String> = names.iter().map(|n| format!("`{n}`")).collect();
     match names.as_slice() {
-        [] => "It shares nothing yet: its `main.vr` exports nothing.".to_string(),
+        [] => "It shares nothing yet: its `main.cas` exports nothing.".to_string(),
         [one] => format!("It shares {one}."),
         [rest @ .., last] => format!("It shares {} and {last}.", rest.join(", ")),
     }
@@ -796,7 +796,7 @@ pub fn show_as_written(list: &mut [Mistake], renamed: &[(String, String)]) {
     }
 }
 
-/// For a name Veer doesn't know that another of the project's files makes: says which file,
+/// For a name Cas doesn't know that another of the project's files makes: says which file,
 /// and how to import it.
 pub fn point_to_other_files(
     list: &mut [Mistake],
@@ -847,13 +847,13 @@ pub fn point_to_other_files(
         let import = format!("`import {name} from \"{from}\";`");
         list[i].message = if m.exported {
             format!(
-                "Veer doesn't know `{name}` in this file. It's {} made in {}: bring it in at the \
+                "Cas doesn't know `{name}` in this file. It's {} made in {}: bring it in at the \
                  top of this file with {import}.",
                 m.what, file.shown
             )
         } else {
             format!(
-                "Veer doesn't know `{name}` in this file. It's {} made in {}, which keeps it to \
+                "Cas doesn't know `{name}` in this file. It's {} made in {}, which keeps it to \
                  itself: add `export` in front of it there (line {}), then bring it in at the \
                  top of this file with {import}.",
                 m.what, file.shown, m.pos.line
@@ -868,12 +868,12 @@ fn here_name_of<'a>(joined: &'a [FileFacts], here: usize, shown: &'a str) -> &'a
     joined.get(here).map_or(shown, |f| f.name.as_str())
 }
 
-/// The name in a mistake saying Veer doesn't know it, if that's what the mistake says.
+/// The name in a mistake saying Cas doesn't know it, if that's what the mistake says.
 fn unknown_name(message: &str) -> Option<String> {
     for start in [
-        "Veer doesn't know a method called `",
-        "Veer doesn't know the type `",
-        "Veer doesn't know `",
+        "Cas doesn't know a method called `",
+        "Cas doesn't know the type `",
+        "Cas doesn't know `",
     ] {
         if let Some(rest) = message.strip_prefix(start) {
             let name = rest.split('`').next()?;
@@ -893,11 +893,8 @@ mod library_tests {
 
     #[test]
     fn a_files_library_comes_from_its_name() {
-        assert_eq!(library_of("libraries/veer-kit/main"), Some("veer-kit"));
-        assert_eq!(
-            library_of("libraries/veer-kit/parts/frame"),
-            Some("veer-kit")
-        );
+        assert_eq!(library_of("libraries/cas-kit/main"), Some("cas-kit"));
+        assert_eq!(library_of("libraries/cas-kit/parts/frame"), Some("cas-kit"));
         assert_eq!(library_of("libraries/loose"), None);
         assert_eq!(library_of("enemies"), None);
     }

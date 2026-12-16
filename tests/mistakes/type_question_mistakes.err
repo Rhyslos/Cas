@@ -1,21 +1,21 @@
-type_question_mistakes.vr, line 4: Veer has no `?` after a type yet: every value can already be `nothing`. Write `Node next: nothing;`.
-type_question_mistakes.vr, line 6: Veer has no `?` after a type yet: every value can already be `nothing`. Write `int best: nothing;`.
-type_question_mistakes.vr, line 7: Veer has no `?` after a type yet: every value can already be `nothing`. Write `lock string label: "top";`.
-type_question_mistakes.vr, line 8: Veer has no `?` after a type yet: every value can already be `nothing`. Write `Array(Node)`: an item can be `nothing`.
-type_question_mistakes.vr, line 9: Veer has no `?` after a type yet: every value can already be `nothing`. Write `method Node following( … ) { … }`: a method can give back `nothing`.
-type_question_mistakes.vr, line 10: Veer has no `?` after a type yet: every value can already be `nothing`. Write `int n`: it can be given `nothing`.
-type_question_mistakes.vr, line 11: Veer has no `?` after a type yet: every value can already be `nothing`. Write `int by`: it can be given `nothing`.
-type_question_mistakes.vr, line 14: Veer has no `?` after a type yet: every value can already be `nothing`. Write `int x;`.
-type_question_mistakes.vr, line 16: Veer has no `?` after a type yet: every value can already be `nothing`. Write `Node first: nothing;`.
-type_question_mistakes.vr, line 17: Veer has no `?` after a type yet: every value can already be `nothing`. Write `int count: 3;`.
-type_question_mistakes.vr, line 18: Veer has no `?` after a type yet: every value can already be `nothing`. Write `lock int most: 9;`.
-type_question_mistakes.vr, line 19: Veer has no `?` after a type yet: every value can already be `nothing`. Write `string word: "hi";`.
-type_question_mistakes.vr, line 20: Veer has no `?` after a type yet: every value can already be `nothing`. Write `Array(int) scores: nothing;`.
-type_question_mistakes.vr, line 21: Veer has no `?` after a type yet: every value can already be `nothing`. Write `Grid(int)`: a square can be `nothing`.
-type_question_mistakes.vr, line 22: Veer has no `?` after a type yet: every value can already be `nothing`. Write `method int best( … ) { … }`: a method can give back `nothing`.
-type_question_mistakes.vr, line 23: Veer has no `?` after a type yet: every value can already be `nothing`. Write `int`, without the `?`.
-type_question_mistakes.vr, line 24: Veer has no `?` after a type yet: every value can already be `nothing`. Write `method int( … )`, without the `?`.
-type_question_mistakes.vr, line 25: Veer has no `?` after a type yet: every value can already be `nothing`. Write `Blueprint(Node)`.
-type_question_mistakes.vr, line 26: Veer has no `?` after a type yet: every value can already be `nothing`. Write `loop (int i in …)`.
-type_question_mistakes.vr, line 27: Veer has no `?` after a type yet: every value can already be `nothing`. Write `string why`: it can be given `nothing`.
+type_question_mistakes.cas, line 4: Cas has no `?` after a type yet: every value can already be `nothing`. Write `Node next: nothing;`.
+type_question_mistakes.cas, line 6: Cas has no `?` after a type yet: every value can already be `nothing`. Write `int best: nothing;`.
+type_question_mistakes.cas, line 7: Cas has no `?` after a type yet: every value can already be `nothing`. Write `lock string label: "top";`.
+type_question_mistakes.cas, line 8: Cas has no `?` after a type yet: every value can already be `nothing`. Write `Array(Node)`: an item can be `nothing`.
+type_question_mistakes.cas, line 9: Cas has no `?` after a type yet: every value can already be `nothing`. Write `method Node following( … ) { … }`: a method can give back `nothing`.
+type_question_mistakes.cas, line 10: Cas has no `?` after a type yet: every value can already be `nothing`. Write `int n`: it can be given `nothing`.
+type_question_mistakes.cas, line 11: Cas has no `?` after a type yet: every value can already be `nothing`. Write `int by`: it can be given `nothing`.
+type_question_mistakes.cas, line 14: Cas has no `?` after a type yet: every value can already be `nothing`. Write `int x;`.
+type_question_mistakes.cas, line 16: Cas has no `?` after a type yet: every value can already be `nothing`. Write `Node first: nothing;`.
+type_question_mistakes.cas, line 17: Cas has no `?` after a type yet: every value can already be `nothing`. Write `int count: 3;`.
+type_question_mistakes.cas, line 18: Cas has no `?` after a type yet: every value can already be `nothing`. Write `lock int most: 9;`.
+type_question_mistakes.cas, line 19: Cas has no `?` after a type yet: every value can already be `nothing`. Write `string word: "hi";`.
+type_question_mistakes.cas, line 20: Cas has no `?` after a type yet: every value can already be `nothing`. Write `Array(int) scores: nothing;`.
+type_question_mistakes.cas, line 21: Cas has no `?` after a type yet: every value can already be `nothing`. Write `Grid(int)`: a square can be `nothing`.
+type_question_mistakes.cas, line 22: Cas has no `?` after a type yet: every value can already be `nothing`. Write `method int best( … ) { … }`: a method can give back `nothing`.
+type_question_mistakes.cas, line 23: Cas has no `?` after a type yet: every value can already be `nothing`. Write `int`, without the `?`.
+type_question_mistakes.cas, line 24: Cas has no `?` after a type yet: every value can already be `nothing`. Write `method int( … )`, without the `?`.
+type_question_mistakes.cas, line 25: Cas has no `?` after a type yet: every value can already be `nothing`. Write `Blueprint(Node)`.
+type_question_mistakes.cas, line 26: Cas has no `?` after a type yet: every value can already be `nothing`. Write `loop (int i in …)`.
+type_question_mistakes.cas, line 27: Cas has no `?` after a type yet: every value can already be `nothing`. Write `string why`: it can be given `nothing`.
 Nothing was run.

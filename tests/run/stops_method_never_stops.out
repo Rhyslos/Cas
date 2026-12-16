@@ -1,2 +1,2 @@
-stops_method_never_stops.vr, line 2: A method kept calling itself and never stopped, so the program ran out of room. Make sure a question in it leads to a `return` without calling itself again.
+stops_method_never_stops.cas, line 2: A method kept calling itself and never stopped, so the program ran out of room. Make sure a question in it leads to a `return` without calling itself again.
 nothing

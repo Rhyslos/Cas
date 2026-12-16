@@ -1,5 +1,5 @@
-setup_mistakes.vr, line 4: `Hero` already has an `init` (line 3). Put all of it in that one.
-setup_mistakes.vr, line 8: A module's `init` and its fields' starting values run all at once as it's made, so they can't wait. Call an `async` method from `init` that does the `wait`, or wait in `enter`.
-setup_mistakes.vr, line 11: `hp` is an `int`, but `"lots"` is text. Give it an `int` instead, like `3`.
-setup_mistakes.vr, line 13: `init` goes inside a module, and runs once when one is made: `module Dog { int hp: 10; init { print("made"); } }`.
+setup_mistakes.cas, line 4: `Hero` already has an `init` (line 3). Put all of it in that one.
+setup_mistakes.cas, line 8: A module's `init` and its fields' starting values run all at once as it's made, so they can't wait. Call an `async` method from `init` that does the `wait`, or wait in `enter`.
+setup_mistakes.cas, line 11: `hp` is an `int`, but `"lots"` is text. Give it an `int` instead, like `3`.
+setup_mistakes.cas, line 13: `init` goes inside a module, and runs once when one is made: `module Dog { int hp: 10; init { print("made"); } }`.
 Nothing was run.

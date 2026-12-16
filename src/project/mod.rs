@@ -1,8 +1,8 @@
 //! Programs made of several files: `import` and `export`.
 //!
-//! The file given to `veer run`, `veer check` or `veer test` comes first; every file it
+//! The file given to `cas run`, `cas check` or `cas test` comes first; every file it
 //! imports is read in turn, by its name from the project folder (`"tools/paths"` is
-//! `tools/paths.vr` there), and every file those import. Then:
+//! `tools/paths.cas` there), and every file those import. Then:
 //!
 //! 1. each import is matched up with what the other file exports (`link.rs`), so a name that
 //!    isn't there, or isn't exported, is pointed out with the file to add `export` to;
@@ -13,7 +13,7 @@
 //! 4. the Luau is written in pieces, one per file, each keeping its own file's lines
 //!    ([`crate::luau::write_files`]).
 //!
-//! Where files come from is up to a [`Files`]: `veer` reads them from the disk
+//! Where files come from is up to a [`Files`]: `cas` reads them from the disk
 //! (`disk.rs`), and tests and engines can give them from memory.
 
 mod disk;
@@ -30,7 +30,7 @@ use crate::mistake::{Mistake, Mistakes};
 /// Where a program's files come from. It's `Send` because the translator works on a thread
 /// of its own (see [`translate`]).
 pub trait Files: Send {
-    /// The text of the file named `name` from the project folder, without `.vr`
+    /// The text of the file named `name` from the project folder, without `.cas`
     /// (`"tools/paths"`), and how to show its name in messages; `None` when there's no such
     /// file.
     fn read(&mut self, name: &str) -> Option<(String, String)>;
@@ -38,13 +38,13 @@ pub trait Files: Send {
     /// How to show the project folder in messages.
     fn folder(&self) -> String;
 
-    /// The names of the project's other files, for pointing out where a name Veer doesn't
+    /// The names of the project's other files, for pointing out where a name Cas doesn't
     /// know is made. None by default.
     fn others(&mut self) -> Vec<String> {
         Vec::new()
     }
 
-    /// Whether there's a folder named `name` from the project folder (`"libraries/veer-kit"`):
+    /// Whether there's a folder named `name` from the project folder (`"libraries/cas-kit"`):
     /// how a library is found (RULEBOOK section 17). None by default, so a [`Files`] written
     /// before libraries came has none.
     fn is_folder(&mut self, name: &str) -> bool {
@@ -63,7 +63,7 @@ impl Files for InMemory {
     fn read(&mut self, name: &str) -> Option<(String, String)> {
         self.files
             .get(name)
-            .map(|text| (format!("{name}.vr"), text.clone()))
+            .map(|text| (format!("{name}.cas"), text.clone()))
     }
 
     fn folder(&self) -> String {
@@ -93,7 +93,7 @@ pub struct Translated {
     pub several: bool,
     /// The number of the file each piece after the start is for, in order.
     pub order: Vec<usize>,
-    /// The tests in the first file, in order, with their lines: what `veer test` runs.
+    /// The tests in the first file, in order, with their lines: what `cas test` runs.
     pub tests: Vec<(String, usize)>,
     /// Inside names given to names that would clash, with the names as written, so messages
     /// while running can show them as written.
@@ -145,7 +145,7 @@ pub struct Built {
     /// The tests written in the first file, with their lines, even when it has mistakes.
     pub tests: Vec<(String, usize)>,
     /// Hints: things that might be wrong, which don't stop the program from running (a range
-    /// worked out that might be meant to count down). `veer check` shows them.
+    /// worked out that might be meant to count down). `cas check` shows them.
     pub hints: Vec<Mistake>,
     pub result: Result<Translated, Vec<Mistake>>,
 }
@@ -166,7 +166,7 @@ pub struct Host {
 
 /// Translates the program whose first file is `text` (shown as `shown`, named `name` from the
 /// project folder), reading the files it imports from `files`. With `tests`, the first file's
-/// tests are written too, for `veer test`.
+/// tests are written too, for `cas test`.
 ///
 /// It works on a thread of its own with plenty of room ([`ROOM`]), started and ended here, so
 /// a long program never runs out of room on a thread with little, like a Windows program's
@@ -188,7 +188,7 @@ pub fn translate_hosted(
 }
 
 /// Checks the program whose first file is `text` for mistakes, as [`translate`] does, finding
-/// the very same mistakes and hints, without writing its Luau (0.32): `veer check`, which an
+/// the very same mistakes and hints, without writing its Luau (0.32): `cas check`, which an
 /// editor runs as its user types, needs only the mistakes. When there are none, the result's
 /// [`Translated`] holds no Luau to run.
 pub fn check(shown: &str, name: &str, text: &str, files: &mut dyn Files) -> Built {
@@ -204,7 +204,7 @@ pub fn check(shown: &str, name: &str, text: &str, files: &mut dyn Files) -> Buil
     )
 }
 
-/// The same as [`translate`], for the debugger (`veer run --debug`): the Luau has a mark before
+/// The same as [`translate`], for the debugger (`cas run --debug`): the Luau has a mark before
 /// each statement, and [`Translated::debug`] says what the debugger needs to know. Normal runs
 /// never use this, so they have no marks to slow them down.
 pub fn translate_for_debugging(
@@ -220,7 +220,7 @@ pub fn translate_for_debugging(
     translate_for_editor(shown, name, text, files, &editing)
 }
 
-/// The same as [`translate`], for an editor's session (`veer run --debug` or `--reload`), as
+/// The same as [`translate`], for an editor's session (`cas run --debug` or `--reload`), as
 /// `editing` says: with the debugger's marks, or as new code for a program that's running.
 /// [`Translated::shape`] is filled in, for reloading.
 pub fn translate_for_editor(
@@ -276,7 +276,7 @@ fn translate_on_a_thread(
 ) -> Built {
     std::thread::scope(|scope| {
         std::thread::Builder::new()
-            .name("veer translator".to_string())
+            .name("cas translator".to_string())
             .stack_size(ROOM)
             .spawn_scoped(scope, || {
                 translate_here(shown, name, text, files, tests, host, editing, write)
@@ -563,7 +563,7 @@ fn host_fields(
 pub struct Checked {
     /// Each file's name as shown, by its number; the first is the one given.
     pub shown: Vec<String>,
-    /// Each file's name from the project folder, without `.vr`.
+    /// Each file's name from the project folder, without `.cas`.
     pub names: Vec<String>,
     /// Each file's text.
     pub texts: Vec<String>,
@@ -592,7 +592,7 @@ pub fn for_editor<R: Send>(
 ) -> R {
     std::thread::scope(|scope| {
         std::thread::Builder::new()
-            .name("veer for an editor".to_string())
+            .name("cas for an editor".to_string())
             .stack_size(ROOM)
             .spawn_scoped(scope, || then(&check_here(shown, name, text, files, None)))
             .expect("a thread for the translator")
@@ -614,7 +614,7 @@ pub fn for_editor_hosted<R: Send>(
 ) -> R {
     std::thread::scope(|scope| {
         std::thread::Builder::new()
-            .name("veer for an editor".to_string())
+            .name("cas for an editor".to_string())
             .stack_size(ROOM)
             .spawn_scoped(scope, || {
                 then(&check_here(shown, name, text, files, Some(host)))

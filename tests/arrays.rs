@@ -1,6 +1,6 @@
 //! Arrays have two forms underneath: a plain, fast Luau list for arrays that only use
 //! positions, and a fuller form that a list switches to, in place, when it gets a chosen key or
-//! loses an item from the middle. Both must give the same answers, and both must keep Veer's
+//! loses an item from the middle. Both must give the same answers, and both must keep Cas's
 //! rules: keys never change by themselves, and items stay in the order they were added.
 //!
 //! Random mixes of `add`, `remove` (by key and by value), keys given values and `clear` are run on an array in each
@@ -8,7 +8,7 @@
 //! numbers come from a fixed seed, so a failure happens again on every run.
 
 /// Frames of a quarter of a second, and never more than a few hundred, so every run ends.
-const CLOCK: veer::run::Clock = veer::run::Clock {
+const CLOCK: cas::run::Clock = cas::run::Clock {
     step: Some(0.25),
     frames: Some(400),
 };
@@ -38,7 +38,7 @@ enum Key {
 }
 
 impl Key {
-    /// As written in a Veer program.
+    /// As written in a Cas program.
     fn written(&self) -> String {
         match self {
             Key::Whole(n) => n.to_string(),
@@ -47,7 +47,7 @@ impl Key {
         }
     }
 
-    /// As Veer shows it inside an array.
+    /// As Cas shows it inside an array.
     fn shown(&self) -> String {
         match self {
             Key::Whole(n) => n.to_string(),
@@ -141,7 +141,7 @@ fn random_key(random: &mut Random) -> Key {
 
 fn run(source: &str) -> String {
     let mut out = Vec::new();
-    if let Err(stop) = veer::run::run(source, &mut out, CLOCK) {
+    if let Err(stop) = cas::run::run(source, &mut out, CLOCK) {
         panic!("{source}\n{stop:?}");
     }
     String::from_utf8(out).unwrap()

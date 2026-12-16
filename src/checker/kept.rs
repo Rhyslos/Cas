@@ -1,11 +1,11 @@
-//! `stateTime` and `stateOrigin`: every module with a state of its own has them, kept by Veer
+//! `stateTime` and `stateOrigin`: every module with a state of its own has them, kept by Cas
 //! as its state changes (how long it has been in its option, and the option it was in before),
 //! read like any field and never set. Here are the mistakes for them.
 
 use super::Checker;
 use crate::mistake::Pos;
 
-/// Whether `name` is one of the fields Veer keeps for a module's state.
+/// Whether `name` is one of the fields Cas keeps for a module's state.
 pub(super) fn is_kept(name: &str) -> bool {
     name == "stateTime" || name == "stateOrigin"
 }
@@ -34,7 +34,7 @@ impl Checker<'_> {
         self.mistakes.add(
             pos,
             format!(
-                "Veer keeps `{name}` for every module with a state of its own, so {what} can't \
+                "Cas keeps `{name}` for every module with a state of its own, so {what} can't \
                  be called that in any module, and a state can always be added later. Give it \
                  another name, like `{lower}{other}`."
             ),
@@ -53,7 +53,7 @@ impl Checker<'_> {
             format!("{state} remembered: nothing;")
         };
         format!(
-            "`{s}` is kept by Veer: {}. It can't be given a value. To keep a value of your own, \
+            "`{s}` is kept by Cas: {}. It can't be given a value. To keep a value of your own, \
              give `{module}` a field: `{field}`.",
             what_it_is(name, module)
         )

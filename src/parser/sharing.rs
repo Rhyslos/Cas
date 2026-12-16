@@ -77,7 +77,7 @@ impl<'t> Parser<'t, '_> {
                          state goes. Export the state instead: `export state {} = [ … ];`.",
                         a.state
                     ),
-                    Statement::Test(_) => "A test stays in its own file, and runs with `veer \
+                    Statement::Test(_) => "A test stays in its own file, and runs with `cas \
                                            test`: take `export` out from in front of it."
                         .to_string(),
                     _ => format!(
@@ -178,7 +178,7 @@ impl<'t> Parser<'t, '_> {
                 let at = self.here();
                 return self.fail(
                     at,
-                    "The file's name goes in quotes after `from`, without `.vr`: `import Goblin \
+                    "The file's name goes in quotes after `from`, without `.cas`: `import Goblin \
                      from \"enemies\";`.",
                 );
             }

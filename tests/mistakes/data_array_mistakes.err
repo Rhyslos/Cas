@@ -1,5 +1,5 @@
-data_array_mistakes.vr, line 3: Only a data block kept in a variable, a field or an array can have an array changed. Keep it first, then change it: `Bag v: make(); v.nums: …;`.
-data_array_mistakes.vr, line 5: `fixed` is locked: it keeps the value it starts with, so `fixed.nums` can't change. To change it, take `lock` off where it's made (line 4).
-data_array_mistakes.vr, line 6: `fixed` is locked: it keeps the value it starts with, so `fixed.nums` can't change. To change it, take `lock` off where it's made (line 4).
-data_array_mistakes.vr, line 12: `p.nums` is attached to `Pose`'s options, so it's fixed: it's the same for everything in that option, and changing it would change it for every one of them at once. A change for one character lives on that character instead, as a field of its own: `float slow: 1;` in its module.
+data_array_mistakes.cas, line 3: Only a data block kept in a variable, a field or an array can have an array changed. Keep it first, then change it: `Bag v: make(); v.nums: …;`.
+data_array_mistakes.cas, line 5: `fixed` is locked: it keeps the value it starts with, so `fixed.nums` can't change. To change it, take `lock` off where it's made (line 4).
+data_array_mistakes.cas, line 6: `fixed` is locked: it keeps the value it starts with, so `fixed.nums` can't change. To change it, take `lock` off where it's made (line 4).
+data_array_mistakes.cas, line 12: `p.nums` is attached to `Pose`'s options, so it's fixed: it's the same for everything in that option, and changing it would change it for every one of them at once. A change for one character lives on that character instead, as a field of its own: `float slow: 1;` in its module.
 Nothing was run.

@@ -1,2 +1,2 @@
 nothing
-stops_vector_part_of_nothing.vr, line 3: at is nothing, so its y can't be changed. Give it a vector first, like `at: [0, 0, 0];`.
+stops_vector_part_of_nothing.cas, line 3: at is nothing, so its y can't be changed. Give it a vector first, like `at: [0, 0, 0];`.

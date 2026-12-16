@@ -1,2 +1,2 @@
 [15, 20, nothing]
-stops_item_nothing_in_maths.vr, line 4: scores[2] is nothing, so 1 can't be added to it. Give a value to use instead of nothing with `??`: `scores[2] ?? 0`.
+stops_item_nothing_in_maths.cas, line 4: scores[2] is nothing, so 1 can't be added to it. Give a value to use instead of nothing with `??`: `scores[2] ?? 0`.

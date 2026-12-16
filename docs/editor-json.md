@@ -1,13 +1,13 @@
-# What `veer info` writes, for editors
+# What `cas info` writes, for editors
 
-`veer info hero.vr` writes, as JSON, what every name in a program is: where each name is defined, every place it's used, what can follow a `.`, and Veer's ready-made tools. Editors such as Ledger use it to jump to a definition, show a value's type when the mouse rests on it, rename a name everywhere, and suggest what can come after `goblin.` or `scores.`.
+`cas info hero.cas` writes, as JSON, what every name in a program is: where each name is defined, every place it's used, what can follow a `.`, and Cas's ready-made tools. Editors such as Ledger use it to jump to a definition, show a value's type when the mouse rests on it, rename a name everywhere, and suggest what can come after `goblin.` or `scores.`.
 
 ```
-veer info hero.vr                  what every name in hero.vr, and the files it imports, is
-veer info --stdin hero.vr          the same, with hero.vr's text given on standard input
+cas info hero.cas                  what every name in hero.cas, and the files it imports, is
+cas info --stdin hero.cas          the same, with hero.cas's text given on standard input
 ```
 
-With `--stdin`, the text of the file comes from standard input: what's in the editor, even before it's saved. The files it imports are read from the disk, from the same project folder `veer check` would use. `--json` may be written too, as with `veer check`; it changes nothing.
+With `--stdin`, the text of the file comes from standard input: what's in the editor, even before it's saved. The files it imports are read from the disk, from the same project folder `cas check` would use. `--json` may be written too, as with `cas check`; it changes nothing.
 
 It works even when the program has mistakes: it gives everything it could work out, and lists the mistakes in the same JSON. It always ends with 0, unless the command itself couldn't be carried out (no such file: 2).
 
@@ -18,9 +18,9 @@ The shape is versioned by `"format"`. **It's 1 now, and it only goes up when som
 ```json
 {
   "format": 1,
-  "veer": "0.14.0",
-  "file": "hero.vr",
-  "files": ["hero.vr", "enemies.vr"],
+  "cas": "0.14.0",
+  "file": "hero.cas",
+  "files": ["hero.cas", "enemies.cas"],
   "definitions": [ … ],
   "uses": [ … ],
   "links": [ … ],
@@ -33,32 +33,32 @@ The shape is versioned by `"format"`. **It's 1 now, and it only goes up when som
 | Field | What it holds |
 | --- | --- |
 | `format` | The shape's version: 1. |
-| `veer` | The version of Veer that wrote it. |
+| `cas` | The version of Cas that wrote it. |
 | `file` | The file given, as it was written. |
 | `files` | Every file of the program: the one given first, then each file it imports (and the files those import), by its path from the project folder. Every `file` below is one of these. |
 | `definitions` | Every name defined, in the order they're found (see below). |
 | `uses` | Every place a name is used, in the order they're written, each pointing at its definition. |
 | `links` | Every `link` and `unlink` written in the program, in the order they're written (since 0.20.4; see below). |
-| `mistakes` | The program's mistakes and hints, exactly as `veer check --json` gives them. |
-| `tools` | Veer's ready-made tools, by the type they're used on. The same for every program. |
-| `words` | Veer's own words (since 0.20): `"kept"`, which can never be names, and `"inPlace"`, which have a job in only one place and are names everywhere else (`first`, `error`, `from` …). The same for every program. See below. |
+| `mistakes` | The program's mistakes and hints, exactly as `cas check --json` gives them. |
+| `tools` | Cas's ready-made tools, by the type they're used on. The same for every program. |
+| `words` | Cas's own words (since 0.20): `"kept"`, which can never be names, and `"inPlace"`, which have a job in only one place and are names everywhere else (`first`, `error`, `from` …). The same for every program. See below. |
 
-Lines and columns are counted from 1, and a column counts letters, not bytes, as everywhere in Veer.
+Lines and columns are counted from 1, and a column counts letters, not bytes, as everywhere in Cas.
 
 ### A definition
 
 ```json
-{"id": 9, "name": "hp", "kind": "field", "type": "int", "file": "hero.vr", "line": 5, "column": 13,
- "endColumn": 15, "visible": {"file": "hero.vr", "from": 3, "to": 13}, "inside": 8,
+{"id": 9, "name": "hp", "kind": "field", "type": "int", "file": "hero.cas", "line": 5, "column": 13,
+ "endColumn": 15, "visible": {"file": "hero.cas", "from": 3, "to": 13}, "inside": 8,
  "exported": false, "locked": false}
 ```
 
 | Field | What it holds |
 | --- | --- |
-| `id` | Its number, which uses point at. It's its place in `definitions`, and only lasts for this run of `veer info`. |
+| `id` | Its number, which uses point at. It's its place in `definitions`, and only lasts for this run of `cas info`. |
 | `name` | The name, as written. |
 | `kind` | What it is: `variable` (made with a type, in a block or at the top of a file, a loop's own variables and a `try`'s message among them), `parameter` (a method's value, an event's value, or a value of a block made on the spot), `field`, `method`, `event`, `module`, `assembly`, `ability`, `state`, `option` (one of a state's options), `data` (a data block) or `value` (one of a data block's values). |
-| `type` | Its type as Veer writes it: `int`, `Array(Goblin)`, `method int(int a, int b)` (with `async` in front for an `async` method), `event(int damage)`, the state's name for an option (`Mood`), and the kind itself for a module (`module`), an assembly, an ability, a state and a data block. A `variable` holding a method has the method's type. |
+| `type` | Its type as Cas writes it: `int`, `Array(Goblin)`, `method int(int a, int b)` (with `async` in front for an `async` method), `event(int damage)`, the state's name for an option (`Mood`), and the kind itself for a module (`module`), an assembly, an ability, a state and a data block. A `variable` holding a method has the method's type. |
 | `file`, `line`, `column`, `endColumn` | Where its name is written: `endColumn` is the column just after it. |
 | `visible` | Where it can be used by its name alone: a file, and the lines `from` and `to`. For a name made at the top of a file, the whole file (and other files that import it, when it's exported); for a module's field, method or event, the module's lines; for a method's values, the method's lines; for a variable made in a block, from its line to the block's end. A field or method is still used from anywhere with a `.` (`goblin.hp`). |
 | `inside` | The `id` of what it belongs to: a field's, method's or event's module (or an ability's method's ability), a method's or event's value's method or event, an option's state, a data block's value's data block. `null` for the rest. |
@@ -77,7 +77,7 @@ Lines and columns are counted from 1, and a column counts letters, not bytes, as
 
 A field's or top-level variable's `start` is `{"kind": …, "value": …}`, the kind going by the type it's written with:
 
-| `kind` | `value` | Written in Veer |
+| `kind` | `value` | Written in Cas |
 | --- | --- | --- |
 | `int` | a whole number | `int lives: 3;`, `int down: -4;` |
 | `bigInt` | its digits, as text, since JSON numbers can't hold them all | `bigInt gold: 12345678901234567890;` |
@@ -99,7 +99,7 @@ Since 0.20, a field written with hints (`float speed: 5 (0..10, "How fast it wal
 
 | Field | What it holds |
 | --- | --- |
-| `range` | `[low, high]`, the range its number should stay in: whole numbers for an `int` (`[0, 3]`), numbers with their point for a `float` (`[0.0, 10.0]`), and the digits as text for a `bigInt` (`["0", "99999999999999999999"]`). Veer never keeps a value inside it: it's for a slider. |
+| `range` | `[low, high]`, the range its number should stay in: whole numbers for an `int` (`[0, 3]`), numbers with their point for a `float` (`[0.0, 10.0]`), and the digits as text for a `bigInt` (`["0", "99999999999999999999"]`). Cas never keeps a value inside it: it's for a slider. |
 | `tip` | What the field is for, in a few words, to show beside it. |
 | `group` | The heading it's under: the `group "…";` above it in its module. |
 
@@ -107,7 +107,7 @@ Since 0.20, a field written with hints (`float speed: 5 (0..10, "How fast it wal
 {"id": 12, "name": "speed", "kind": "field", "type": "float", …, "start": {"kind": "float", "value": 5.0}, "range": [0.0, 10.0], "tip": "How fast it walks", "group": "Movement"}
 ```
 
-A private field can have hints too; Veer gives a hint that a Properties panel doesn't show it.
+A private field can have hints too; Cas gives a hint that a Properties panel doesn't show it.
 
 ### Blueprints
 
@@ -119,7 +119,7 @@ A `Blueprint` (since 0.20, called `Kind` until 0.24) is a module's name as a val
 "words": {"kept": ["int", "bigInt", …, "Blueprint", …], "inPlace": ["from", "by", "over", "ease", "then", "when", "error", "all", "first", "strict", "can", "group", "has"]}
 ```
 
-A word in `kept` can never be a name. A word in `inPlace` has a job in only one place (decision 165) and is a name everywhere else, so an editor colours it as Veer's word only where it does its job, and lets a name be renamed to it.
+A word in `kept` can never be a name. A word in `inPlace` has a job in only one place (decision 165) and is a name everywhere else, so an editor colours it as Cas's word only where it does its job, and lets a name be renamed to it.
 
 ### Members: what can follow a `.`
 
@@ -131,7 +131,7 @@ A word in `kept` can never be a name. A word in `inPlace` has a job in only one 
 ]
 ```
 
-- **A module's members** are its fields, methods and events, then those it gets through `like` (unless it has its own of the same name), each with `from`, the module it's written in. A private or static one has `"private": true` or `"static": true` too, as its definition does: an editor can leave private ones out of suggestions outside the module, and suggest only static ones after a template's own name (`Goblin.`). A module with a state of its own also has `state`, `stateTime` and `stateOrigin`, of kind `kept`, which Veer keeps for it: they have no definition (`null`).
+- **A module's members** are its fields, methods and events, then those it gets through `like` (unless it has its own of the same name), each with `from`, the module it's written in. A private or static one has `"private": true` or `"static": true` too, as its definition does: an editor can leave private ones out of suggestions outside the module, and suggest only static ones after a template's own name (`Goblin.`). A module with a state of its own also has `state`, `stateTime` and `stateOrigin`, of kind `kept`, which Cas keeps for it: they have no definition (`null`).
 - **A field given a new starting value written short** (since 0.23: `cost: 7;` in `module LichKing like Card`, decision 176) has no definition of its own: its name is a use of the field's definition (in `Card`), so renaming that renames it too, and going to its definition goes to `Card`. Instead, the module's member for that field, and the members of modules built on it, carry what it has there: `"start"` (as a definition's `start`), `"startIn"` (the module giving that starting value, the nearest one up the chain) and its hints, `"range"`, `"tip"` and `"group"`, which are kept from the field unless the short field writes its own. A Properties panel showing a LichKing uses these in place of the definition's:
 
 ```json
@@ -147,21 +147,21 @@ To suggest what follows `goblin.`, an editor finds the use under `goblin`, its d
 ### A use
 
 ```json
-{"file": "hero.vr", "line": 16, "column": 9, "length": 2, "definition": 9}
+{"file": "hero.cas", "line": 16, "column": 9, "length": 2, "definition": 9}
 ```
 
 `length` is how many letters the name is, and `definition` the `id` of what it means. Every use of a name a program defines is listed: variables and values read or given a value, methods called or kept as values, fields and methods after a `.`, a call's named values (`hit(damage: 2)`), fields given with `new` (`new Goblin { hp: 3 }`, and `new k { hp: 3 }` with a blueprint, pointing at the fields of the module the blueprint names), fields given a new starting value written short (`cost: 7;`), a data block's values in braces (`{ speed: 9 }`), options in `when`, `update`, `enter`, `exit`, one-line checks and `attach`, options written without their state's name (`mood: Awake.Wary;`, each part a use of its option, 0.27), modules, abilities, data blocks and states named in types (`Array(Goblin)`, `Hittable h`), abilities named after `can`, events in `send` and `link`, names in values inside text (`"{goblin.hp}"`), and names in `import` (a use of the definition in the other file).
 
-**Renaming** a name means changing its definition's name and every use pointing at it: Veer's own tests do this for every name in every test program, all at once, and check that each program still does exactly the same. A use of an exported name in a file that imports it is listed only when that file is part of the program `veer info` was given: to rename across a whole project, give it `main.vr`, which (usually) imports every file.
+**Renaming** a name means changing its definition's name and every use pointing at it: Cas's own tests do this for every name in every test program, all at once, and check that each program still does exactly the same. A use of an exported name in a file that imports it is listed only when that file is part of the program `cas info` was given: to rename across a whole project, give it `main.cas`, which (usually) imports every file.
 
-Names Veer makes itself are never listed as definitions or uses: its words (`self` among them, since 0.21: a field or method after `self.` is a use of it, as after any module's `.`, so renaming `hp` renames `self.hp`; `self` itself never is, so renaming the module leaves it alone), the ready-made tools, `state`, `stateTime` and `stateOrigin`, and a host's fields. (A host asking with `veer::info::gather_hosted` gets its library's names, which are written in its library's file, among the definitions; docs/host-api.md.) Nor are the names written in a method's type to explain it (`n` in `method int(int n) triple: …`), which are only labels.
+Names Cas makes itself are never listed as definitions or uses: its words (`self` among them, since 0.21: a field or method after `self.` is a use of it, as after any module's `.`, so renaming `hp` renames `self.hp`; `self` itself never is, so renaming the module leaves it alone), the ready-made tools, `state`, `stateTime` and `stateOrigin`, and a host's fields. (A host asking with `cas::info::gather_hosted` gets its library's names, which are written in its library's file, among the definitions; docs/host-api.md.) Nor are the names written in a method's type to explain it (`n` in `method int(int n) triple: …`), which are only labels.
 
 ### A link
 
 Every `link` and `unlink` written anywhere: at the top of a file, in a module, and inside methods (since 0.20.4), for an editor that lists the links each thing is part of:
 
 ```json
-{"kind": "link", "event": "Landed", "from": "host", "fromName": "entity", "sender": "Entity", "method": "landed", "receiver": "Walker", "module": "Walker", "file": "main.vr", "line": 12, "column": 5}
+{"kind": "link", "event": "Landed", "from": "host", "fromName": "entity", "sender": "Entity", "method": "landed", "receiver": "Walker", "module": "Walker", "file": "main.cas", "line": 12, "column": 5}
 ```
 
 | Field | What it holds |
@@ -180,10 +180,10 @@ A link the checker couldn't place (its event or method isn't there, or the one s
 
 ### A mistake
 
-Exactly as `veer check --json` writes each one:
+Exactly as `cas check --json` writes each one:
 
 ```json
-{"kind": "mistake", "file": "hero.vr", "line": 8, "column": 14, "message": "Veer doesn't know `nope`. …"}
+{"kind": "mistake", "file": "hero.cas", "line": 8, "column": 14, "message": "Cas doesn't know `nope`. …"}
 ```
 
 `kind` is `"mistake"`, or `"hint"` for something that might be wrong but doesn't stop the program from running.
@@ -205,4 +205,4 @@ Exactly as `veer check --json` writes each one:
 
 ## How quick it is
 
-For a program of about 5,000 lines, `veer info` takes about 25 milliseconds (reading, checking and writing the JSON), and a few for a file of a few hundred lines, so an editor can ask again after every pause in typing.
+For a program of about 5,000 lines, `cas info` takes about 25 milliseconds (reading, checking and writing the JSON), and a few for a file of a few hundred lines, so an editor can ask again after every pause in typing.

@@ -123,7 +123,7 @@ local function array_meta(of: string)
 	local meta = array_metas[of]
 	if meta == nil then
 		meta = {
-			__veer = "Array",
+			__cas = "Array",
 			of = of,
 			word = if of == "any" then "Array" else "Array(" .. of .. ")",
 		}
@@ -258,7 +258,7 @@ end
 	return out(vs[k])
 end
 
--- A key as it's written in Veer, for messages: text in quotes, an option by its path.
+-- A key as it's written in Cas, for messages: text in quotes, an option by its path.
 local function key_written(k): string
 	if type(k) == "string" then
 		return '"' .. k .. '"'
@@ -502,8 +502,8 @@ end
 -- plainly anything that isn't an array.
 function V.each(t)
 	local meta = type(t) == "table" and getmetatable(t)
-	if not meta or rawget(meta, "__veer") ~= "Array" then
-		local what = if t == nil then "nothing" elseif type(t) == "table" and meta and type(rawget(meta, "__veer")) == "string" then "a `" .. rawget(meta, "__veer") .. "`" else "a " .. type(t)
+	if not meta or rawget(meta, "__cas") ~= "Array" then
+		local what = if t == nil then "nothing" elseif type(t) == "table" and meta and type(rawget(meta, "__cas")) == "string" then "a `" .. rawget(meta, "__cas") .. "`" else "a " .. type(t)
 		V.stop("`V.each` goes through an array's keys and items, and was given " .. what .. ". Give it an array, like `for key, item in V.each(list) do … end`; ask whether a value is nothing first.")
 	end
 	if V.copy_every_loop then
@@ -1188,7 +1188,7 @@ local grid_metas = {}
 local function grid_meta(of: string)
 	local meta = grid_metas[of]
 	if meta == nil then
-		meta = { __veer = "Grid", of = of, word = "Grid(" .. of .. ")" }
+		meta = { __cas = "Grid", of = of, word = "Grid(" .. of .. ")" }
 		grid_metas[of] = meta
 	end
 	return meta
@@ -1327,7 +1327,7 @@ function V.let_go(thing)
 		if scan_on_destroy then
 			note = MANY
 		end
-		local grid = rawget(getmetatable(t), "__veer") == "Grid"
+		local grid = rawget(getmetatable(t), "__cas") == "Grid"
 		if note ~= MANY and not held_at(t, note, thing) then
 			-- It was taken out, or something else put in its place, since: nothing to do. A grid
 			-- still gets ready for a change, as when it was looked through.
@@ -1388,7 +1388,7 @@ local function is_held(x): boolean
 		return false
 	end
 	local meta = getmetatable(x)
-	return meta ~= nil and (rawget(meta, "__veer") == "Array" or rawget(meta, "__veer") == "Grid")
+	return meta ~= nil and (rawget(meta, "__cas") == "Array" or rawget(meta, "__cas") == "Grid")
 end
 
 -- A copy of an array or grid, and of the arrays and grids inside it. Anything else is given
@@ -1398,7 +1398,7 @@ function V.copy_held(x)
 		return x
 	end
 	local copy = setmetatable(table.clone(x), getmetatable(x))
-	if rawget(getmetatable(x), "__veer") == "Grid" then
+	if rawget(getmetatable(x), "__cas") == "Grid" then
 		local cells = table.clone(x.cells)
 		for i, v in cells do
 			cells[i] = V.copy_held(v)
@@ -1446,7 +1446,7 @@ function V.same_held(a, b): boolean
 	if getmetatable(a) ~= getmetatable(b) then
 		return false
 	end
-	if rawget(getmetatable(a), "__veer") == "Grid" then
+	if rawget(getmetatable(a), "__cas") == "Grid" then
 		if a.w ~= b.w or a.h ~= b.h then
 			return false
 		end

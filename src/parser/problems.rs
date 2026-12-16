@@ -21,7 +21,7 @@ impl<'t> Parser<'t, '_> {
             if let Some(Kind::Word(w)) = self.peek().map(|t| &t.kind) {
                 if matches!(w.as_str(), "catch" | "except" | "rescue") {
                     let message = format!(
-                        "Veer has no `{w}`: the block after `try` is `error`: {TRY_EXAMPLE}."
+                        "Cas has no `{w}`: the block after `try` is `error`: {TRY_EXAMPLE}."
                     );
                     // Skip the whole other-language block, so it isn't pointed at again.
                     self.at += 1;

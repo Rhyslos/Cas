@@ -1,2 +1,2 @@
-unclosed_block.vr, line 2: The `{` on line 2 isn't closed: it needs a `}` at the end of its block.
+unclosed_block.cas, line 2: The `{` on line 2 isn't closed: it needs a `}` at the end of its block.
 Nothing was run.

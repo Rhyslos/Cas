@@ -1,15 +1,15 @@
-main.vr, line 2: `Secret` is a module in vault.vr, but only that file can use it, since it isn't exported. Add `export` in front of it there (line 1), like `export module Secret { … }`.
-main.vr, line 3: vault.vr has nothing called `Nothing` to import. Check its spelling, or make it there with `export` in front.
-main.vr, line 4: vault.vr has nothing called `open` to import. Capitals matter in names: did you mean `Open`?
-main.vr, line 6: `Gold` is already imported from vault.vr (line 5), so it can't come from levels/one.vr too: a name means one thing. Import it from one file only.
-main.vr, line 7: `missing` isn't in this project's `libraries/` folder, and there's no file called missing.vr in the project folder (<project>). For a library, copy the library's folder to `libraries/missing/`. For a file, check its name: files are named from the project folder, without `.vr`, like `import Goblin from "enemies";` or `import Path from "tools/paths";`.
-main.vr, line 8: A file is named without its `.vr` ending: write "vault".
-main.vr, line 9: `\o` isn't part of Veer. A backslash takes the sign after it as it is, as in `\{` or `\"`, and `\n` starts a new line.
-main.vr, line 10: A file is named from the project folder, so its name can't go up out of it with `..`. Move the file into the project, and name it from there, like `import Goblin from "enemies";` or `import Path from "tools/paths";`.
-main.vr, line 11: A file can't import from itself: everything in it can already be used here. Take this `import` out.
-main.vr, line 13: This file already has a variable called `Shared` (line 12), so it can't import another from vault.vr. Give one of them another name.
-main.vr, line 14: An `attach` can't be exported on its own: its values go wherever its state goes. Export the state instead: `export state Mood = [ … ];`.
-main.vr, line 15: Only something with a name can be exported: a module, an assembly, an ability, a state, a data block, an event, a method or a variable, as in `export module Goblin { … }` or `export int score: 0;`. Take `export` out from in front of this.
-main.vr, line 19: `import` goes at the top of the file, outside every block and method: move it out to the top.
-vault.vr, line 5: Veer doesn't know `oops`. A variable is made with its type first, as in `int oops: 0;`.
+main.cas, line 2: `Secret` is a module in vault.cas, but only that file can use it, since it isn't exported. Add `export` in front of it there (line 1), like `export module Secret { … }`.
+main.cas, line 3: vault.cas has nothing called `Nothing` to import. Check its spelling, or make it there with `export` in front.
+main.cas, line 4: vault.cas has nothing called `open` to import. Capitals matter in names: did you mean `Open`?
+main.cas, line 6: `Gold` is already imported from vault.cas (line 5), so it can't come from levels/one.cas too: a name means one thing. Import it from one file only.
+main.cas, line 7: `missing` isn't in this project's `libraries/` folder, and there's no file called missing.cas in the project folder (<project>). For a library, copy the library's folder to `libraries/missing/`. For a file, check its name: files are named from the project folder, without `.cas`, like `import Goblin from "enemies";` or `import Path from "tools/paths";`.
+main.cas, line 8: A file is named without its `.cas` ending: write "vault".
+main.cas, line 9: `\o` isn't part of Cas. A backslash takes the sign after it as it is, as in `\{` or `\"`, and `\n` starts a new line.
+main.cas, line 10: A file is named from the project folder, so its name can't go up out of it with `..`. Move the file into the project, and name it from there, like `import Goblin from "enemies";` or `import Path from "tools/paths";`.
+main.cas, line 11: A file can't import from itself: everything in it can already be used here. Take this `import` out.
+main.cas, line 13: This file already has a variable called `Shared` (line 12), so it can't import another from vault.cas. Give one of them another name.
+main.cas, line 14: An `attach` can't be exported on its own: its values go wherever its state goes. Export the state instead: `export state Mood = [ … ];`.
+main.cas, line 15: Only something with a name can be exported: a module, an assembly, an ability, a state, a data block, an event, a method or a variable, as in `export module Goblin { … }` or `export int score: 0;`. Take `export` out from in front of this.
+main.cas, line 19: `import` goes at the top of the file, outside every block and method: move it out to the top.
+vault.cas, line 5: Cas doesn't know `oops`. A variable is made with its type first, as in `int oops: 0;`.
 Nothing was run.

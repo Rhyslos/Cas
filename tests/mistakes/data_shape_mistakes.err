@@ -1,13 +1,13 @@
-data_shape_mistakes.vr, line 3: A plain `Array` could hold anything, even modules, which a data block can't copy. Give it the type of its items: `Array(int) list;`.
-data_shape_mistakes.vr, line 4: `Dog` is a module, and a data block holds plain values, which are copied when handed over; modules are shared, not copied. To keep a `Dog`, give a module a field for it: `Dog pet: nothing;`.
-data_shape_mistakes.vr, line 5: A data block holds values only, never methods. To give `Bad` methods, make it a module: `module Bad { … method … }`, its fields straight in it.
-data_shape_mistakes.vr, line 6: A data block's shape gives each value's type and name only: `float speed;`. Values are given where it's used: `Bad x: { speed: … };`.
-data_shape_mistakes.vr, line 7: A data block's values can't be locked one by one. To keep a whole data block from changing, lock the variable that holds it: `lock Bad kept: { … };`.
-data_shape_mistakes.vr, line 9: `Bad` already has a value called `name` (line 8). Give this one another name.
-data_shape_mistakes.vr, line 11: `Empty` has no values in its braces. A data block holds at least one, with its type and name: `data Empty { float speed; }`.
-data_shape_mistakes.vr, line 13: There's already a data block called `Move` (line 12). Give this one another name.
-data_shape_mistakes.vr, line 15: A data block is made at the top of the file, not inside a block or method: move `data Inner { … }` out to the top.
-data_shape_mistakes.vr, line 17: `Dog` is a module, and a data block holds plain values, which are copied when handed over; modules are shared, not copied. To keep a `Dog`, give a module a field for it: `Dog tiles: nothing;`.
-data_shape_mistakes.vr, line 19: A data block is made at the top of the file, not inside a module: move `data Inside { … }` out to the top. A field can still hold one: `Inside x: { … };`.
-data_shape_mistakes.vr, line 22: A data block holds values only, never methods. To give `Lost` methods, make it a module: `module Lost { … method … }`, its fields straight in it.
+data_shape_mistakes.cas, line 3: A plain `Array` could hold anything, even modules, which a data block can't copy. Give it the type of its items: `Array(int) list;`.
+data_shape_mistakes.cas, line 4: `Dog` is a module, and a data block holds plain values, which are copied when handed over; modules are shared, not copied. To keep a `Dog`, give a module a field for it: `Dog pet: nothing;`.
+data_shape_mistakes.cas, line 5: A data block holds values only, never methods. To give `Bad` methods, make it a module: `module Bad { … method … }`, its fields straight in it.
+data_shape_mistakes.cas, line 6: A data block's shape gives each value's type and name only: `float speed;`. Values are given where it's used: `Bad x: { speed: … };`.
+data_shape_mistakes.cas, line 7: A data block's values can't be locked one by one. To keep a whole data block from changing, lock the variable that holds it: `lock Bad kept: { … };`.
+data_shape_mistakes.cas, line 9: `Bad` already has a value called `name` (line 8). Give this one another name.
+data_shape_mistakes.cas, line 11: `Empty` has no values in its braces. A data block holds at least one, with its type and name: `data Empty { float speed; }`.
+data_shape_mistakes.cas, line 13: There's already a data block called `Move` (line 12). Give this one another name.
+data_shape_mistakes.cas, line 15: A data block is made at the top of the file, not inside a block or method: move `data Inner { … }` out to the top.
+data_shape_mistakes.cas, line 17: `Dog` is a module, and a data block holds plain values, which are copied when handed over; modules are shared, not copied. To keep a `Dog`, give a module a field for it: `Dog tiles: nothing;`.
+data_shape_mistakes.cas, line 19: A data block is made at the top of the file, not inside a module: move `data Inside { … }` out to the top. A field can still hold one: `Inside x: { … };`.
+data_shape_mistakes.cas, line 22: A data block holds values only, never methods. To give `Lost` methods, make it a module: `module Lost { … method … }`, its fields straight in it.
 Nothing was run.

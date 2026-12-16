@@ -1,12 +1,12 @@
 ---------------------------------------------------------------------------------------------
 -- What a host uses (RULEBOOK section 18). A host, such as a game engine, gives a program its
--- library (a Veer file, read like any other) and fields every module gets (`entity`, say).
+-- library (a Cas file, read like any other) and fields every module gets (`entity`, say).
 --
 -- Before running the program, the host may set `V.hosted`: modules of its library by name,
 -- each a table of methods by name, which take the place of the methods written in the library
 -- (often just stand-ins, for running outside the host), and, under `fields`, each field's
 -- `get` and `set`, for the host's own stand-ins (`V.stand_in`). Each method is called with the
--- module and the values given, as Veer gives them (an option is read with `V.option_path`, a
+-- module and the values given, as Cas gives them (an option is read with `V.option_path`, a
 -- vector made with `V.vector2(x, y)`: the stable helpers are near the end of this file).
 -- `V.fill_hosted` checks it all against the library as the program starts.
 --
@@ -31,7 +31,7 @@ end
 V.template_named = template
 
 -- The template a host puts on its things: by its name, or a kind (the module's template, as a
--- Veer `Blueprint` holds it, decision 162). Its name as written comes with it.
+-- Cas `Blueprint` holds it, decision 162). Its name as written comes with it.
 local function attachable(name)
 	local module = if type(name) == "table" and rawget(name, "__module") == true then name else template(name)
 	if type(name) == "table" then
@@ -88,14 +88,14 @@ end
 -- "Spring", "Tween" and "Random" for what only the program's own code can make. `marks` holds "p" for private, "s" for
 -- static, "l" for lock and "a" for a part.
 --
--- A host in Luau uses Veer's own values (`V.field_get`, `V.field_set`, …). A host in Rust goes
+-- A host in Luau uses Cas's own values (`V.field_get`, `V.field_set`, …). A host in Rust goes
 -- through plain tables instead (`V.host_read`, `V.host_write`, …): each value with its type
 -- spelled out ({ t = "float", v = 2.5 }), since Luau can't tell 3.0 from 3 (see src/host).
 -- Every write is checked against the field's type first, and nothing at all is changed when
 -- it doesn't fit: the error says why, and how to put it right. Hosts may write private and
 -- locked fields too: a Properties panel and loading a save both need them.
 --
--- Names are shown as written: `V.host_names` (set by Veer's Rust side) holds the names written
+-- Names are shown as written: `V.host_names` (set by Cas's Rust side) holds the names written
 -- for inside names, when two files of a program used the same one.
 
 do
@@ -170,7 +170,7 @@ do
 		return out
 	end
 
-	-- A kind as Veer writes the type: "int", "Array(Vector3)", "Mood".
+	-- A kind as Cas writes the type: "int", "Array(Vector3)", "Mood".
 	local function kind_word(kind): string
 		if type(kind) == "string" then
 			return if kind == "any" then "value" else kind
@@ -290,7 +290,7 @@ do
 		end
 		for _, n in v do
 			if not finite(n) then
-				error(where .. " is " .. an(kind) .. ", and " .. tostring(n) .. " isn't a number Veer can hold. Give it ordinary numbers, like [1, 2, 3].", 0)
+				error(where .. " is " .. an(kind) .. ", and " .. tostring(n) .. " isn't a number Cas can hold. Give it ordinary numbers, like [1, 2, 3].", 0)
 			end
 		end
 		return v
@@ -341,7 +341,7 @@ do
 
 	local build
 
-	-- A plain value from the host made into Veer's value of kind `kind`, or an error naming
+	-- A plain value from the host made into Cas's value of kind `kind`, or an error naming
 	-- `where`, the place it was to go.
 	function build(p, kind, where: string)
 		local t = p.t
@@ -373,7 +373,7 @@ do
 			elseif kind == "float" then
 				if t == "float" or t == "int" then
 					if not finite(p.v) then
-						error(where .. " is a `float`, and " .. tostring(p.v) .. " isn't a number Veer can hold. Give it an ordinary number, like 2.5.", 0)
+						error(where .. " is a `float`, and " .. tostring(p.v) .. " isn't a number Cas can hold. Give it an ordinary number, like 2.5.", 0)
 					end
 					return p.v
 				end
@@ -544,7 +544,7 @@ do
 			local meta = type(m) == "table" and getmetatable(m)
 			-- A host's stand-in (`V.stand_in`) is one of its library's modules too.
 			if not meta or (rawget(meta, "__module") ~= true and rawget(meta, "__stand_in") ~= true) then
-				error(where .. " can only be given a module Veer made, like the one `V.attach` gives back, or a host's stand-in made with `V.stand_in`.", 0)
+				error(where .. " can only be given a module Cas made, like the one `V.attach` gives back, or a host's stand-in made with `V.stand_in`.", 0)
 			end
 			if kind.module and not V.like(m, kind.module) then
 				wrong(where, kind, p)
@@ -589,14 +589,14 @@ do
 		elseif meta == Big then
 			return { t = "bigInt", v = V.big_text(x) }
 		end
-		local veer = meta and rawget(meta, "__veer")
-		if veer == "Vector2" then
-			return { t = veer, v = { x.x, x.y } }
-		elseif veer == "Vector3" or veer == "Rotation" then
-			return { t = veer, v = { x.x, x.y, x.z } }
-		elseif veer == "Colour" then
-			return { t = veer, v = { x.r, x.g, x.b, x.a } }
-		elseif veer == "Array" or veer == "Grid" then
+		local cas = meta and rawget(meta, "__cas")
+		if cas == "Vector2" then
+			return { t = cas, v = { x.x, x.y } }
+		elseif cas == "Vector3" or cas == "Rotation" then
+			return { t = cas, v = { x.x, x.y, x.z } }
+		elseif cas == "Colour" then
+			return { t = cas, v = { x.r, x.g, x.b, x.a } }
+		elseif cas == "Array" or cas == "Grid" then
 			seen = seen or {}
 			if seen[x] then
 				return { t = "other", kind = meta.word, v = "…" }
@@ -607,7 +607,7 @@ do
 				elseif meta.of == "float" then "float"
 				else nil
 			local out
-			if veer == "Array" then
+			if cas == "Array" then
 				local items = {}
 				for k, v in V.each(x) do
 					items[#items + 1] = { plain(k, nil, seen), plain(v, item, seen) }
@@ -623,7 +623,7 @@ do
 			end
 			seen[x] = nil
 			return out
-		elseif veer == "Data" then
+		elseif cas == "Data" then
 			local kinds = if meta.kinds then meta.kinds() else {}
 			local values = table.create(#meta.keys)
 			for i, k in meta.keys do
@@ -635,20 +635,20 @@ do
 			end
 			return { t = "data", name = meta.shown or meta.word, v = values }
 		elseif meta and (rawget(meta, "__module") == true or rawget(meta, "__stand_in") == true) then
-			-- A module Veer made, or a host's stand-in for one of its library's.
+			-- A module Cas made, or a host's stand-in for one of its library's.
 			return { t = "module", v = x }
 		end
 		return { t = "other", kind = V.kind(x), v = show(x) }
 	end
 
-	-- The module `m` is, or an error: it must be one Veer made, still in the game.
+	-- The module `m` is, or an error: it must be one Cas made, still in the game.
 	local function module_of(m)
 		if type(m) == "table" and V.gone(m) then
 			error("This module was destroyed, so its fields can't be read or changed. Ask whether it's still there first.", 0)
 		end
 		local meta = type(m) == "table" and getmetatable(m)
 		if not meta or rawget(meta, "__module") ~= true or rawget(meta, "__static") == m then
-			error("That isn't a module: a host reads and writes the fields of modules Veer made, like the one `V.attach` gives back.", 0)
+			error("That isn't a module: a host reads and writes the fields of modules Cas made, like the one `V.attach` gives back.", 0)
 		end
 		return meta
 	end
@@ -698,7 +698,7 @@ do
 		return fields, state
 	end
 
-	-- For saving modules from Veer code (saves.luau): the same fields a host's snapshot has.
+	-- For saving modules from Cas code (saves.luau): the same fields a host's snapshot has.
 	V.module_about = about
 
 	local function is_static(field): boolean
@@ -864,7 +864,7 @@ do
 	end
 
 	-------------------------------------------------------------------------------------------
-	-- For a host in Luau: Veer's own values, checked the same way (a copy of an array or grid
+	-- For a host in Luau: Cas's own values, checked the same way (a copy of an array or grid
 	-- given is kept, checked item by item).
 
 	function V.field_list(m)
@@ -944,7 +944,7 @@ do
 
 	-------------------------------------------------------------------------------------------
 	-- Stable helpers for a host's own Luau (docs/host-api.md, "Stable Luau helpers"): what a
-	-- host's own versions of its library's methods use to give Veer its values back. What's
+	-- host's own versions of its library's methods use to give Cas its values back. What's
 	-- documented there keeps working between versions, or the changelog says what changed;
 	-- tests/host_helpers.rs pins each one. The runtime's own short names (`V.v2`, `V.rot`, …)
 	-- are the translator's, and may change.
@@ -1036,7 +1036,7 @@ do
 			return "`" .. tostring(x) .. "`"
 		end
 		local meta = getmetatable(x)
-		local shown = meta and (rawget(meta, "__veer") or rawget(meta, "__shown"))
+		local shown = meta and (rawget(meta, "__cas") or rawget(meta, "__shown"))
 		if type(shown) == "string" then
 			return an(shown)
 		end
@@ -1044,7 +1044,7 @@ do
 	end
 
 	-- `V.attach_with(module, fields, values)`: `V.attach`, with starting values for the module's
-	-- own fields, by name, as Veer's values ({ point = V.vector2(1, 2), distance = 3 }). Each is
+	-- own fields, by name, as Cas's values ({ point = V.vector2(1, 2), distance = 3 }). Each is
 	-- checked as `V.field_set` checks it, every one before anything is made; fields not given
 	-- start as written. For a host's call that gives back a module of its library (a `Hit`),
 	-- or puts one on a thing.
@@ -1125,7 +1125,7 @@ do
 		local shown = meta and rawget(meta, "__shown")
 		local module = if type(shown) == "string" then template(shown) else nil
 		if module == nil or rawget(module, "__module") ~= true then
-			V.stop("`" .. helper .. "` sends an event of one of the game's things: a module Veer made, or the host's own stand-in for a module of its library, with the module's name in its metatable's `__shown`. This was " .. what_given(thing) .. ".")
+			V.stop("`" .. helper .. "` sends an event of one of the game's things: a module Cas made, or the host's own stand-in for a module of its library, with the module's name in its metatable's `__shown`. This was " .. what_given(thing) .. ".")
 		end
 		return module
 	end
@@ -1166,7 +1166,7 @@ do
 
 	-- Sends `thing`'s event, its values already checked: heard at once when no code of the
 	-- program is running (between frames, as an event sent at the top of a file is), or as the
-	-- code running ends (inside a host's call, as Veer's own `send` is).
+	-- code running ends (inside a host's call, as Cas's own `send` is).
 	local function send_now(thing, event: string, values)
 		if W.running > 0 then
 			V.send(thing, event, table.unpack(values, 1, values.n))
@@ -1514,7 +1514,7 @@ do
 	-- `thing` has, or a plain problem. `role` names it: "the one sending", "the one hearing".
 	local function linked_module(thing, role: string)
 		if type(thing) ~= "table" then
-			error("A link joins two of the game's things, and " .. role .. " was " .. what_given(thing) .. ". Give it a module Veer made, or a host's stand-in.", 0)
+			error("A link joins two of the game's things, and " .. role .. " was " .. what_given(thing) .. ". Give it a module Cas made, or a host's stand-in.", 0)
 		end
 		if V.gone(thing) then
 			error("A link joins two of the game's things, and " .. role .. " is gone. Ask whether it's still there first.", 0)
@@ -1526,7 +1526,7 @@ do
 		local shown = meta and rawget(meta, "__shown")
 		local module = if type(shown) == "string" then template(shown) else nil
 		if module == nil or rawget(module, "__module") ~= true then
-			error("A link joins two of the game's things, and " .. role .. " was " .. what_given(thing) .. ": give it a module Veer made, or a host's stand-in for a module of its library.", 0)
+			error("A link joins two of the game's things, and " .. role .. " was " .. what_given(thing) .. ": give it a module Cas made, or a host's stand-in for a module of its library.", 0)
 		end
 		return module
 	end

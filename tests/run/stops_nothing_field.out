@@ -1,1 +1,1 @@
-stops_nothing_field.vr, line 5: pet is nothing, so its name can't be read. Give pet a value first, or ask before using it: `is pet != nothing? then { … }`.
+stops_nothing_field.cas, line 5: pet is nothing, so its name can't be read. Give pet a value first, or ask before using it: `is pet != nothing? then { … }`.

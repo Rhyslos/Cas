@@ -1,15 +1,15 @@
-problem_mistakes.vr, line 2: A `try` needs its `error` block straight after it, saying what happens when something goes wrong: `try { … } error (string message) { print(message); }`.
-problem_mistakes.vr, line 3: After `error`, name the variable that gets the message, in brackets: `try { … } error (string message) { print(message); }`.
-problem_mistakes.vr, line 4: The message is text, so its variable is a `string`: `error (string code) { … }`.
-problem_mistakes.vr, line 5: The brackets after `error` hold one variable for the message, then `)`: `try { … } error (string message) { print(message); }`.
-problem_mistakes.vr, line 6: `assert` is followed by what must be true here: `assert hp >= 0;`.
-problem_mistakes.vr, line 7: `assert` needs something that's true or false, but `3` is an `int`. Write what must be true here, like `assert 3 > 0;`.
-problem_mistakes.vr, line 8: An `assert`'s message is text, saying what went wrong, but `5` is an `int`: `assert 1 > 0, "…";`.
-problem_mistakes.vr, line 10: A test is written at the top of the file, not inside a block or method: move `test "inside a method" { … }` out to the top.
-problem_mistakes.vr, line 13: There's already a test called "same name" (line 12). Give each test its own name, saying what it shows, so `veer test` can tell them apart.
-problem_mistakes.vr, line 14: A test's name says what it shows, so it can't be empty: `test "a hero can't go below 0 hp" { … }`.
-problem_mistakes.vr, line 15: A test's name goes in quotes after `test`, saying what it shows: `test "a hero can't go below 0 hp" { … }`.
-problem_mistakes.vr, line 16: `test "a value"` gives nothing back, so its `return` has no value: write `return;`.
-problem_mistakes.vr, line 18: `error` goes straight after a `try` block: `try { … } error (string message) { … }`.
-problem_mistakes.vr, line 20: There's already a variable called `message` (line 19). A name means one thing at a time, so give this one another name.
+problem_mistakes.cas, line 2: A `try` needs its `error` block straight after it, saying what happens when something goes wrong: `try { … } error (string message) { print(message); }`.
+problem_mistakes.cas, line 3: After `error`, name the variable that gets the message, in brackets: `try { … } error (string message) { print(message); }`.
+problem_mistakes.cas, line 4: The message is text, so its variable is a `string`: `error (string code) { … }`.
+problem_mistakes.cas, line 5: The brackets after `error` hold one variable for the message, then `)`: `try { … } error (string message) { print(message); }`.
+problem_mistakes.cas, line 6: `assert` is followed by what must be true here: `assert hp >= 0;`.
+problem_mistakes.cas, line 7: `assert` needs something that's true or false, but `3` is an `int`. Write what must be true here, like `assert 3 > 0;`.
+problem_mistakes.cas, line 8: An `assert`'s message is text, saying what went wrong, but `5` is an `int`: `assert 1 > 0, "…";`.
+problem_mistakes.cas, line 10: A test is written at the top of the file, not inside a block or method: move `test "inside a method" { … }` out to the top.
+problem_mistakes.cas, line 13: There's already a test called "same name" (line 12). Give each test its own name, saying what it shows, so `cas test` can tell them apart.
+problem_mistakes.cas, line 14: A test's name says what it shows, so it can't be empty: `test "a hero can't go below 0 hp" { … }`.
+problem_mistakes.cas, line 15: A test's name goes in quotes after `test`, saying what it shows: `test "a hero can't go below 0 hp" { … }`.
+problem_mistakes.cas, line 16: `test "a value"` gives nothing back, so its `return` has no value: write `return;`.
+problem_mistakes.cas, line 18: `error` goes straight after a `try` block: `try { … } error (string message) { … }`.
+problem_mistakes.cas, line 20: There's already a variable called `message` (line 19). A name means one thing at a time, so give this one another name.
 Nothing was run.

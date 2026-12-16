@@ -1,2 +1,2 @@
 2.0
-stops_sqrt_of_negative.vr, line 3: x is below 0, and Maths.sqrt() has no answer for a number below 0. Ask first: `is x >= 0? then { … }`, or use `Maths.sqrt(Maths.abs(x))`.
+stops_sqrt_of_negative.cas, line 3: x is below 0, and Maths.sqrt() has no answer for a number below 0. Ask first: `is x >= 0? then { … }`, or use `Maths.sqrt(Maths.abs(x))`.

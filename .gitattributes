@@ -1,4 +1,4 @@
 # Test files are compared byte for byte, so they keep plain line endings on every system.
-*.vr  text eol=lf
+*.cas text eol=lf
 *.out text eol=lf
 *.err text eol=lf

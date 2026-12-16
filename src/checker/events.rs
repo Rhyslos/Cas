@@ -196,7 +196,7 @@ impl Checker<'_> {
         );
     }
 
-    /// The mistake for an event Veer doesn't know, inside `module` if there is one.
+    /// The mistake for an event Cas doesn't know, inside `module` if there is one.
     fn unknown_event(&self, name: &str, module: Option<&str>) -> String {
         if let Some(module) = module {
             let close = self
@@ -209,23 +209,23 @@ impl Checker<'_> {
                 .cloned();
             if let Some(close) = close {
                 return format!(
-                    "Veer doesn't know an event called `{name}`. Capitals matter in names: did \
+                    "Cas doesn't know an event called `{name}`. Capitals matter in names: did \
                      you mean `{close}`?"
                 );
             }
             return format!(
-                "Veer doesn't know an event called `{name}`. Declare it in `{module}`: \
+                "Cas doesn't know an event called `{name}`. Declare it in `{module}`: \
                  `event {name}();`, or at the top of the file for a game-wide one."
             );
         }
         if let Some(close) = self.events.keys().find(|e| e.eq_ignore_ascii_case(name)) {
             return format!(
-                "Veer doesn't know an event called `{name}`. Capitals matter in names: did you \
+                "Cas doesn't know an event called `{name}`. Capitals matter in names: did you \
                  mean `{close}`?"
             );
         }
         format!(
-            "Veer doesn't know a game-wide event called `{name}`. Declare it at the top of the \
+            "Cas doesn't know a game-wide event called `{name}`. Declare it at the top of the \
              file: `event {name}();`. A module's own events are sent from inside its methods."
         )
     }

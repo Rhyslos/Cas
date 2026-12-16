@@ -1,2 +1,2 @@
 before
-stops_nothing_compared.vr, line 3: best is nothing, so it can't be compared with 10. Give best a value first, or ask before using it: `is best != nothing? then { … }`.
+stops_nothing_compared.cas, line 3: best is nothing, so it can't be compared with 10. Give best a value first, or ask before using it: `is best != nothing? then { … }`.

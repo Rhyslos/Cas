@@ -1,11 +1,11 @@
-like_mistakes.vr, line 12: `Wizard` already has `hp` from `Hero`, where it's an `int`. Giving it a new starting value is fine, but it stays an `int`: change its type back, or give it another name.
-like_mistakes.vr, line 13: `Wizard` already has a method called `attack` from `Hero` (line 7). A name means one thing at a time, so give the field another name.
-like_mistakes.vr, line 14: `Wizard` already has state from `Hero`, where it's a `Mood`. Giving it a new starting value is fine, but it stays a `Mood`: change its type back, or give it another name.
-like_mistakes.vr, line 15: `Wizard` already has a field called `attack` (line 13). A name means one thing at a time, so give the method another name.
-like_mistakes.vr, line 16: `score` replaces `Hero`'s `score`, so it takes the same values and gives back the same type: write its head as `method int score()` (line 8). A `Wizard` must fit anywhere a `Hero` is asked for.
-like_mistakes.vr, line 17: `heal` replaces `Hero`'s `heal`, so it takes the same values and gives back the same type: write its head as `method heal()` (line 9). A `Wizard` must fit anywhere a `Hero` is asked for.
-like_mistakes.vr, line 18: `Wizard` already has a field called `name` from `Hero` (line 5). A name means one thing at a time, so give the method another name.
-like_mistakes.vr, line 22: `w` is a `Wizard`, but `new Hero` is a `Hero`. Give it a `Wizard`, or a module built on one with `like`, such as `new Wizard`.
-like_mistakes.vr, line 23: `x` is a `Wizard`, but `h` is a `Hero`. Give it a `Wizard`, or a module built on one with `like`, such as `new Wizard`.
-like_mistakes.vr, line 24: `h` is a `Hero`, and a `Hero` can never be a `Ghost`: neither is built on the other. Ask about a module built on `Hero`, or build `Ghost` on it: `module Ghost like Hero`.
+like_mistakes.cas, line 12: `Wizard` already has `hp` from `Hero`, where it's an `int`. Giving it a new starting value is fine, but it stays an `int`: change its type back, or give it another name.
+like_mistakes.cas, line 13: `Wizard` already has a method called `attack` from `Hero` (line 7). A name means one thing at a time, so give the field another name.
+like_mistakes.cas, line 14: `Wizard` already has state from `Hero`, where it's a `Mood`. Giving it a new starting value is fine, but it stays a `Mood`: change its type back, or give it another name.
+like_mistakes.cas, line 15: `Wizard` already has a field called `attack` (line 13). A name means one thing at a time, so give the method another name.
+like_mistakes.cas, line 16: `score` replaces `Hero`'s `score`, so it takes the same values and gives back the same type: write its head as `method int score()` (line 8). A `Wizard` must fit anywhere a `Hero` is asked for.
+like_mistakes.cas, line 17: `heal` replaces `Hero`'s `heal`, so it takes the same values and gives back the same type: write its head as `method heal()` (line 9). A `Wizard` must fit anywhere a `Hero` is asked for.
+like_mistakes.cas, line 18: `Wizard` already has a field called `name` from `Hero` (line 5). A name means one thing at a time, so give the method another name.
+like_mistakes.cas, line 22: `w` is a `Wizard`, but `new Hero` is a `Hero`. Give it a `Wizard`, or a module built on one with `like`, such as `new Wizard`.
+like_mistakes.cas, line 23: `x` is a `Wizard`, but `h` is a `Hero`. Give it a `Wizard`, or a module built on one with `like`, such as `new Wizard`.
+like_mistakes.cas, line 24: `h` is a `Hero`, and a `Hero` can never be a `Ghost`: neither is built on the other. Ask about a module built on `Hero`, or build `Ghost` on it: `module Ghost like Hero`.
 Nothing was run.

@@ -1,0 +1,25 @@
+-- Starting values written out plainly, which `cas info` gives as "start", and one worked out.
+state Mood = [Calm, Angry];
+int lives: 3;
+float speed: -2;
+Colour sky: "#87ceeb";
+Colour red: [1, 0, 0];
+Vector3 at: [1, 2.5, -3];
+int twice: lives * 2;
+float half: (0.5);
+int minus: -(4);
+Colour glass: [0.6, 0.8, 1, 0.3];
+Vector2 spot: [lives, 2];
+string hi: "hi {lives}";
+module Goblin {
+    Mood mood: Mood.Angry;
+    string name: "Grub";
+    bigInt gold: 12345678901234567890;
+    bool angry: false;
+    Goblin friend: nothing;
+    Array(int) loot: [1, 2];
+    Rotation turn: [0, 90, 0];
+    static int count: 0;
+    private float rage: 1;
+}
+end

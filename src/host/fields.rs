@@ -1,4 +1,4 @@
-//! Reading and writing a module's fields by name, with Veer's types: for a host's Properties
+//! Reading and writing a module's fields by name, with Cas's types: for a host's Properties
 //! panel, and for saving a game and loading it again (docs/host-api.md).
 //!
 //! Every write is checked against the field's type before anything changes, and a value that
@@ -46,7 +46,7 @@ fn message_of(error: &mlua::Error) -> String {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Field {
     pub name: String,
-    /// Its type as Veer writes it: `int`, `Array(Vector3)`, `Mood`, `Goblin`.
+    /// Its type as Cas writes it: `int`, `Array(Vector3)`, `Mood`, `Goblin`.
     pub ty: String,
     /// Written `private`. A host may still read and write it.
     pub private: bool,
@@ -60,7 +60,7 @@ pub struct Field {
     pub value: Value,
     /// Hints for a Properties panel, written after the field's value (decision 163): the
     /// range its number should stay in (`Int`s for an `int`, `Float`s for a `float`, `BigInt`s
-    /// for a `bigInt`), a tip saying what it's for, and the `group` heading it's under. Veer
+    /// for a `bigInt`), a tip saying what it's for, and the `group` heading it's under. Cas
     /// never clamps a value to its range: a host showing a slider keeps it there itself.
     pub hints: Hints,
 }

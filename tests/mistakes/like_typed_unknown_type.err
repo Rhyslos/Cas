@@ -1,2 +1,2 @@
-like_typed_unknown_type.vr, line 7: Veer doesn't know the type `Bullett`. A type is one of Veer's own (`int`, `float`, `string`, `Array(int)` and the rest), a state, a module or a data block. To make `Bullett` a state, write `state Bullett = [ … ];` with its options in the brackets, a module: `module Bullett { … }`, or a data block: `data Bullett { … }`.
+like_typed_unknown_type.cas, line 7: Cas doesn't know the type `Bullett`. A type is one of Cas's own (`int`, `float`, `string`, `Array(int)` and the rest), a state, a module or a data block. To make `Bullett` a state, write `state Bullett = [ … ];` with its options in the brackets, a module: `module Bullett { … }`, or a data block: `data Bullett { … }`.
 Nothing was run.

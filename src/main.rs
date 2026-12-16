@@ -1,36 +1,36 @@
-//! The `veer` command: `veer run`, `veer check`, `veer test`, `veer format`, `veer info` and
-//! `veer --version`.
+//! The `cas` command: `cas run`, `cas check`, `cas test`, `cas format`, `cas info` and
+//! `cas --version`.
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use veer::debug::Session;
-use veer::luau::Editing;
-use veer::mistake::{as_text_in, hints_as_text, with_hints_as_json};
-use veer::project::{project_folder, translate, Built, Disk, Edited};
-use veer::run::{report_in, run_tests, run_translated, shown_line, Clock, Saves, Stop, TestResult};
+use cas::debug::Session;
+use cas::luau::Editing;
+use cas::mistake::{as_text_in, hints_as_text, with_hints_as_json};
+use cas::project::{project_folder, translate, Built, Disk, Edited};
+use cas::run::{report_in, run_tests, run_translated, shown_line, Clock, Saves, Stop, TestResult};
 
 const HELP: &str = "\
-Veer, a game-first scripting language.
+Cas, a game-first scripting language.
 
-  veer run <file.vr>            runs a program, in real time, until nothing is left to happen
-  veer run --step 0.016 <file>  every frame takes 0.016 seconds, so runs repeat exactly
-  veer run --frames 600 <file>  stops after 600 frames at most
-  veer run --debug <file>       runs it for an editor's debugger, talking JSON on standard
+  cas run <file.cas>            runs a program, in real time, until nothing is left to happen
+  cas run --step 0.016 <file>   every frame takes 0.016 seconds, so runs repeat exactly
+  cas run --frames 600 <file>   stops after 600 frames at most
+  cas run --debug <file>        runs it for an editor's debugger, talking JSON on standard
                                 input and output (docs/debug-json.md)
-  veer run --reload <file>      runs it for an editor that changes its code while it runs,
+  cas run --reload <file>       runs it for an editor that changes its code while it runs,
                                 keeping its values, talking JSON (docs/reload-json.md)
-  veer check <file.vr>          looks for mistakes, without running
-  veer check --json <file.vr>   the same, written as JSON for editors
-  veer test <file.vr or folder> runs the tests in a file, or in every file in a folder
-  veer test --step 0.1 <file>   every frame of a test takes 0.1 seconds (1/64 unless given)
-  veer format <file or folder>  lays out Veer code in the standard way, without changing
+  cas check <file.cas>          looks for mistakes, without running
+  cas check --json <file.cas>   the same, written as JSON for editors
+  cas test <file.cas or folder> runs the tests in a file, or in every file in a folder
+  cas test --step 0.1 <file>    every frame of a test takes 0.1 seconds (1/64 unless given)
+  cas format <file or folder>   lays out Cas code in the standard way, without changing
                                 what it does
-  veer format --check <place>   lists the files that would change, without changing them
-  veer format --stdin           lays out the code given on standard input, onto standard output
-  veer info <file.vr>           what every name in a program is, as JSON for editors
-  veer info --stdin <file.vr>   the same, with the file's text given on standard input
-  veer --version                shows which version of Veer this is
+  cas format --check <place>    lists the files that would change, without changing them
+  cas format --stdin            lays out the code given on standard input, onto standard output
+  cas info <file.cas>           what every name in a program is, as JSON for editors
+  cas info --stdin <file.cas>   the same, with the file's text given on standard input
+  cas --version                 shows which version of Cas this is
 ";
 
 /// Exit codes: 0 when all went well, 1 when the program has mistakes or stopped with a problem,
@@ -47,7 +47,7 @@ fn main() -> ExitCode {
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     match args.as_slice() {
         ["--version"] | ["-v"] => {
-            println!("Veer {}", veer::VERSION);
+            println!("Cas {}", cas::VERSION);
             ExitCode::SUCCESS
         }
         [] | ["--help"] | ["-h"] | ["help"] => {
@@ -87,23 +87,23 @@ fn main() -> ExitCode {
                     test_place(place, clock.step.unwrap_or(TEST_STEP))
                 }
                 Ok(_) => {
-                    eprintln!("`veer test` doesn't take `--frames`: each test runs until it ends.\n\n{HELP}");
+                    eprintln!("`cas test` doesn't take `--frames`: each test runs until it ends.\n\n{HELP}");
                     ExitCode::from(TROUBLE)
                 }
                 Err(message) => {
-                    eprintln!("{}\n\n{HELP}", message.replace("veer run", "veer test"));
+                    eprintln!("{}\n\n{HELP}", message.replace("cas run", "cas test"));
                     ExitCode::from(TROUBLE)
                 }
             }
         }
         _ => {
-            eprintln!("Veer doesn't know that command.\n\n{HELP}");
+            eprintln!("Cas doesn't know that command.\n\n{HELP}");
             ExitCode::from(TROUBLE)
         }
     }
 }
 
-/// The file and the clock from what follows `veer run`: `--step` and `--frames` may come
+/// The file and the clock from what follows `cas run`: `--step` and `--frames` may come
 /// before or after the file.
 fn run_options<'a>(args: &[&'a str]) -> Result<(&'a str, Clock), String> {
     let mut clock = Clock::real();
@@ -141,12 +141,12 @@ fn run_options<'a>(args: &[&'a str]) -> Result<(&'a str, Clock), String> {
                 file = Some(other);
                 at += 1;
             }
-            other => return Err(format!("Veer doesn't know `{other}` after `veer run`.")),
+            other => return Err(format!("Cas doesn't know `{other}` after `cas run`.")),
         }
     }
     match file {
         Some(file) => Ok((file, clock)),
-        None => Err("`veer run` needs the file to run: `veer run game.vr`.".to_string()),
+        None => Err("`cas run` needs the file to run: `cas run game.cas`.".to_string()),
     }
 }
 
@@ -193,7 +193,7 @@ fn run_file(file: &str, clock: Clock) -> ExitCode {
     }
 }
 
-/// `veer run --debug` and `veer run --reload`: the program runs while an editor steers it,
+/// `cas run --debug` and `cas run --reload`: the program runs while an editor steers it,
 /// one JSON message to a line on standard input and output (docs/debug-json.md and
 /// docs/reload-json.md). What the program prints comes as messages too, so standard output
 /// carries nothing else.
@@ -210,7 +210,7 @@ fn session_file(file: &str, clock: Clock, debugging: bool) -> ExitCode {
         debug: debugging.then(Vec::new),
         reload: false,
     };
-    let built = veer::project::translate_for_editor(file, &name, &source, &mut disk, &editing);
+    let built = cas::project::translate_for_editor(file, &name, &source, &mut disk, &editing);
     // A reload reads every file again, taking the editor's unsaved ones in their place.
     let shown = file.to_string();
     let project = folder.clone();
@@ -227,12 +227,12 @@ fn session_file(file: &str, clock: Clock, debugging: bool) -> ExitCode {
                 .map(|b| String::from_utf8_lossy(&b).into_owned())
                 .map_err(|e| {
                     format!(
-                        "Veer couldn't read {shown} again ({e}), so the game goes on with the code \
+                        "Cas couldn't read {shown} again ({e}), so the game goes on with the code \
                          it had. Give its text in \"files\", or put the file back."
                     )
                 })?,
         };
-        Ok(veer::project::translate_for_editor(
+        Ok(cas::project::translate_for_editor(
             &shown, &name, &source, &mut files, editing,
         ))
     };
@@ -256,7 +256,7 @@ fn session_file(file: &str, clock: Clock, debugging: bool) -> ExitCode {
         debugging,
         rebuild: Some(Box::new(rebuild)),
     };
-    let code = veer::debug::session_run(
+    let code = cas::debug::session_run(
         &built,
         &saves,
         clock,
@@ -274,7 +274,7 @@ fn check_file(file: &str, json: bool) -> ExitCode {
         Err(code) => return code,
     };
     let (folder, name) = project_folder(Path::new(file));
-    let built = veer::project::check(file, &name, &source, &mut Disk { folder });
+    let built = cas::project::check(file, &name, &source, &mut Disk { folder });
     let mistakes = built.result.err().unwrap_or_default();
     let hints = &built.hints;
     if json {
@@ -295,7 +295,7 @@ fn check_file(file: &str, json: bool) -> ExitCode {
     }
 }
 
-/// `veer format`: on files and folders, `--check` to only list what would change, or
+/// `cas format`: on files and folders, `--check` to only list what would change, or
 /// `--stdin` for an editor, which hands the text over and takes it back laid out.
 fn format_command(args: &[&str]) -> ExitCode {
     let check = args.contains(&"--check");
@@ -309,13 +309,13 @@ fn format_command(args: &[&str]) -> ExitCode {
         .iter()
         .find(|a| a.starts_with("--") && **a != "--check" && **a != "--stdin")
     {
-        eprintln!("Veer doesn't know `{unknown}` after `veer format`.\n\n{HELP}");
+        eprintln!("Cas doesn't know `{unknown}` after `cas format`.\n\n{HELP}");
         return ExitCode::from(TROUBLE);
     }
     if stdin {
         if !places.is_empty() || check {
             eprintln!(
-                "`veer format --stdin` reads the code from standard input, so it takes no file \
+                "`cas format --stdin` reads the code from standard input, so it takes no file \
                  and no `--check`.\n\n{HELP}"
             );
             return ExitCode::from(TROUBLE);
@@ -324,7 +324,7 @@ fn format_command(args: &[&str]) -> ExitCode {
     }
     if places.is_empty() {
         eprintln!(
-            "`veer format` needs a file or a folder to lay out: `veer format game.vr`.\n\n{HELP}"
+            "`cas format` needs a file or a folder to lay out: `cas format game.cas`.\n\n{HELP}"
         );
         return ExitCode::from(TROUBLE);
     }
@@ -347,7 +347,7 @@ fn format_command(args: &[&str]) -> ExitCode {
             Ok(source) => source,
             Err(code) => return code,
         };
-        match veer::format::format(&source) {
+        match cas::format::format(&source) {
             Ok(formatted) if formatted.text == source => {}
             Ok(formatted) => {
                 changed += 1;
@@ -370,7 +370,7 @@ fn format_command(args: &[&str]) -> ExitCode {
     let files_word = |n: usize| if n == 1 { "file" } else { "files" };
     if check && changed > 0 {
         println!(
-            "{changed} {} would change. `veer format` without `--check` lays them out.",
+            "{changed} {} would change. `cas format` without `--check` lays them out.",
             files_word(changed)
         );
     } else if changed == 0 && broken == 0 {
@@ -383,7 +383,7 @@ fn format_command(args: &[&str]) -> ExitCode {
     }
 }
 
-/// `veer format --stdin`: the code laid out on standard output, or its mistakes on standard
+/// `cas format --stdin`: the code laid out on standard output, or its mistakes on standard
 /// error (and nothing on standard output) when it can't be read.
 fn format_stdin() -> ExitCode {
     use std::io::{Read as _, Write as _};
@@ -396,7 +396,7 @@ fn format_stdin() -> ExitCode {
         eprintln!("The code given couldn't be read as text. Give it as UTF-8 text.");
         return ExitCode::from(TROUBLE);
     };
-    match veer::format::format(&source) {
+    match cas::format::format(&source) {
         Ok(formatted) => {
             let mut out = std::io::stdout().lock();
             let _ = out.write_all(formatted.text.as_bytes());
@@ -414,8 +414,8 @@ fn format_stdin() -> ExitCode {
     }
 }
 
-/// `veer info <file>`: every name in the program the file starts, as JSON for an editor.
-/// `--json` may be written, as with `veer check`, and changes nothing: it's always JSON. With
+/// `cas info <file>`: every name in the program the file starts, as JSON for an editor.
+/// `--json` may be written, as with `cas check`, and changes nothing: it's always JSON. With
 /// `--stdin`, the file's text comes from standard input (what's in the editor, not yet
 /// saved), and the files it imports from the disk.
 fn info_command(args: &[&str]) -> ExitCode {
@@ -424,7 +424,7 @@ fn info_command(args: &[&str]) -> ExitCode {
         .iter()
         .find(|a| a.starts_with("--") && **a != "--json" && **a != "--stdin")
     {
-        eprintln!("Veer doesn't know `{unknown}` after `veer info`.\n\n{HELP}");
+        eprintln!("Cas doesn't know `{unknown}` after `cas info`.\n\n{HELP}");
         return ExitCode::from(TROUBLE);
     }
     let files: Vec<&str> = args
@@ -433,7 +433,7 @@ fn info_command(args: &[&str]) -> ExitCode {
         .filter(|a| !a.starts_with("--"))
         .collect();
     let [file] = files.as_slice() else {
-        eprintln!("`veer info` needs one Veer file: `veer info game.vr`.\n\n{HELP}");
+        eprintln!("`cas info` needs one Cas file: `cas info game.cas`.\n\n{HELP}");
         return ExitCode::from(TROUBLE);
     };
     let source = if stdin {
@@ -458,11 +458,11 @@ fn info_command(args: &[&str]) -> ExitCode {
     };
     let (folder, name) = project_folder(Path::new(file));
     let mut disk = Disk { folder };
-    print!("{}", veer::info::info(file, &name, &source, &mut disk));
+    print!("{}", cas::info::info(file, &name, &source, &mut disk));
     ExitCode::SUCCESS
 }
 
-/// `veer test` on a file, or on every Veer file in a folder (and the folders in it) that has
+/// `cas test` on a file, or on every Cas file in a folder (and the folders in it) that has
 /// tests.
 fn test_place(place: &str, step: f64) -> ExitCode {
     let path = Path::new(place);
@@ -502,7 +502,7 @@ fn test_place(place: &str, step: f64) -> ExitCode {
         if program.tests.is_empty() {
             println!(
                 "  No tests here. Write one with `test \"what it shows\" {{ … }}`, then run \
-                 `veer test` again."
+                 `cas test` again."
             );
             continue;
         }
@@ -517,7 +517,7 @@ fn test_place(place: &str, step: f64) -> ExitCode {
     }
     if !any {
         println!(
-            "No tests found in {place}. Write one in any Veer file with \
+            "No tests found in {place}. Write one in any Cas file with \
              `test \"what it shows\" {{ … }}`."
         );
         return ExitCode::SUCCESS;
@@ -559,7 +559,7 @@ fn show_test(names: &[String], result: &TestResult) {
     }
 }
 
-/// Every `.vr` file in a folder and the folders inside it, leaving out hidden folders and
+/// Every `.cas` file in a folder and the folders inside it, leaving out hidden folders and
 /// `saves`.
 fn vr_files_in(folder: &Path, found: &mut Vec<String>) {
     let Ok(entries) = std::fs::read_dir(folder) else {
@@ -575,21 +575,21 @@ fn vr_files_in(folder: &Path, found: &mut Vec<String>) {
             if name != "saves" && name != "target" {
                 vr_files_in(&path, found);
             }
-        } else if name.ends_with(".vr") {
+        } else if name.ends_with(".cas") {
             found.push(path.display().to_string());
         }
     }
 }
 
-/// A Veer file's text, or a plain message saying why it couldn't be read.
+/// A Cas file's text, or a plain message saying why it couldn't be read.
 fn read(file: &str) -> Result<String, ExitCode> {
     let trouble = |message: String| {
         eprintln!("{message}");
         Err(ExitCode::from(TROUBLE))
     };
-    if !file.ends_with(".vr") {
+    if !file.ends_with(".cas") {
         return trouble(format!(
-            "{file} isn't a Veer file: Veer files end in .vr, like hero.vr."
+            "{file} isn't a Cas file: Cas files end in .cas, like hero.cas."
         ));
     }
     match std::fs::read(file) {

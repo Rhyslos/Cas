@@ -1,18 +1,18 @@
-state_value_mistakes.vr, line 3: `Mood` has no option called `Sleepy`. Its options are `Calm`, `Busy` and `Angry`.
-state_value_mistakes.vr, line 4: `Mood` has no option called `calm`. Capitals matter in names: did you mean `Mood.Calm`?
-state_value_mistakes.vr, line 5: `Mood` is a state, not one of its options. Name the option after a `.`: `Mood.Calm`.
-state_value_mistakes.vr, line 6: `d` is a `Mood`, but `"Calm"` is text. Give it one of `Mood`'s options, written with the state's name in front: `Mood.Calm`.
-state_value_mistakes.vr, line 7: `e` is a `Mood`, but `GameState.MainMenu` is a `GameState`. Give it one of `Mood`'s options, written with the state's name in front: `Mood.Calm`.
-state_value_mistakes.vr, line 8: `GameState.ActiveGame` has no option called `Fight`. The options inside it are `Exploration` and `Combat`.
-state_value_mistakes.vr, line 9: `GameState.MainMenu` has no options inside it, so `GameState.MainMenu.Settings` isn't one. Write `GameState.MainMenu`, or add `Settings` inside it: `MainMenu [Settings]` in `state GameState`.
-state_value_mistakes.vr, line 10: `Mood` is a state, not a method, so it can't be called with `( )`. Its options are written after a `.`: `Mood.Calm`.
-state_value_mistakes.vr, line 11: `Mood` is a state, so it can't be given a value. To keep one of its options, make a variable: `Mood now: Mood.Calm;`.
-state_value_mistakes.vr, line 12: Veer doesn't know the type `Feeling`. A type is one of Veer's own (`int`, `float`, `string`, `Array(int)` and the rest), a state, a module or a data block. To make `Feeling` a state, write `state Feeling = [ … ];` with its options in the brackets, a module: `module Feeling { … }`, or a data block: `data Feeling { … }`.
-state_value_mistakes.vr, line 13: Veer doesn't know the type `mood`. Capitals matter in names: did you mean `Mood`?
-state_value_mistakes.vr, line 14: `j` is an `int`, but `Mood.Calm` is a `Mood`. Give it an `int` instead, like `3`.
-state_value_mistakes.vr, line 16: A question needs a yes or no (`true` or `false`), but `k` is a `Mood`. To ask about its option, compare it: `k == Mood.Calm`.
-state_value_mistakes.vr, line 17: `+` adds numbers or joins text, and `k` is a `Mood`. To show it with text, put it in text: `"{k}"`.
-state_value_mistakes.vr, line 18: `.upper()` works on text, and `k` is a `Mood`. Put it in text first: `"{k}".upper()`.
-state_value_mistakes.vr, line 19: `k` holds one of `Mood`'s options, and has no `.Calm` to read. To ask which option it holds, compare it: `k == Mood.Calm`, or use `check k { … }`.
-state_value_mistakes.vr, line 20: `<` compares numbers, or text alphabetically, and `k` is a `Mood`. For options, `==` asks for exactly one, and `in` for one or any inside it: `k in Mood.Calm`.
+state_value_mistakes.cas, line 3: `Mood` has no option called `Sleepy`. Its options are `Calm`, `Busy` and `Angry`.
+state_value_mistakes.cas, line 4: `Mood` has no option called `calm`. Capitals matter in names: did you mean `Mood.Calm`?
+state_value_mistakes.cas, line 5: `Mood` is a state, not one of its options. Name the option after a `.`: `Mood.Calm`.
+state_value_mistakes.cas, line 6: `d` is a `Mood`, but `"Calm"` is text. Give it one of `Mood`'s options, written with the state's name in front: `Mood.Calm`.
+state_value_mistakes.cas, line 7: `e` is a `Mood`, but `GameState.MainMenu` is a `GameState`. Give it one of `Mood`'s options, written with the state's name in front: `Mood.Calm`.
+state_value_mistakes.cas, line 8: `GameState.ActiveGame` has no option called `Fight`. The options inside it are `Exploration` and `Combat`.
+state_value_mistakes.cas, line 9: `GameState.MainMenu` has no options inside it, so `GameState.MainMenu.Settings` isn't one. Write `GameState.MainMenu`, or add `Settings` inside it: `MainMenu [Settings]` in `state GameState`.
+state_value_mistakes.cas, line 10: `Mood` is a state, not a method, so it can't be called with `( )`. Its options are written after a `.`: `Mood.Calm`.
+state_value_mistakes.cas, line 11: `Mood` is a state, so it can't be given a value. To keep one of its options, make a variable: `Mood now: Mood.Calm;`.
+state_value_mistakes.cas, line 12: Cas doesn't know the type `Feeling`. A type is one of Cas's own (`int`, `float`, `string`, `Array(int)` and the rest), a state, a module or a data block. To make `Feeling` a state, write `state Feeling = [ … ];` with its options in the brackets, a module: `module Feeling { … }`, or a data block: `data Feeling { … }`.
+state_value_mistakes.cas, line 13: Cas doesn't know the type `mood`. Capitals matter in names: did you mean `Mood`?
+state_value_mistakes.cas, line 14: `j` is an `int`, but `Mood.Calm` is a `Mood`. Give it an `int` instead, like `3`.
+state_value_mistakes.cas, line 16: A question needs a yes or no (`true` or `false`), but `k` is a `Mood`. To ask about its option, compare it: `k == Mood.Calm`.
+state_value_mistakes.cas, line 17: `+` adds numbers or joins text, and `k` is a `Mood`. To show it with text, put it in text: `"{k}"`.
+state_value_mistakes.cas, line 18: `.upper()` works on text, and `k` is a `Mood`. Put it in text first: `"{k}".upper()`.
+state_value_mistakes.cas, line 19: `k` holds one of `Mood`'s options, and has no `.Calm` to read. To ask which option it holds, compare it: `k == Mood.Calm`, or use `check k { … }`.
+state_value_mistakes.cas, line 20: `<` compares numbers, or text alphabetically, and `k` is a `Mood`. For options, `==` asks for exactly one, and `in` for one or any inside it: `k in Mood.Calm`.
 Nothing was run.

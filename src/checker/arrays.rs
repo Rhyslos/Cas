@@ -366,11 +366,11 @@ impl Checker<'_> {
                     .find(|t| t.eq_ignore_ascii_case(name) && *t != name);
                 let message = match close {
                     Some(close) => format!(
-                        "Veer has no tool called `.{name}()` for arrays. Capitals matter in \
+                        "Cas has no tool called `.{name}()` for arrays. Capitals matter in \
                          names: did you mean `.{close}()`?"
                     ),
                     None => format!(
-                        "Veer has no tool called `.{name}()` for arrays. Their tools: \
+                        "Cas has no tool called `.{name}()` for arrays. Their tools: \
                          {ARRAY_TOOLS}."
                     ),
                 };
@@ -726,7 +726,7 @@ impl Checker<'_> {
                 self.mistakes.add(
                     pos,
                     format!(
-                        "Veer has no tool called `.{name}()` for grids. A grid's tools are \
+                        "Cas has no tool called `.{name}()` for grids. A grid's tools are \
                          `width()`, `height()` and `get(x, y)`, and its squares are read with \
                          `{s}[x, y]`."
                     ),

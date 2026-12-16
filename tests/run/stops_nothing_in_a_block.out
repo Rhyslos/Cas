@@ -1,2 +1,2 @@
 before
-stops_nothing_in_a_block.vr, line 5: extra is nothing, so it can't be added to doubled. Give extra a value first, or ask before using it: `is extra != nothing? then { … }`.
+stops_nothing_in_a_block.cas, line 5: extra is nothing, so it can't be added to doubled. Give extra a value first, or ask before using it: `is extra != nothing? then { … }`.

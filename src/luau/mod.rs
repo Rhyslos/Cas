@@ -1,7 +1,7 @@
 //! The Luau writer turns a checked program into Luau.
 //!
-//! Each statement goes on the same line number it had in the Veer file, so when Luau stops
-//! with a problem, the line it names is the Veer line.
+//! Each statement goes on the same line number it had in the Cas file, so when Luau stops
+//! with a problem, the line it names is the Cas line.
 //!
 //! The written program has this shape, so a method can be called above the line it's written
 //! on, and can use variables made anywhere at the top of the file:
@@ -25,7 +25,7 @@
 //! to the module it's built on, then static fields get their starting values and the single
 //! modules are made, before the pieces run.
 //!
-//! Every name from the Veer program gets `v_` in front, so none can clash with Luau's own
+//! Every name from the Cas program gets `v_` in front, so none can clash with Luau's own
 //! words or the runtime's `V`. `statements.rs` writes statements; `values.rs` writes values;
 //! `modules.rs` writes modules and what's done with them; `data.rs` writes data blocks and
 //! `attach`; `time.rs` writes what reacts over time.
@@ -55,8 +55,8 @@ use crate::ast::{Program, Statement};
 /// The helpers a translated program needs, as Luau. Run it first, giving it a function that
 /// shows text; it gives back the helpers, which the program takes as its one value.
 ///
-/// It's kept in thirteen files, joined into one by `build.rs` before Veer is built (which also
-/// turns it into Luau's bytecode for `veer run`, 0.32): `runtime.luau` (nothing, numbers, text, states
+/// It's kept in thirteen files, joined into one by `build.rs` before Cas is built (which also
+/// turns it into Luau's bytecode for `cas run`, 0.32): `runtime.luau` (nothing, numbers, text, states
 /// and modules), `letters.luau` (capitals, small letters and alphabetical order), `arrays.luau`
 /// (arrays and grids), `maths.luau` (vectors, rotations, colours, `Maths` and `Random`),
 /// `data.luau` (data blocks), `kinds.luau` (showing, comparing and checking values of any type),
@@ -74,15 +74,15 @@ use crate::ast::{Program, Statement};
 /// The program runs its top-level code when called (until that code first waits). After
 /// that, each frame of the game is `V.frame(delta)`, with `delta` the seconds since the last
 /// one, and `V.status()` says whether anything is left to happen: `"busy"`, `"done"`, `"quit"`
-/// after `quit;`, or `"stuck"` with a message. `veer run` does this; an engine calls `V.frame` once a frame.
+/// after `quit;`, or `"stuck"` with a message. `cas run` does this; an engine calls `V.frame` once a frame.
 pub const RUNTIME: &str = include_str!(concat!(env!("OUT_DIR"), "/runtime.luau"));
 
-/// The debugger's side of the runtime (`veer run --debug`), loaded only by the debugger, after
+/// The debugger's side of the runtime (`cas run --debug`), loaded only by the debugger, after
 /// [`RUNTIME`]: it's given the helpers and the inside table [`RUNTIME`] gives back second, so a
 /// plain run never loads it.
 pub const DEBUG_RUNTIME: &str = include_str!("debug.luau");
 
-/// Reloading's side of the runtime (`veer run --reload` and `--debug`): new code put into a
+/// Reloading's side of the runtime (`cas run --reload` and `--debug`): new code put into a
 /// program while it runs. Loaded like [`DEBUG_RUNTIME`], only for an editor's session.
 pub const RELOAD_RUNTIME: &str = include_str!("reload.luau");
 
@@ -104,7 +104,7 @@ const MOST_TOP_LOCALS: usize = 150;
 /// See [`write_checks_as_calls`].
 static CHECKS_AS_CALLS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// For tests only: from now on, write every check as a call to the runtime, as Veer did
+/// For tests only: from now on, write every check as a call to the runtime, as Cas did
 /// before 0.30 (`V.n(x, "…")`, `V.whole(a + b)`, `V.remainder(a, 7, "…")`), rather than
 /// asking in the program's own code (decision 197); and, since 0.32, every loop through an array
 /// or grid through `V.each` or `V.grid_each`, and every `has(value: …)` and `remove(value: …)`
@@ -126,7 +126,7 @@ pub(crate) fn checks_as_calls() -> bool {
 static NATIVE_EVERYWHERE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// For tests only: from now on, write no `@native` marks, and make every piece of a program
-/// native code as it loads, loading each afresh on a reload, as Veer did before 0.33 (decision
+/// native code as it loads, loading each afresh on a reload, as Cas did before 0.33 (decision
 /// 200), rather than only the code that runs often, and only what changed. A program must do
 /// exactly the same either way: `tests/speed.rs` runs programs both ways and compares. It's one
 /// switch for the whole process, read as a program is translated and as it's loaded, so a test
@@ -150,18 +150,18 @@ pub(crate) fn native_everywhere_on() -> bool {
 pub const NATIVE_MARK: &str = "@native function(";
 
 /// The program as Luau. It takes the runtime's helpers as its value (`...`). Tests are left
-/// out, as `veer run` wants.
+/// out, as `cas run` wants.
 pub fn write(program: &Program) -> String {
     write_with(program, false)
 }
 
-/// The program as Luau, with its tests kept for `veer test` when `tests` is set: each is
+/// The program as Luau, with its tests kept for `cas test` when `tests` is set: each is
 /// given to the runtime's `V.test`, which keeps it to run later.
 pub fn write_with(program: &Program, tests: bool) -> String {
     write_one(program, tests, None, None)
 }
 
-/// How a program is written for an editor's session (`veer run --debug` or `--reload`). Its
+/// How a program is written for an editor's session (`cas run --debug` or `--reload`). Its
 /// top of the file's names are kept in a table the runtime keeps (`V.top_table()`), so new code
 /// put in while it runs sees the same values.
 #[derive(Clone, Debug, Default)]
@@ -570,7 +570,7 @@ struct Writer {
     /// How many blocks the code being written is inside, in this function, so deep ones can
     /// be given room of their own (see `statements.rs`).
     block_depth: usize,
-    /// Whether tests are written, for `veer test`; `veer run` leaves them out.
+    /// Whether tests are written, for `cas test`; `cas run` leaves them out.
     tests: bool,
     /// The number of the file being written, in a program made of several.
     file: usize,
@@ -735,10 +735,10 @@ impl Writer {
     fn mark(&mut self, line: usize) {
         let Some(notes) = &self.notes else { return };
         notes.borrow_mut().lines.push((self.file, line));
-        self.put(line, &format!("_L({line}, _veer);"));
+        self.put(line, &format!("_L({line}, _cas);"));
     }
 
-    /// Starts a piece of Veer code for the debugger: `_K[1] += 1; local _veer = _K[1] * … + 7;`
+    /// Starts a piece of Cas code for the debugger: `_K[1] += 1; local _cas = _K[1] * … + 7;`
     /// on its head line, counting the call.
     /// Gives back the piece being written before, to put back once this one ends.
     fn start_piece(&mut self, head: usize, close: usize) -> Option<String> {
@@ -774,10 +774,7 @@ impl Writer {
         });
         self.put(
             head,
-            &format!(
-                "_K[1] += 1; local _veer = _K[1] * {} + {id};",
-                notes::PIECES
-            ),
+            &format!("_K[1] += 1; local _cas = _K[1] * {} + {id};", notes::PIECES),
         );
         Some(std::mem::replace(&mut self.piece, label))
     }
@@ -845,7 +842,7 @@ impl Writer {
             marked = text.replace(
                 PIECE_START,
                 &format!(
-                    "{PIECE_START} _K[1] += 1; local _veer = _K[1] * {} + {};",
+                    "{PIECE_START} _K[1] += 1; local _cas = _K[1] * {} + {};",
                     notes::PIECES,
                     self.top_piece
                 ),
@@ -916,7 +913,7 @@ impl Writer {
         }
     }
 
-    /// A Veer name as Luau.
+    /// A Cas name as Luau.
     fn name(&self, name: &str) -> String {
         if self.in_table && self.top.contains(name) {
             format!("T.v_{name}")
@@ -1188,7 +1185,7 @@ mod tests {
 
     /// The runs of letters `letters.luau` changes between capitals and small letters, worked
     /// out from Rust's own tables, for every letter below U+2000 (Latin, Greek, Cyrillic and
-    /// the rest of the long-settled alphabets). `VEER_BLESS=1` writes them into the file.
+    /// the rest of the long-settled alphabets). `CAS_BLESS=1` writes them into the file.
     fn letter_runs() -> String {
         fn runs(pairs: &[(u32, u32)]) -> Vec<(u32, u32, i64, u32)> {
             let mut out = Vec::new();
@@ -1250,7 +1247,7 @@ mod tests {
         let start = file.find(begin).unwrap() + begin.len();
         let stop = file.find(end).unwrap();
         let runs = letter_runs();
-        if std::env::var_os("VEER_BLESS").is_some() {
+        if std::env::var_os("CAS_BLESS").is_some() {
             let new = format!("{}{runs}{}", &file[..start], &file[stop..]);
             std::fs::write(path, new).unwrap();
             return;
@@ -1284,7 +1281,7 @@ mod tests {
                 assert_eq!(
                     i64::from(want[0] as u32) - i64::from(code),
                     delta,
-                    "U+{code:04X}: run VEER_BLESS=1 cargo test letters"
+                    "U+{code:04X}: run CAS_BLESS=1 cargo test letters"
                 );
                 checked += 1;
             }

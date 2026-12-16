@@ -1,9 +1,9 @@
-has_block_mistakes.vr, line 3: Fields go straight in the module now, with no `has { }` around them (Veer 0.28): take out `has {` and its `}`, and write `int hp: 10 (0..20, "How much it can take");` and `private int rage: 0;` on their own.
-has_block_mistakes.vr, line 15: Fields go straight in the module now, with no `has { }` around them (Veer 0.28): take out `has {` and its `}`, and write `int cost: 1;` and `string name: "Card \"one\" {x}";` on their own.
-has_block_mistakes.vr, line 19: Fields go straight in the module now, with no `has { }` around them (Veer 0.28): take out `has {` and its `}`, and write `cost: 7;` on its own.
-has_block_mistakes.vr, line 23: Fields go straight in the module now, with no `has { }` around them (Veer 0.28), so this empty `has { }` can be taken out.
-has_block_mistakes.vr, line 27: Fields go straight in the module now, with no `has { }` around them (Veer 0.28): take out `has {` and its `}`, and write `group "Doors";`, `Card front;`, `Card back;`, `int visitors: 0;` and the rest on their own.
-has_block_mistakes.vr, line 38: Fields go straight in the module now, with no `has { }` around them (Veer 0.28): take out `has {` and its `}`, and write its fields on their own.
-has_block_mistakes.vr, line 39: Values are set with `:`, not `=`: `int hp: …;`.
-has_block_mistakes.vr, line 44: An ability lists only methods, not fields: each module that can `Hittable` keeps its own. For a value every one of them has, list a method that gives it back: `method int health();`.
+has_block_mistakes.cas, line 3: Fields go straight in the module now, with no `has { }` around them (Cas 0.28): take out `has {` and its `}`, and write `int hp: 10 (0..20, "How much it can take");` and `private int rage: 0;` on their own.
+has_block_mistakes.cas, line 15: Fields go straight in the module now, with no `has { }` around them (Cas 0.28): take out `has {` and its `}`, and write `int cost: 1;` and `string name: "Card \"one\" {x}";` on their own.
+has_block_mistakes.cas, line 19: Fields go straight in the module now, with no `has { }` around them (Cas 0.28): take out `has {` and its `}`, and write `cost: 7;` on its own.
+has_block_mistakes.cas, line 23: Fields go straight in the module now, with no `has { }` around them (Cas 0.28), so this empty `has { }` can be taken out.
+has_block_mistakes.cas, line 27: Fields go straight in the module now, with no `has { }` around them (Cas 0.28): take out `has {` and its `}`, and write `group "Doors";`, `Card front;`, `Card back;`, `int visitors: 0;` and the rest on their own.
+has_block_mistakes.cas, line 38: Fields go straight in the module now, with no `has { }` around them (Cas 0.28): take out `has {` and its `}`, and write its fields on their own.
+has_block_mistakes.cas, line 39: Values are set with `:`, not `=`: `int hp: …;`.
+has_block_mistakes.cas, line 44: An ability lists only methods, not fields: each module that can `Hittable` keeps its own. For a value every one of them has, list a method that gives it back: `method int health();`.
 Nothing was run.

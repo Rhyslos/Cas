@@ -1,8 +1,8 @@
-single_mistakes.vr, line 6: `Game` is a single module: there's only one, used by its name: `Game.addPoint();`. To make many, take out `single`.
-single_mistakes.vr, line 13: `Dog` is a template: make one with `new Dog` (`Dog dog: new Dog;`, then `dog.bark()`), or write `single module Dog` if there's only ever one, to use it by its name.
-single_mistakes.vr, line 18: `Cat` is a template, since `new Cat` makes one (line 17), so it can't be used by its name. Make one and use that: `Cat cat: new Cat;`, then `cat.name`.
-single_mistakes.vr, line 21: `single` goes in front of `module`, for a module there's only ever one of, used by its name: `single module Game { … }`, then `Game.start();`. Take it out here.
-single_mistakes.vr, line 22: `single` goes in front of `module`, for a module there's only ever one of, used by its name: `single module Game { … }`, then `Game.start();`. Take it out here.
-single_mistakes.vr, line 25: `Game` is a single module: there's only one, so nothing can be built on it. To build on it, make it a template, taking `single` out (`module Game { … }`), and make the one you need from it with `new Game`, or as a single module built on it: `single module MainGame like Game { }`.
-single_mistakes.vr, line 32: `Door` is a single module, so it can't be a part: a part is made with each `House`. Take `single` out of `single module Door`, or give `front` a value to point at the one there is: `Door front: Door;`.
+single_mistakes.cas, line 6: `Game` is a single module: there's only one, used by its name: `Game.addPoint();`. To make many, take out `single`.
+single_mistakes.cas, line 13: `Dog` is a template: make one with `new Dog` (`Dog dog: new Dog;`, then `dog.bark()`), or write `single module Dog` if there's only ever one, to use it by its name.
+single_mistakes.cas, line 18: `Cat` is a template, since `new Cat` makes one (line 17), so it can't be used by its name. Make one and use that: `Cat cat: new Cat;`, then `cat.name`.
+single_mistakes.cas, line 21: `single` goes in front of `module`, for a module there's only ever one of, used by its name: `single module Game { … }`, then `Game.start();`. Take it out here.
+single_mistakes.cas, line 22: `single` goes in front of `module`, for a module there's only ever one of, used by its name: `single module Game { … }`, then `Game.start();`. Take it out here.
+single_mistakes.cas, line 25: `Game` is a single module: there's only one, so nothing can be built on it. To build on it, make it a template, taking `single` out (`module Game { … }`), and make the one you need from it with `new Game`, or as a single module built on it: `single module MainGame like Game { }`.
+single_mistakes.cas, line 32: `Door` is a single module, so it can't be a part: a part is made with each `House`. Take `single` out of `single module Door`, or give `front` a value to point at the one there is: `Door front: Door;`.
 Nothing was run.

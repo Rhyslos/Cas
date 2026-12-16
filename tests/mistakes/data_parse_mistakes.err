@@ -1,9 +1,9 @@
-data_parse_mistakes.vr, line 1: Each value in a data block ends with `;`: `float speed;`.
-data_parse_mistakes.vr, line 2: A data block's values go straight into braces, without `=` or `:`: `data Look { float speed; string clip; }`.
-data_parse_mistakes.vr, line 3: A name is missing after `data`. Give it one, as in `data Move { float speed; }`.
-data_parse_mistakes.vr, line 5: A data block's values are given with `:`, not `=`: `{ speed: … }`.
-data_parse_mistakes.vr, line 6: Put a `,` between the values in `{ … }`, and close it with `}`.
-data_parse_mistakes.vr, line 7: Inside `{ }`, each of a data block's values is named, then `:` and the value, split by `,`: `{ speed: 9, clip: "sprint" }`.
-data_parse_mistakes.vr, line 8: The `{` on line 8 isn't closed: it needs a `}` after the last value.
-data_parse_mistakes.vr, line 9: A value is missing after `:`. Write one there, like `1`, `"text"` or a name.
+data_parse_mistakes.cas, line 1: Each value in a data block ends with `;`: `float speed;`.
+data_parse_mistakes.cas, line 2: A data block's values go straight into braces, without `=` or `:`: `data Look { float speed; string clip; }`.
+data_parse_mistakes.cas, line 3: A name is missing after `data`. Give it one, as in `data Move { float speed; }`.
+data_parse_mistakes.cas, line 5: A data block's values are given with `:`, not `=`: `{ speed: … }`.
+data_parse_mistakes.cas, line 6: Put a `,` between the values in `{ … }`, and close it with `}`.
+data_parse_mistakes.cas, line 7: Inside `{ }`, each of a data block's values is named, then `:` and the value, split by `,`: `{ speed: 9, clip: "sprint" }`.
+data_parse_mistakes.cas, line 8: The `{` on line 8 isn't closed: it needs a `}` after the last value.
+data_parse_mistakes.cas, line 9: A value is missing after `:`. Write one there, like `1`, `"text"` or a name.
 Nothing was run.

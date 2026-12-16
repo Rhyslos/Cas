@@ -1,20 +1,20 @@
 [package]
-name = "veer"
-version = "0.34.0"
+name = "cas"
+version = "0.35.0"
 edition = "2021"
-description = "Veer, a game-first scripting language: its translator into Luau, and the veer command"
-repository = "https://github.com/Rhyslos/veer"
+description = "Cas, a game-first scripting language: its translator into Luau, and the cas command"
+repository = "https://github.com/Rhyslos/Cas"
 license = "MIT"
 readme = "README.md"
 
-# The translator on its own (veer = { …, default-features = false }) needs nothing but Rust's own
-# library, so an engine can turn Veer into Luau and run it with its own Luau. The `run` feature
-# adds Luau itself (through mlua), which `veer run` and the tests need.
+# The translator on its own (cas = { …, default-features = false }) needs nothing but Rust's own
+# library, so an engine can turn Cas into Luau and run it with its own Luau. The `run` feature
+# adds Luau itself (through mlua), which `cas run` and the tests need.
 [lib]
 path = "src/lib.rs"
 
 [[bin]]
-name = "veer"
+name = "cas"
 path = "src/main.rs"
 required-features = ["run"]
 
@@ -25,7 +25,7 @@ run = ["dep:mlua", "mlua/luau-jit"]
 [dependencies]
 mlua = { version = "0.12", features = ["luau", "vendored"], optional = true }
 
-# The same mlua, used once while building, to turn Veer's runtime into Luau's bytecode
+# The same mlua, used once while building, to turn Cas's runtime into Luau's bytecode
 # (build.rs): only with the `run` feature, which runs it.
 [build-dependencies]
 mlua = { version = "0.12", features = ["luau", "vendored"], optional = true }

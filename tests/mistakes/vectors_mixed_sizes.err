@@ -1,10 +1,10 @@
-vectors_mixed_sizes.vr, line 4: `a` is a `Vector3` and `p` is a `Vector2`: `+` works between two vectors of the same size.
-vectors_mixed_sizes.vr, line 5: `back` is a `Vector2`, but `a` is a `Vector3`.
-vectors_mixed_sizes.vr, line 6: A `Vector3` is three numbers, x, y and z, but this has 2 numbers: write `Vector3 name: [0, 1, 5];`.
-vectors_mixed_sizes.vr, line 7: The value in `.distanceTo()` is a `Vector3`, but `p` is a `Vector2`.
-vectors_mixed_sizes.vr, line 8: The value in `.dot()` is a `Vector2`, but `a` is a `Vector3`.
-vectors_mixed_sizes.vr, line 9: The value in `.lerp()` is a `Vector2`, but `a` is a `Vector3`.
-vectors_mixed_sizes.vr, line 10: A `Vector2` has the parts `x` and `y`: `p.x`.
-vectors_mixed_sizes.vr, line 11: `a` is a `Vector3` and `p` is a `Vector2`: `+` works between two vectors of the same size.
-vectors_mixed_sizes.vr, line 12: `.rotated()` turns a `Vector2` by some degrees, and `a` is a `Vector3`, which can turn about three ways. To face a `Vector3` along a turn, use a `Rotation`: `Rotation turn: [0, 90, 0];` then `turn.forward()`.
+vectors_mixed_sizes.cas, line 4: `a` is a `Vector3` and `p` is a `Vector2`: `+` works between two vectors of the same size.
+vectors_mixed_sizes.cas, line 5: `back` is a `Vector2`, but `a` is a `Vector3`.
+vectors_mixed_sizes.cas, line 6: A `Vector3` is three numbers, x, y and z, but this has 2 numbers: write `Vector3 name: [0, 1, 5];`.
+vectors_mixed_sizes.cas, line 7: The value in `.distanceTo()` is a `Vector3`, but `p` is a `Vector2`.
+vectors_mixed_sizes.cas, line 8: The value in `.dot()` is a `Vector2`, but `a` is a `Vector3`.
+vectors_mixed_sizes.cas, line 9: The value in `.lerp()` is a `Vector2`, but `a` is a `Vector3`.
+vectors_mixed_sizes.cas, line 10: A `Vector2` has the parts `x` and `y`: `p.x`.
+vectors_mixed_sizes.cas, line 11: `a` is a `Vector3` and `p` is a `Vector2`: `+` works between two vectors of the same size.
+vectors_mixed_sizes.cas, line 12: `.rotated()` turns a `Vector2` by some degrees, and `a` is a `Vector3`, which can turn about three ways. To face a `Vector3` along a turn, use a `Rotation`: `Rotation turn: [0, 90, 0];` then `turn.forward()`.
 Nothing was run.

@@ -183,7 +183,7 @@ impl Checker<'_> {
                 self.mistakes.add(
                     m.name_pos,
                     format!(
-                        "`{}` is a name Veer gives modules a field of, so a method can't have it. \
+                        "`{}` is a name Cas gives modules a field of, so a method can't have it. \
                          Give this one another name.",
                         m.name
                     ),
@@ -250,11 +250,11 @@ impl Checker<'_> {
                     .find(|n| n.eq_ignore_ascii_case(name));
                 Some(match close {
                     Some(close) => format!(
-                        "Veer doesn't know an ability called `{name}`. Capitals matter in names: \
+                        "Cas doesn't know an ability called `{name}`. Capitals matter in names: \
                          did you mean `{close}`?"
                     ),
                     None => format!(
-                        "Veer doesn't know an ability called `{name}`. Make it, listing the \
+                        "Cas doesn't know an ability called `{name}`. Make it, listing the \
                          methods it needs: `ability {name} {{ method hit(int damage); }}`."
                     ),
                 })

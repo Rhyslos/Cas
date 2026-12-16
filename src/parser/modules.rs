@@ -156,7 +156,7 @@ impl<'t> Parser<'t, '_> {
                     return self.fail(
                         at,
                         format!(
-                            "Veer has no `{w}`: {} {word} that has an ability says so with \
+                            "Cas has no `{w}`: {} {word} that has an ability says so with \
                              `can`: `{word} {name} can {ability} {{ … }}`.",
                             crate::ast::a_or_an(word)
                         ),
@@ -167,7 +167,7 @@ impl<'t> Parser<'t, '_> {
             let other = match self.peek().map(|t| &t.kind) {
                 Some(Kind::Word(w)) if matches!(w.as_str(), "extends" | "inherits") => {
                     Some(format!(
-                        "Veer has no `{w}`: {} {word} builds on another with `like`",
+                        "Cas has no `{w}`: {} {word} builds on another with `like`",
                         crate::ast::a_or_an(word)
                     ))
                 }

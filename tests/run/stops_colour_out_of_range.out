@@ -1,1 +1,1 @@
-stops_colour_out_of_range.vr, line 2: A colour's numbers go from 0 to 1, and one of them is 1.5. Keep each between 0 and 1, like `[1, 0.5, 0]`; `Maths.clamp(x, 0, 1)` helps.
+stops_colour_out_of_range.cas, line 2: A colour's numbers go from 0 to 1, and one of them is 1.5. Keep each between 0 and 1, like `[1, 0.5, 0]`; `Maths.clamp(x, 0, 1)` helps.

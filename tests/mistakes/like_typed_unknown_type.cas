@@ -1,0 +1,12 @@
+-- Building on a module filled in with a type Cas doesn't know: a mistake, not a crash.
+module Bullet { int speed: 3; }
+module Pool(T) {
+    Array(T) free: [];
+    method add(T thing) { free.add(thing); }
+}
+module BulletPool like Pool(Bullett) {
+    method fill() { add(new Bullet { speed: 1 }); }
+}
+BulletPool bp: new BulletPool;
+bp.fill();
+end

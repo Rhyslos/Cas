@@ -1,10 +1,10 @@
-base_mistakes.vr, line 10: `Plain` isn't built on another module, so there's no version of `attack` for `base` to run. `base` is for a module written with `like`: `module Plain like Hero { … }`. To run its own `attack`, call it by its name: `attack( … );`.
-base_mistakes.vr, line 14: `Hero` has no method called `cast`, so `base.cast()` has nothing to run. `base` runs a method `Wizard` replaced: one written in `Hero` (or a module it's built on) with the same name.
-base_mistakes.vr, line 17: `base` runs the version of a method this module replaced, and fields are never replaced, so `hp` is used by its name alone: `hp`, not `base.hp`.
-base_mistakes.vr, line 20: `base.init()` runs `Hero`'s `init` from inside `Wizard`'s own, which takes its place, so it goes in `Wizard`'s `init`: `init { base.init(); … }`.
-base_mistakes.vr, line 23: `base` runs a method or `init`, not `update`, which Veer runs by itself. To share code with `Hero`'s `update`, put it in a method of `Hero` and call that from both.
-base_mistakes.vr, line 26: `count` is static, so it's never replaced: call it by its name, `count( … )`, without `base`.
-base_mistakes.vr, line 29: `boom` is static: it belongs to Wizard, not to one module made from it, so it has no `base`. `base` is used in the methods of each one.
-base_mistakes.vr, line 34: `Plain` has no `init`, so `base.init()` has nothing to run. Take it out.
-base_mistakes.vr, line 37: `base` runs the version of a method that a module built on another replaced, so it's used inside the methods of a module written with `like`: `module Wizard like Hero { method attack() { base.attack(); … } }`.
+base_mistakes.cas, line 10: `Plain` isn't built on another module, so there's no version of `attack` for `base` to run. `base` is for a module written with `like`: `module Plain like Hero { … }`. To run its own `attack`, call it by its name: `attack( … );`.
+base_mistakes.cas, line 14: `Hero` has no method called `cast`, so `base.cast()` has nothing to run. `base` runs a method `Wizard` replaced: one written in `Hero` (or a module it's built on) with the same name.
+base_mistakes.cas, line 17: `base` runs the version of a method this module replaced, and fields are never replaced, so `hp` is used by its name alone: `hp`, not `base.hp`.
+base_mistakes.cas, line 20: `base.init()` runs `Hero`'s `init` from inside `Wizard`'s own, which takes its place, so it goes in `Wizard`'s `init`: `init { base.init(); … }`.
+base_mistakes.cas, line 23: `base` runs a method or `init`, not `update`, which Cas runs by itself. To share code with `Hero`'s `update`, put it in a method of `Hero` and call that from both.
+base_mistakes.cas, line 26: `count` is static, so it's never replaced: call it by its name, `count( … )`, without `base`.
+base_mistakes.cas, line 29: `boom` is static: it belongs to Wizard, not to one module made from it, so it has no `base`. `base` is used in the methods of each one.
+base_mistakes.cas, line 34: `Plain` has no `init`, so `base.init()` has nothing to run. Take it out.
+base_mistakes.cas, line 37: `base` runs the version of a method that a module built on another replaced, so it's used inside the methods of a module written with `like`: `module Wizard like Hero { method attack() { base.attack(); … } }`.
 Nothing was run.

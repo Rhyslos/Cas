@@ -1,5 +1,0 @@
--- `strict;` goes only at the very top of main.vr, once.
-import helper from "helper";
-strict;
-helper();
-end

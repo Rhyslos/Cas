@@ -2,8 +2,8 @@
 //! own calls, as an engine uses them: programs from memory, a host's library beside a game's
 //! libraries, and a program of one file whose filled-in modules come in pieces of their own.
 
-use veer::project::{translate, translate_hosted, Host, InMemory};
-use veer::run::{run_translated, Clock, Saves, Stop};
+use cas::project::{translate, translate_hosted, Host, InMemory};
+use cas::run::{run_translated, Clock, Saves, Stop};
 
 const CLOCK: Clock = Clock {
     step: Some(0.25),
@@ -11,7 +11,7 @@ const CLOCK: Clock = Clock {
 };
 
 /// What a translated program prints, and the problems shown while it carried on.
-fn printed(program: &veer::project::Translated) -> (String, Vec<String>) {
+fn printed(program: &cas::project::Translated) -> (String, Vec<String>) {
     let mut out = Vec::new();
     let mut shown = Vec::new();
     let result = run_translated(
@@ -56,7 +56,7 @@ end
 #[test]
 fn a_program_of_one_file_with_filled_in_modules_runs_in_pieces() {
     let mut none = InMemory::default();
-    let built = translate("main.vr", "main", POOL, &mut none, false);
+    let built = translate("main.cas", "main", POOL, &mut none, false);
     let program = built.result.expect("no mistakes");
     assert!(
         program.several,
@@ -74,10 +74,10 @@ fn a_program_of_one_file_with_filled_in_modules_runs_in_pieces() {
 }
 
 #[test]
-fn veer_translate_gives_one_chunk_that_loads_the_pieces() {
-    let luau = veer::translate(POOL).expect("no mistakes");
+fn cas_translate_gives_one_chunk_that_loads_the_pieces() {
+    let luau = cas::translate(POOL).expect("no mistakes");
     assert!(luau.contains("loadstring("), "{luau}");
-    let program = veer::project::Translated {
+    let program = cas::project::Translated {
         chunks: vec![luau],
         several: false,
         order: vec![0],
@@ -93,7 +93,7 @@ fn veer_translate_gives_one_chunk_that_loads_the_pieces() {
     assert_eq!(shown.len(), 1, "{shown:?}");
     // Each piece keeps its own lines: the problem is on line 5, in `take`.
     let mut none = InMemory::default();
-    let built = translate("main.vr", "main", POOL, &mut none, false);
+    let built = translate("main.cas", "main", POOL, &mut none, false);
     let mut out = Vec::new();
     let mut lines = Vec::new();
     let _ = run_translated(
@@ -123,7 +123,7 @@ fn libraries_come_from_memory_too() {
             "export method string twice(string s) { return s + s; }\nend\n",
         ),
     ]);
-    let built = translate("main.vr", "main", main, &mut files, false);
+    let built = translate("main.cas", "main", main, &mut files, false);
     let program = built.result.unwrap_or_else(|m| panic!("{m:?}"));
     assert_eq!(printed(&program).0, "hihi\n");
     assert!(built
@@ -143,7 +143,7 @@ fn a_library_named_like_the_hosts_library_is_a_mistake() {
         library: "game".into(),
         fields: vec![("entity".into(), "Entity".into())],
     };
-    let built = translate_hosted("main.vr", "main", main, &mut files, false, &host);
+    let built = translate_hosted("main.cas", "main", main, &mut files, false, &host);
     let mistakes = built.result.err().expect("a mistake");
     assert!(
         mistakes[0]
@@ -156,16 +156,16 @@ fn a_library_named_like_the_hosts_library_is_a_mistake() {
 #[test]
 fn files_written_before_libraries_have_no_folders() {
     struct Old;
-    impl veer::project::Files for Old {
+    impl cas::project::Files for Old {
         fn read(&mut self, name: &str) -> Option<(String, String)> {
-            (name == "kit").then(|| ("kit.vr".into(), "export int x: 4;\nend\n".into()))
+            (name == "kit").then(|| ("kit.cas".into(), "export int x: 4;\nend\n".into()))
         }
         fn folder(&self) -> String {
             "the project".into()
         }
     }
     let built = translate(
-        "main.vr",
+        "main.cas",
         "main",
         "import x from \"kit\";\nprint(x);\nend\n",
         &mut Old,
@@ -176,13 +176,13 @@ fn files_written_before_libraries_have_no_folders() {
 
 #[test]
 fn a_library_file_checked_on_its_own_is_named_from_the_game() {
-    let folder = std::env::temp_dir().join(format!("veer-library-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("cas-library-{}", std::process::id()));
     let kit = folder.join("libraries").join("kit");
     std::fs::create_dir_all(&kit).unwrap();
-    std::fs::write(folder.join("main.vr"), "end\n").unwrap();
-    std::fs::write(kit.join("main.vr"), "end\n").unwrap();
-    std::fs::write(kit.join("part.vr"), "end\n").unwrap();
-    let (found, name) = veer::project::project_folder(&kit.join("part.vr"));
+    std::fs::write(folder.join("main.cas"), "end\n").unwrap();
+    std::fs::write(kit.join("main.cas"), "end\n").unwrap();
+    std::fs::write(kit.join("part.cas"), "end\n").unwrap();
+    let (found, name) = cas::project::project_folder(&kit.join("part.cas"));
     assert_eq!(found, folder);
     assert_eq!(name, "libraries/kit/part");
     let _ = std::fs::remove_dir_all(&folder);

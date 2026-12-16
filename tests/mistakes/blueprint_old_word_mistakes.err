@@ -1,9 +1,9 @@
-blueprint_old_word_mistakes.vr, line 4: `Kind` is now written `Blueprint` (Veer 0.24): `Blueprint(Card) next: …;`.
-blueprint_old_word_mistakes.vr, line 6: `Kind` is now written `Blueprint` (Veer 0.24): `Blueprint K`.
-blueprint_old_word_mistakes.vr, line 10: `Kind` is now written `Blueprint` (Veer 0.24): `Blueprint(Card) K`.
-blueprint_old_word_mistakes.vr, line 17: `Kind` is now written `Blueprint` (Veer 0.24): `Blueprint(Card) b: …;`.
-blueprint_old_word_mistakes.vr, line 18: `Kind` is now written `Blueprint` (Veer 0.24): `Blueprint b: Card;`.
-blueprint_old_word_mistakes.vr, line 19: `Kind` is now written `Blueprint` (Veer 0.24): `Blueprint(Card)`.
-blueprint_old_word_mistakes.vr, line 20: `Kind` is now written `Blueprint` (Veer 0.24): `Blueprint b: Card;`.
-blueprint_old_word_mistakes.vr, line 21: `Kind` is now written `Blueprint` (Veer 0.24): `Blueprint(Card) each`.
+blueprint_old_word_mistakes.cas, line 4: `Kind` is now written `Blueprint` (Cas 0.24): `Blueprint(Card) next: …;`.
+blueprint_old_word_mistakes.cas, line 6: `Kind` is now written `Blueprint` (Cas 0.24): `Blueprint K`.
+blueprint_old_word_mistakes.cas, line 10: `Kind` is now written `Blueprint` (Cas 0.24): `Blueprint(Card) K`.
+blueprint_old_word_mistakes.cas, line 17: `Kind` is now written `Blueprint` (Cas 0.24): `Blueprint(Card) b: …;`.
+blueprint_old_word_mistakes.cas, line 18: `Kind` is now written `Blueprint` (Cas 0.24): `Blueprint b: Card;`.
+blueprint_old_word_mistakes.cas, line 19: `Kind` is now written `Blueprint` (Cas 0.24): `Blueprint(Card)`.
+blueprint_old_word_mistakes.cas, line 20: `Kind` is now written `Blueprint` (Cas 0.24): `Blueprint b: Card;`.
+blueprint_old_word_mistakes.cas, line 21: `Kind` is now written `Blueprint` (Cas 0.24): `Blueprint(Card) each`.
 Nothing was run.

@@ -1,1 +1,1 @@
-stops_nothing_field_changed.vr, line 6: target is nothing, so its hp can't be changed. Give target a value first, or ask before changing it: `is target != nothing? then { … }`.
+stops_nothing_field_changed.cas, line 6: target is nothing, so its hp can't be changed. Give target a value first, or ask before changing it: `is target != nothing? then { … }`.

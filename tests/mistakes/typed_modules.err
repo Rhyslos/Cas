@@ -1,16 +1,16 @@
-typed_modules.vr, line 12: `thing` is a `T`, which could be any type, like `int`, so it has no `.hp` to read. To use a module's fields and methods on it, limit the type with the module every one is built on: `module Pool(T like Goblin)`, or with an ability: `(T can Hittable)`.
-typed_modules.vr, line 24: `Pool` takes a type, given in brackets after its name: `Pool(Card)`. Write the type the variable holds that way, like `Pool(Card) p: new Pool;`.
-typed_modules.vr, line 25: Veer doesn't know the type `Bulet`. A type is one of Veer's own (`int`, `float`, `string`, `Array(int)` and the rest), a state, a module or a data block. To make `Bulet` a state, write `state Bulet = [ … ];` with its options in the brackets, a module: `module Bulet { … }`, or a data block: `data Bulet { … }`.
-typed_modules.vr, line 26: `Pool` takes a type, and nothing here says which, so `new Pool` can't be made. Write the type on the variable it goes in: `Pool(Card) pool: new Pool;`.
-typed_modules.vr, line 27: `Pool` takes 1 type, not 2: `Pool(T)` (line 7). Give it one: `Pool(Card)`.
-typed_modules.vr, line 28: `Card` doesn't take a type, so it's written without brackets: `Card`. To make it take one, write `module Card(T) { … }`.
-typed_modules.vr, line 29: `Deck(Rock)`: `T` must be `Card` or a module built on it (`module Deck(T like Card)`, line 16), and `Rock` isn't. Fill it in with one that is, like `Deck(Card)`.
-typed_modules.vr, line 30: `Deck(int)`: `T` must be `Card` or a module built on it (`module Deck(T like Card)`, line 16), and `int` isn't. Fill it in with one that is, like `Deck(Card)`.
-typed_modules.vr, line 31: `Targets(Rock)`: `T` must be a module that can `Hittable` (`module Targets(T can Hittable)`, line 20), and `Rock` can't. Give `Rock` the ability (`module Rock can Hittable { … }`), or fill it in with a module that has it.
-typed_modules.vr, line 34: `thing` in n.add( … ) is an `int`, but `"text"` is text. Give it an `int` instead, like `3`.
-typed_modules.vr, line 35: `Hittable` is an ability, so the type is limited with `can`: `module Bad(T can Hittable)`.
-typed_modules.vr, line 36: `Card` is a module, so the type is limited with `like`: `module Bad2(T like Card)`.
-typed_modules.vr, line 37: `Card` is already a module's name, so it can't also stand for the type `Bad3` takes. Give it a name of its own, like `T`.
-typed_modules.vr, line 38: A single module is one thing, used by its name, so it can't take a type. Take out `single` (`module Lone(…) { … }`), or the brackets.
-typed_modules.vr, line 39: `Pool` takes a type, given in brackets: `module Up like Pool(Card)`.
+typed_modules.cas, line 12: `thing` is a `T`, which could be any type, like `int`, so it has no `.hp` to read. To use a module's fields and methods on it, limit the type with the module every one is built on: `module Pool(T like Goblin)`, or with an ability: `(T can Hittable)`.
+typed_modules.cas, line 24: `Pool` takes a type, given in brackets after its name: `Pool(Card)`. Write the type the variable holds that way, like `Pool(Card) p: new Pool;`.
+typed_modules.cas, line 25: Cas doesn't know the type `Bulet`. A type is one of Cas's own (`int`, `float`, `string`, `Array(int)` and the rest), a state, a module or a data block. To make `Bulet` a state, write `state Bulet = [ … ];` with its options in the brackets, a module: `module Bulet { … }`, or a data block: `data Bulet { … }`.
+typed_modules.cas, line 26: `Pool` takes a type, and nothing here says which, so `new Pool` can't be made. Write the type on the variable it goes in: `Pool(Card) pool: new Pool;`.
+typed_modules.cas, line 27: `Pool` takes 1 type, not 2: `Pool(T)` (line 7). Give it one: `Pool(Card)`.
+typed_modules.cas, line 28: `Card` doesn't take a type, so it's written without brackets: `Card`. To make it take one, write `module Card(T) { … }`.
+typed_modules.cas, line 29: `Deck(Rock)`: `T` must be `Card` or a module built on it (`module Deck(T like Card)`, line 16), and `Rock` isn't. Fill it in with one that is, like `Deck(Card)`.
+typed_modules.cas, line 30: `Deck(int)`: `T` must be `Card` or a module built on it (`module Deck(T like Card)`, line 16), and `int` isn't. Fill it in with one that is, like `Deck(Card)`.
+typed_modules.cas, line 31: `Targets(Rock)`: `T` must be a module that can `Hittable` (`module Targets(T can Hittable)`, line 20), and `Rock` can't. Give `Rock` the ability (`module Rock can Hittable { … }`), or fill it in with a module that has it.
+typed_modules.cas, line 34: `thing` in n.add( … ) is an `int`, but `"text"` is text. Give it an `int` instead, like `3`.
+typed_modules.cas, line 35: `Hittable` is an ability, so the type is limited with `can`: `module Bad(T can Hittable)`.
+typed_modules.cas, line 36: `Card` is a module, so the type is limited with `like`: `module Bad2(T like Card)`.
+typed_modules.cas, line 37: `Card` is already a module's name, so it can't also stand for the type `Bad3` takes. Give it a name of its own, like `T`.
+typed_modules.cas, line 38: A single module is one thing, used by its name, so it can't take a type. Take out `single` (`module Lone(…) { … }`), or the brackets.
+typed_modules.cas, line 39: `Pool` takes a type, given in brackets: `module Up like Pool(Card)`.
 Nothing was run.

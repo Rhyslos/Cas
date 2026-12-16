@@ -1,2 +1,2 @@
 9007199254740991
-stops_int_too_big.vr, line 4: A whole number went past 9,007,199,254,740,991, the most an int holds. For bigger numbers, use a bigInt.
+stops_int_too_big.cas, line 4: A whole number went past 9,007,199,254,740,991, the most an int holds. For bigger numbers, use a bigInt.

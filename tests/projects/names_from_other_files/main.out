@@ -1,4 +1,4 @@
-main.vr, line 5: Veer doesn't know `prices` in this file. It's a variable made in shop.vr: bring it in at the top of this file with `import prices from "shop";`.
-main.vr, line 6: Veer doesn't know `secret` in this file. It's a variable made in shop.vr, which keeps it to itself: add `export` in front of it there (line 3), then bring it in at the top of this file with `import secret from "shop";`.
-main.vr, line 7: Veer doesn't know `Item` in this file. It's a data block made in items.vr: bring it in at the top of this file with `import Item from "items";`.
+main.cas, line 5: Cas doesn't know `prices` in this file. It's a variable made in shop.cas: bring it in at the top of this file with `import prices from "shop";`.
+main.cas, line 6: Cas doesn't know `secret` in this file. It's a variable made in shop.cas, which keeps it to itself: add `export` in front of it there (line 3), then bring it in at the top of this file with `import secret from "shop";`.
+main.cas, line 7: Cas doesn't know `Item` in this file. It's a data block made in items.cas: bring it in at the top of this file with `import Item from "items";`.
 Nothing was run.

@@ -2,4 +2,4 @@ main's helper, count 10
 other's helper, count 20
 Helper { n: 1 } Helper { label: "other's" }
 caught: count is nothing, so 1 can't be added to it. Give count a value first, or ask before using it: `is count != nothing? then { … }`.
-other.vr, line 18: count is nothing, so it can't be multiplied by 2. Give count a value first, or ask before using it: `is count != nothing? then { … }`.
+other.cas, line 18: count is nothing, so it can't be multiplied by 2. Give count a value first, or ask before using it: `is count != nothing? then { … }`.

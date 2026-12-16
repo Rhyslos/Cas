@@ -1,9 +1,9 @@
-multiply_divide_mistakes.vr, line 6: `x` is an `int`, and `/` always gives a `float`, even between two `int`s, so `x /: 2` would make it a `float`. Round it as it's divided: `x: (x / 2).floor();`, or `.round()` or `.ceil()`.
-multiply_divide_mistakes.vr, line 7: `x` is an `int`, but this would make it a `float`. Round it as it's multiplied: `x: (x * 1.5).round();`, or `.floor()` or `.ceil()`.
-multiply_divide_mistakes.vr, line 9: `bag[0]` holds an `int`, and `/` always gives a `float`, even between two `int`s, so `bag[0] /: 2` would make it a `float`. Round it as it's divided: `bag[0]: (bag[0] / 2).floor();`, or `.round()` or `.ceil()`.
-multiply_divide_mistakes.vr, line 11: `s.count` is an `int`, and `/` always gives a `float`, even between two `int`s, so `s.count /: 2` would make it a `float`. Round it as it's divided: `s.count: (s.count / 2).floor();`, or `.round()` or `.ceil()`.
-multiply_divide_mistakes.vr, line 13: `*` works on numbers, and `name` is text. To read text as a number, write `name.int()` or `name.float()`.
-multiply_divide_mistakes.vr, line 14: To multiply a value, write `*:`: `x *: 2;`.
-multiply_divide_mistakes.vr, line 15: To divide a value, write `/:`: `x /: 2;`.
-multiply_divide_mistakes.vr, line 17: `most` is locked: it keeps the value it starts with. To change it, take `lock` off where it's made (line 16).
+multiply_divide_mistakes.cas, line 6: `x` is an `int`, and `/` always gives a `float`, even between two `int`s, so `x /: 2` would make it a `float`. Round it as it's divided: `x: (x / 2).floor();`, or `.round()` or `.ceil()`.
+multiply_divide_mistakes.cas, line 7: `x` is an `int`, but this would make it a `float`. Round it as it's multiplied: `x: (x * 1.5).round();`, or `.floor()` or `.ceil()`.
+multiply_divide_mistakes.cas, line 9: `bag[0]` holds an `int`, and `/` always gives a `float`, even between two `int`s, so `bag[0] /: 2` would make it a `float`. Round it as it's divided: `bag[0]: (bag[0] / 2).floor();`, or `.round()` or `.ceil()`.
+multiply_divide_mistakes.cas, line 11: `s.count` is an `int`, and `/` always gives a `float`, even between two `int`s, so `s.count /: 2` would make it a `float`. Round it as it's divided: `s.count: (s.count / 2).floor();`, or `.round()` or `.ceil()`.
+multiply_divide_mistakes.cas, line 13: `*` works on numbers, and `name` is text. To read text as a number, write `name.int()` or `name.float()`.
+multiply_divide_mistakes.cas, line 14: To multiply a value, write `*:`: `x *: 2;`.
+multiply_divide_mistakes.cas, line 15: To divide a value, write `/:`: `x /: 2;`.
+multiply_divide_mistakes.cas, line 17: `most` is locked: it keeps the value it starts with. To change it, take `lock` off where it's made (line 16).
 Nothing was run.

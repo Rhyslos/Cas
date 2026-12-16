@@ -1,1 +1,1 @@
-stops_nothing_method_value.vr, line 2: rule is nothing, so it can't be called. Give it a method first, or ask before calling it: `is rule != nothing? then { … }`.
+stops_nothing_method_value.cas, line 2: rule is nothing, so it can't be called. Give it a method first, or ask before calling it: `is rule != nothing? then { … }`.

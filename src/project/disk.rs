@@ -1,8 +1,8 @@
 //! A program's files on the disk, found from the project folder.
 //!
-//! The project folder is the nearest folder holding a `main.vr`, from the given file's own
-//! folder upwards; without one, it's the given file's own folder. So `veer check` on a file
-//! deep inside a project (as an editor does) finds the same files `veer run main.vr` would.
+//! The project folder is the nearest folder holding a `main.cas`, from the given file's own
+//! folder upwards; without one, it's the given file's own folder. So `cas check` on a file
+//! deep inside a project (as an editor does) finds the same files `cas run main.cas` would.
 
 use std::path::{Path, PathBuf};
 
@@ -11,14 +11,14 @@ use super::Files;
 /// The most of a project's files looked through when pointing out where a name is made.
 const MOST_FILES: usize = 1000;
 
-/// The project folder for a Veer file, and the file's name from it without `.vr`
+/// The project folder for a Cas file, and the file's name from it without `.cas`
 /// (`enemies/goblin`).
 pub fn project_folder(file: &Path) -> (PathBuf, String) {
     let own = file.parent().map(Path::to_path_buf).unwrap_or_default();
     // Upwards, as the file was named, so names stay as the person wrote them.
     let mut at = Some(own.as_path());
     while let Some(folder) = at {
-        if as_folder(folder).join("main.vr").is_file() {
+        if as_folder(folder).join("main.cas").is_file() {
             let folder = game_folder(folder);
             if let Some(name) = name_from(folder, file) {
                 return (folder.to_path_buf(), name);
@@ -30,7 +30,7 @@ pub fn project_folder(file: &Path) -> (PathBuf, String) {
     if let Ok(real) = std::fs::canonicalize(file).map(|p| PathBuf::from(plain(&p))) {
         let mut at = real.parent();
         while let Some(folder) = at {
-            if folder.join("main.vr").is_file() {
+            if folder.join("main.cas").is_file() {
                 let folder = game_folder(folder);
                 if let Some(name) = name_from(folder, &real) {
                     return (folder.to_path_buf(), name);
@@ -46,15 +46,15 @@ pub fn project_folder(file: &Path) -> (PathBuf, String) {
     (own, stem)
 }
 
-/// The game's folder for a folder holding a `main.vr`: a library's own folder
-/// (`game/libraries/veer-kit`) belongs to the game around it, when that has a `main.vr`, so a
+/// The game's folder for a folder holding a `main.cas`: a library's own folder
+/// (`game/libraries/cas-kit`) belongs to the game around it, when that has a `main.cas`, so a
 /// library's file is named from the game as when the game imports it.
 fn game_folder(folder: &Path) -> &Path {
     let library = folder
         .parent()
         .filter(|p| p.file_name().is_some_and(|n| n == "libraries"));
     match library.and_then(Path::parent) {
-        Some(game) if as_folder(game).join("main.vr").is_file() => game,
+        Some(game) if as_folder(game).join("main.cas").is_file() => game,
         _ => folder,
     }
 }
@@ -84,7 +84,7 @@ fn as_folder(folder: &Path) -> &Path {
     }
 }
 
-/// `file`'s name from `folder`, with `/` between folders and without `.vr`.
+/// `file`'s name from `folder`, with `/` between folders and without `.cas`.
 fn name_from(folder: &Path, file: &Path) -> Option<String> {
     let rest = file.strip_prefix(folder).ok()?;
     let parts: Vec<String> = rest
@@ -92,7 +92,7 @@ fn name_from(folder: &Path, file: &Path) -> Option<String> {
         .map(|c| c.as_os_str().to_string_lossy().into_owned())
         .collect();
     let joined = parts.join("/");
-    Some(joined.strip_suffix(".vr").unwrap_or(&joined).to_string())
+    Some(joined.strip_suffix(".cas").unwrap_or(&joined).to_string())
 }
 
 /// The files of a project on the disk.
@@ -107,7 +107,7 @@ impl Disk {
         for part in name.split('/') {
             path.push(part);
         }
-        path.set_extension("vr");
+        path.set_extension("cas");
         path
     }
 }
@@ -158,7 +158,7 @@ impl Files for Disk {
                     if !skip {
                         folders.push(path);
                     }
-                } else if path.extension().is_some_and(|e| e == "vr") {
+                } else if path.extension().is_some_and(|e| e == "cas") {
                     if let Some(name) = name_from(as_folder(&self.folder), &path) {
                         found.push(name);
                     }
@@ -171,7 +171,7 @@ impl Files for Disk {
 }
 
 /// A project's files on the disk, with some given in their place: an editor's files not saved
-/// yet, each named as the editor names it (its name as Veer shows it, its full path, or any
+/// yet, each named as the editor names it (its name as Cas shows it, its full path, or any
 /// path to it).
 pub struct Edited {
     pub disk: Disk,

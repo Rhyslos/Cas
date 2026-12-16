@@ -6,9 +6,9 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use veer::host::{Hosted, Options};
-use veer::mlua::{Function, Lua, Table};
-use veer::project::{translate_hosted, Host, InMemory};
+use cas::host::{Hosted, Options};
+use cas::mlua::{Function, Lua, Table};
+use cas::project::{translate_hosted, Host, InMemory};
 
 /// A library whose methods the host fills in, each giving back a value made with a helper.
 const LIBRARY: &str = "\
@@ -108,9 +108,9 @@ struct Game {
 }
 
 /// The plain message of an error from Luau.
-fn message(error: veer::mlua::Error) -> String {
+fn message(error: cas::mlua::Error) -> String {
     let text = match error {
-        veer::mlua::Error::RuntimeError(text) => text,
+        cas::mlua::Error::RuntimeError(text) => text,
         other => other.to_string(),
     };
     text.split("\nstack traceback:").next().unwrap().to_string()
@@ -123,7 +123,7 @@ fn start() -> Game {
         library: "game".to_string(),
         fields: vec![("entity".to_string(), "Entity".to_string())],
     };
-    let built = translate_hosted("main.vr", "main", GAME, &mut files, false, &host);
+    let built = translate_hosted("main.cas", "main", GAME, &mut files, false, &host);
     let program = built.result.unwrap_or_else(|m| {
         panic!(
             "mistakes: {:?}",
@@ -163,9 +163,9 @@ fn a_hosts_calls_give_back_values_made_with_the_helpers() {
     );
 }
 
-/// What each helper gives, read straight in Luau: its Veer type and its parts.
+/// What each helper gives, read straight in Luau: its Cas type and its parts.
 #[test]
-fn each_helper_makes_veers_own_value() {
+fn each_helper_makes_cas_own_value() {
     let game = start();
     let shown: String = game
         .hosted
@@ -173,7 +173,7 @@ fn each_helper_makes_veers_own_value() {
         .load(
             r##"
 local V = ...
-local function kind(v) return getmetatable(v).__veer end
+local function kind(v) return getmetatable(v).__cas end
 local v2, v3, r = V.vector2(1, 2), V.vector3(1, 2, 3), V.rotation(10, 20, 30)
 local c, w = V.colour(0.25, 0.5, 0.75), V.web_colour("#ff000080")
 local o = V.option("Mood", "Awake.Alert")
@@ -219,7 +219,7 @@ fn each_helper_refuses_plainly() {
             .hosted
             .lua()
             .load(format!("local V = ... return {case}"))
-            .call::<veer::mlua::Value>(game.hosted.helpers())
+            .call::<cas::mlua::Value>(game.hosted.helpers())
             .expect_err(case);
         let message = message(error);
         out.push_str(&format!("{case}: {message}\n"));
@@ -252,7 +252,7 @@ fn each_helper_refuses_plainly() {
     );
 }
 
-/// `V.colour` is the runtime's own, which Veer's code uses too: its numbers go from 0 to 1.
+/// `V.colour` is the runtime's own, which Cas's code uses too: its numbers go from 0 to 1.
 #[test]
 fn a_colour_outside_0_to_1_is_refused() {
     let game = start();
@@ -260,7 +260,7 @@ fn a_colour_outside_0_to_1_is_refused() {
         .hosted
         .lua()
         .load("local V = ... return V.colour(2, 0, 0)")
-        .call::<veer::mlua::Value>(game.hosted.helpers())
+        .call::<cas::mlua::Value>(game.hosted.helpers())
         .expect_err("refused");
     let error = message(error);
     assert!(
@@ -278,7 +278,7 @@ fn the_older_short_names_still_work() {
         .lua()
         .load(
             "local V = ... local a, b, r = V.v2(1, 2), V.v3(1, 2, 3), V.rot(0, 90, 0) \
-             return getmetatable(a).__veer .. getmetatable(b).__veer .. getmetatable(r).__veer \
+             return getmetatable(a).__cas .. getmetatable(b).__cas .. getmetatable(r).__cas \
              .. tostring(V.states.Mood['Awake.Wary'] == V.option('Mood', 'Awake.Wary'))",
         )
         .call(game.hosted.helpers())
@@ -287,7 +287,7 @@ fn the_older_short_names_still_work() {
 }
 
 #[test]
-fn destroy_takes_a_module_away_as_veers_own_destroy_does() {
+fn destroy_takes_a_module_away_as_cas_own_destroy_does() {
     let game = start();
     let health: Table = game
         .hosted
@@ -295,7 +295,7 @@ fn destroy_takes_a_module_away_as_veers_own_destroy_does() {
         .load("local V = ... return V.attach(\"Health\", {})")
         .call(game.hosted.helpers())
         .unwrap();
-    let module = veer::host::Module(health.clone());
+    let module = cas::host::Module(health.clone());
     assert!(game.hosted.fields().get(&module, "hp").is_ok());
     let destroy: Function = game.hosted.helpers().get("destroy").unwrap();
     destroy.call::<()>(health.clone()).unwrap();

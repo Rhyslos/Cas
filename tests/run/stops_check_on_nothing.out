@@ -1,2 +1,2 @@
 before
-stops_check_on_nothing.vr, line 4: mood is nothing, so `check` has no option to go to. Give it an option first, or ask before the check: `is mood != nothing? then { … }`.
+stops_check_on_nothing.cas, line 4: mood is nothing, so `check` has no option to go to. Give it an option first, or ask before the check: `is mood != nothing? then { … }`.

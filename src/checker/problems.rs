@@ -82,7 +82,7 @@ impl Checker<'_> {
                 t.pos,
                 format!(
                     "There's already a test called \"{}\" (line {}). Give each test its own name, \
-                     saying what it shows, so `veer test` can tell them apart.",
+                     saying what it shows, so `cas test` can tell them apart.",
                     t.name, first.line
                 ),
             );

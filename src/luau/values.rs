@@ -326,7 +326,7 @@ impl Writer {
         self.checked(e, &message)
     }
 
-    /// A value as Veer shows it as text: `3.0` for a float, `nothing` for nothing.
+    /// A value as Cas shows it as text: `3.0` for a float, `nothing` for nothing.
     pub(super) fn text_of(&mut self, e: &Expr) -> String {
         let v = self.value(e);
         match e.ty {

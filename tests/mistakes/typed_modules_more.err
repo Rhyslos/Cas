@@ -1,7 +1,7 @@
-typed_modules_more.vr, line 9: `like` asks what a module really is, and `x` is a `T`, which could be any type, like `int`. Give `T` a limit, so it's always a module: `module Box(T like Card)`.
-typed_modules_more.vr, line 13: What `made` gives back is a `T`, whichever type is given where its module is used, and `3` is an `int`, which might not be one. Only another `T` (or `nothing`) fits: one given to a method as a `T`, or kept in a `T` field or an `Array(T)`.
-typed_modules_more.vr, line 18: `Grow(Array(Array(Array(Array(Array(Array(Array(Array(Array(A…` fills in `Grow` with itself too many times over: a module that takes types can't hold a bigger filling-in of itself, like `Box(T)` holding a `Box(Array(T))`. Give it a type that doesn't grow, like `Grow(T)`.
-typed_modules_more.vr, line 22: The type a module takes goes on the variable, not after `new`: `Box(Bullet) p: new Box;`.
-typed_modules_more.vr, line 24: `s` is text, but `c.made()` is an `int`. To make it text, put it in text: `"{c.made()}"`.
-typed_modules_more.vr, line 25: An assembly can't take a type yet: its parts are made with it, so their types must be known. Write `module House(…)` for a module that takes one, or give the assembly its parts' types.
+typed_modules_more.cas, line 9: `like` asks what a module really is, and `x` is a `T`, which could be any type, like `int`. Give `T` a limit, so it's always a module: `module Box(T like Card)`.
+typed_modules_more.cas, line 13: What `made` gives back is a `T`, whichever type is given where its module is used, and `3` is an `int`, which might not be one. Only another `T` (or `nothing`) fits: one given to a method as a `T`, or kept in a `T` field or an `Array(T)`.
+typed_modules_more.cas, line 18: `Grow(Array(Array(Array(Array(Array(Array(Array(Array(Array(A…` fills in `Grow` with itself too many times over: a module that takes types can't hold a bigger filling-in of itself, like `Box(T)` holding a `Box(Array(T))`. Give it a type that doesn't grow, like `Grow(T)`.
+typed_modules_more.cas, line 22: The type a module takes goes on the variable, not after `new`: `Box(Bullet) p: new Box;`.
+typed_modules_more.cas, line 24: `s` is text, but `c.made()` is an `int`. To make it text, put it in text: `"{c.made()}"`.
+typed_modules_more.cas, line 25: An assembly can't take a type yet: its parts are made with it, so their types must be known. Write `module House(…)` for a module that takes one, or give the assembly its parts' types.
 Nothing was run.

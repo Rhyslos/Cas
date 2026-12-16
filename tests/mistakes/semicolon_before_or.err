@@ -1,5 +1,5 @@
-semicolon_before_or.vr, line 5: `or` carries on the same question, so no `;` goes between the `}` and `or`. Take the `;` out: `} or { … }`.
-semicolon_before_or.vr, line 8: `or` carries on the same question, so no `;` goes between the `}` and `or`. Take the `;` out: `} or { … }`.
-semicolon_before_or.vr, line 11: `error` carries on the same `try`, so no `;` goes between the `}` and `error`. Take the `;` out: `} error (string message) { … }`.
-semicolon_before_or.vr, line 16: `or` carries on the same `wait`, so no `;` goes between the `}` and `or`. Take the `;` out: `wait { … } or after 5;`.
+semicolon_before_or.cas, line 5: `or` carries on the same question, so no `;` goes between the `}` and `or`. Take the `;` out: `} or { … }`.
+semicolon_before_or.cas, line 8: `or` carries on the same question, so no `;` goes between the `}` and `or`. Take the `;` out: `} or { … }`.
+semicolon_before_or.cas, line 11: `error` carries on the same `try`, so no `;` goes between the `}` and `error`. Take the `;` out: `} error (string message) { … }`.
+semicolon_before_or.cas, line 16: `or` carries on the same `wait`, so no `;` goes between the `}` and `or`. Take the `;` out: `wait { … } or after 5;`.
 Nothing was run.

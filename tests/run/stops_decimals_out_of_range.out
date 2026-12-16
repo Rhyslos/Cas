@@ -1,1 +1,1 @@
-stops_decimals_out_of_range.vr, line 1: decimals takes a number of decimals from 0 to 99, not -1. Give it one in that range, like `.decimals(2)`.
+stops_decimals_out_of_range.cas, line 1: decimals takes a number of decimals from 0 to 99, not -1. Give it one in that range, like `.decimals(2)`.

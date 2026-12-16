@@ -530,7 +530,7 @@ impl super::Checker<'_> {
                 format!("`{name}` doesn't take a type, so it's written without brackets: `{name}`.")
             }
             None => format!(
-                "Veer doesn't know the type `{name}`. A module that takes a type is made with \
+                "Cas doesn't know the type `{name}`. A module that takes a type is made with \
                  its type's name in brackets: `module {name}(T) {{ … }}`, then used as `{word}`."
             ),
         }
@@ -653,7 +653,7 @@ impl super::Checker<'_> {
                 } else {
                     let _ = other;
                     Some(format!(
-                        "Veer doesn't know a module or ability called `{limit}`, so `{}` can't \
+                        "Cas doesn't know a module or ability called `{limit}`, so `{}` can't \
                          be limited by it. After `{word}` goes {}: `module {}({} {word} …)`.",
                         p.name,
                         if p.can { "an ability" } else { "a module" },

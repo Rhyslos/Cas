@@ -1,16 +1,16 @@
-statements_from_other_languages.vr, line 2: Veer has no `else`: after a question's `}`, write `or { … }` for when every question said no, or `or is … ? then { … }` to ask another: `is hp > 5? then { … } or { … }`.
-statements_from_other_languages.vr, line 3: Veer has no `elif`: after a question's `}`, ask another with `or is`: `is hp > 5? then { … } or is hp > 0? then { … }`.
-statements_from_other_languages.vr, line 4: Veer has no `switch`: `check` goes through a state's options, with a `when` for each: `check mood { when Calm { … } when Angry { … } }`. For other values, ask with `is … ? then { … } or is … ? then { … }`.
-statements_from_other_languages.vr, line 5: Veer has no `match`: `check` goes through a state's options, with a `when` for each: `check mood { when Calm { … } when Angry { … } }`. For other values, ask with `is … ? then { … } or is … ? then { … }`.
-statements_from_other_languages.vr, line 6: Veer has no `case`: inside a `check`, each option gets a `when`: `check mood { when Calm { … } when Angry { … } }`.
-statements_from_other_languages.vr, line 7: Veer has no `===`: `==` already asks whether two values are exactly the same: `is lives == 0? then { … }`.
-statements_from_other_languages.vr, line 8: Veer has no `!==`: `!=` already asks whether two values are different: `is lives != 0? then { … }`.
-statements_from_other_languages.vr, line 9: Questions are joined with `&&` (both) and `||` (either), not `and`: `is hp > 0 && alive? then { … }`.
-statements_from_other_languages.vr, line 10: Questions are joined with `&&` (both) and `||` (either), not `or`: `is hp > 0 && alive? then { … }`.
-statements_from_other_languages.vr, line 11: Veer has no `++`: to add 1, write `x +: 1;`.
-statements_from_other_languages.vr, line 12: Veer has no `catch`: the block after `try` is `error`: `try { … } error (string message) { print(message); }`.
-statements_from_other_languages.vr, line 13: Veer has no `throw`. To stop with a problem of your own when something must be true, write `assert`: `assert hp >= 0, "hp went below 0";`.
-statements_from_other_languages.vr, line 14: The type of what's inside goes in brackets after `Array`: `Array(int) scores: …;`.
-statements_from_other_languages.vr, line 15: The type of what's inside goes in brackets after `Array`: `Array(string) names: …;`.
-statements_from_other_languages.vr, line 16: `private` goes in front of a module's field or method, to keep it to the module's own code: `private int rage: 0;` inside the module. Take it out here: anything else is its file's own already, and only `export` shares it with other files.
+statements_from_other_languages.cas, line 2: Cas has no `else`: after a question's `}`, write `or { … }` for when every question said no, or `or is … ? then { … }` to ask another: `is hp > 5? then { … } or { … }`.
+statements_from_other_languages.cas, line 3: Cas has no `elif`: after a question's `}`, ask another with `or is`: `is hp > 5? then { … } or is hp > 0? then { … }`.
+statements_from_other_languages.cas, line 4: Cas has no `switch`: `check` goes through a state's options, with a `when` for each: `check mood { when Calm { … } when Angry { … } }`. For other values, ask with `is … ? then { … } or is … ? then { … }`.
+statements_from_other_languages.cas, line 5: Cas has no `match`: `check` goes through a state's options, with a `when` for each: `check mood { when Calm { … } when Angry { … } }`. For other values, ask with `is … ? then { … } or is … ? then { … }`.
+statements_from_other_languages.cas, line 6: Cas has no `case`: inside a `check`, each option gets a `when`: `check mood { when Calm { … } when Angry { … } }`.
+statements_from_other_languages.cas, line 7: Cas has no `===`: `==` already asks whether two values are exactly the same: `is lives == 0? then { … }`.
+statements_from_other_languages.cas, line 8: Cas has no `!==`: `!=` already asks whether two values are different: `is lives != 0? then { … }`.
+statements_from_other_languages.cas, line 9: Questions are joined with `&&` (both) and `||` (either), not `and`: `is hp > 0 && alive? then { … }`.
+statements_from_other_languages.cas, line 10: Questions are joined with `&&` (both) and `||` (either), not `or`: `is hp > 0 && alive? then { … }`.
+statements_from_other_languages.cas, line 11: Cas has no `++`: to add 1, write `x +: 1;`.
+statements_from_other_languages.cas, line 12: Cas has no `catch`: the block after `try` is `error`: `try { … } error (string message) { print(message); }`.
+statements_from_other_languages.cas, line 13: Cas has no `throw`. To stop with a problem of your own when something must be true, write `assert`: `assert hp >= 0, "hp went below 0";`.
+statements_from_other_languages.cas, line 14: The type of what's inside goes in brackets after `Array`: `Array(int) scores: …;`.
+statements_from_other_languages.cas, line 15: The type of what's inside goes in brackets after `Array`: `Array(string) names: …;`.
+statements_from_other_languages.cas, line 16: `private` goes in front of a module's field or method, to keep it to the module's own code: `private int rage: 0;` inside the module. Take it out here: anything else is its file's own already, and only `export` shares it with other files.
 Nothing was run.

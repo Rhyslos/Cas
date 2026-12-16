@@ -1,10 +1,10 @@
-//! `veer info`: what every name in a program is, for an editor such as Ledger.
+//! `cas info`: what every name in a program is, for an editor such as Ledger.
 //!
 //! For the file given, and every file it imports, it lists each name defined (variables,
 //! fields, methods, their values, modules, abilities, states and their options, data blocks
-//! and their values, events), with its type as Veer writes it and where it can be seen; every place a
+//! and their values, events), with its type as Cas writes it and where it can be seen; every place a
 //! name is used, pointing at its definition; what follows a `.` after each module, data block
-//! and state; and Veer's ready-made tools by type. It works even when the program has
+//! and state; and Cas's ready-made tools by type. It works even when the program has
 //! mistakes, giving everything it could work out and the mistakes beside it.
 //!
 //! An editor uses it to jump to a definition, show a value's type, rename every use of a name,
@@ -29,7 +29,7 @@ pub use gather::Visible;
 /// can be added without it.
 pub const FORMAT: u32 = 1;
 
-/// Everything `veer info` says about a program.
+/// Everything `cas info` says about a program.
 pub struct Info {
     /// Each file's name as shown, by its number; the first is the one given.
     pub files: Vec<String>,
@@ -82,7 +82,7 @@ pub struct Definition {
     /// `variable`, `parameter`, `field`, `method`, `event`, `module`, `assembly`, `ability`,
     /// `state`, `option`, `data` or `value` (a data block's).
     pub kind: &'static str,
-    /// Its type as Veer writes it: `Array(int)`, `method int(int a, int b)`, `Mood` for one of
+    /// Its type as Cas writes it: `Array(int)`, `method int(int a, int b)`, `Mood` for one of
     /// `Mood`'s options, `event(int damage)`, or the kind itself for modules, states and data.
     pub ty: String,
     /// Where its name is written.
@@ -132,7 +132,7 @@ pub struct Member {
     pub name: String,
     pub kind: &'static str,
     pub ty: String,
-    /// Its definition, or none for what Veer keeps by itself (`state`, `stateTime`,
+    /// Its definition, or none for what Cas keeps by itself (`state`, `stateTime`,
     /// `stateOrigin`).
     pub definition: Option<usize>,
     /// The module (or data block, or state) it's written in: another one for a member a module
@@ -205,7 +205,7 @@ pub fn as_json(info: &Info) -> String {
     let file = |n: usize| text(info.files.get(n).map_or("", String::as_str));
     let mut out = String::with_capacity(256 + info.definitions.len() * 200 + info.uses.len() * 80);
     let _ = writeln!(out, "{{\n  \"format\": {FORMAT},");
-    let _ = writeln!(out, "  \"veer\": {},", text(crate::VERSION));
+    let _ = writeln!(out, "  \"cas\": {},", text(crate::VERSION));
     let _ = writeln!(out, "  \"file\": {},", file(0));
     let names: Vec<String> = info.files.iter().map(|f| text(f)).collect();
     let _ = writeln!(out, "  \"files\": [{}],", names.join(", "));
@@ -387,7 +387,7 @@ pub fn as_json(info: &Info) -> String {
         );
     }
     out.push_str("\n  ],\n");
-    // Veer's own words, for an editor's colours and its renaming: those kept everywhere, and
+    // Cas's own words, for an editor's colours and its renaming: those kept everywhere, and
     // those with a job in only one place, which are names everywhere else (decision 165).
     let listed = |words: &mut dyn Iterator<Item = &&str>| {
         words.map(|w| text(w)).collect::<Vec<_>>().join(", ")
@@ -396,7 +396,7 @@ pub fn as_json(info: &Info) -> String {
         out,
         "  \"words\": {{\"kept\": [{}], \"inPlace\": [{}]}}\n}}\n",
         listed(
-            &mut crate::words::VEER_WORDS
+            &mut crate::words::CAS_WORDS
                 .iter()
                 .filter(|w| crate::words::is_reserved(w))
         ),

@@ -1,39 +1,39 @@
-game_extras_mistakes.vr, line 1: A generator of your own starts from a seed, a whole number, and `4.5` is a `float`. Give it a whole number: `Random dice: 42;`, or round it: `Random dice: (4.5).round();`.
-game_extras_mistakes.vr, line 3: A generator of your own gets its seed when it's made, so it has no `.seed()`. To start it again from a seed, give it a new one: `fine: 42;`.
-game_extras_mistakes.vr, line 4: A `Random` has no tool called `.roll()`. Its tools are `int`, `float`, `range`, `chance`, `pick`, `weighted`, `direction`, `insideCircle` and `insideSphere`, as in `fine.int(1, 6)`.
-game_extras_mistakes.vr, line 5: A spring catches up in a number of seconds, and `-1` is below 0. Give it 0 or more: `Spring cam: 0.3;`.
-game_extras_mistakes.vr, line 7: A spring follows a number or a vector, and `"a"` is text. Give it one: `at: ok.follow(at, target, delta);`.
-game_extras_mistakes.vr, line 8: `.follow()` takes where the value is now, where it's going, and the seconds since the last frame: `at: ok.follow(at, target, delta);`.
-game_extras_mistakes.vr, line 9: A `Spring` has no `.jump()`: its tools are `follow()`, which moves a value smoothly towards a target, as in `at: ok.follow(at, target, delta);`, and `reset()`, which stops it where it is.
-game_extras_mistakes.vr, line 11: A tween that slides `forever` never arrives, so `await` would wait for ever. Leave out `await` and let it slide alongside: `tween x: … forever;`, or give it a count: `repeat 3`.
-game_extras_mistakes.vr, line 12: A tween over 0 seconds can't slide `forever`: it would go round without end in no time at all. Give it some seconds: `over 0.5`.
-game_extras_mistakes.vr, line 13: `repeat` says how many times the tween slides in all, so it needs 1 or more, and it's 0. To slide it for good, write `forever`.
-game_extras_mistakes.vr, line 14: How many times a tween slides is an `int`, but `1.5` is a `float`. Round it first: `.round()`, `.floor()` or `.ceil()`.
-game_extras_mistakes.vr, line 15: A tween that slides there and back is written `back and forth`: `tween bob.y: 1 over 0.8 back and forth forever;`.
-game_extras_mistakes.vr, line 16: A tween's parts go in this order: `over`, then `ease`, then `back and forth`, then `repeat` or `forever`: `tween bob.y: 1 over 0.8 ease Ease.InOut back and forth forever;`.
-game_extras_mistakes.vr, line 18: A `Tween` has no `.left()`: its tools are `stop()` and `done()`, as in `t.stop()`.
-game_extras_mistakes.vr, line 20: `.rotated()` turns a `Vector2` by some degrees, and `v` is a `Vector3`, which can turn about three ways. To face a `Vector3` along a turn, use a `Rotation`: `Rotation turn: [0, 90, 0];` then `turn.forward()`.
-game_extras_mistakes.vr, line 22: The value in `.reflect()` is a `Vector2`, but `v` is a `Vector3`.
-game_extras_mistakes.vr, line 24: A colour's parts can be read but not set one by one. Give it a whole new colour: `c: [c.r, 0.5, c.b];`.
-game_extras_mistakes.vr, line 25: A colour's parts can be read but not set one by one. To change how see-through it is, give it the same colour with a new `a`: `c: c.withAlpha(0.5);`.
-game_extras_mistakes.vr, line 26: A colour's parts can't slide one by one. Slide the whole colour instead: `tween c: c.withAlpha(0) over 1;`, or `tween c: [1, 0.5, 0] over 1;`.
-game_extras_mistakes.vr, line 27: Veer has no tool called `.brightness()` for colours. A colour has `.lerp(other, t)`, a colour between two, and `.withAlpha(a)`, the same colour as see-through as `a` says: `c.withAlpha(0.5)`. Its parts `r`, `g`, `b` and `a` are read without brackets.
-game_extras_mistakes.vr, line 28: `Maths.bezier()` bends a path between numbers or vectors, and `"a"` is text. Give it numbers or vectors: `Maths.bezier(start, bend, end, t)`, or with two bends, `Maths.bezier(start, bendA, bendB, end, t)`.
-game_extras_mistakes.vr, line 29: There's no `Ease.Outt`. `Ease` has the ways to slide, each a tool too: `Linear`, `In`, `Out`, `InOut`, `Bounce`, `Elastic` and `Back`.
-game_extras_mistakes.vr, line 30: `Vector2` has no `forward`: it has the directions `up`, `down`, `left` and `right`.
-game_extras_mistakes.vr, line 32: `.shuffle()` can take a generator of your own, a `Random`, and `3` is an `int`. Make one with a seed: `Random dice: 42;`, then `list.shuffle(dice)`.
-game_extras_mistakes.vr, line 33: `Random.range()` takes 2 values, as in `Random.range(2.5, 7.5)`.
-game_extras_mistakes.vr, line 34: `n` is an `int`, but `Random.range(…)` is a `float`. Round it first: `.round()`, `.floor()` or `.ceil()`.
-game_extras_mistakes.vr, line 35: `Colour.fromHSV()` takes 3 values, as in `Colour.fromHSV(120, 1, 1)`.
-game_extras_mistakes.vr, line 36: A plain `Array` holds values, and `ok` is a `Spring`, which keeps time. Keep it in an array of its own type, like `Array(Spring) kept: [ … ];`.
-game_extras_mistakes.vr, line 38: A data block holds plain values, and a `Random` is a generator that moves on with every number it gives: it's shared, not copied. Keep it in a module's field instead: `Random dice: 42;`.
-game_extras_mistakes.vr, line 40: `ok` can't be saved: a save holds values, never what's happening, so a `Spring` can't go in one. Save the values the game needs to pick up again instead, like the seconds left.
-game_extras_mistakes.vr, line 41: `t` can't be saved: a save holds values, never what's happening, so a `Tween` can't go in one. Save the values the game needs to pick up again instead, like the seconds left.
-game_extras_mistakes.vr, line 43: `await tween …` is a statement on its own line, and gives no value: `await tween hp: 0 over 2;`.
-game_extras_mistakes.vr, line 44: `Ease.Out()` takes one value, as in `Ease.Out(0.5)`.
-game_extras_mistakes.vr, line 45: `Vector3.down` is a value, used without brackets: `Vector3.down`.
-game_extras_mistakes.vr, line 46: `Maths.bezier()` takes the start, one or two bends, the end, and how far along from 0 to 1: `Maths.bezier(start, bend, end, t)`, or with two bends, `Maths.bezier(start, bendA, bendB, end, t)`.
-game_extras_mistakes.vr, line 47: `all` waits for tasks, and `ok` is a `Spring`. Give it a `Task`, or a call to an `async` method: `await all(gate.open(), door.open());`.
-game_extras_mistakes.vr, line 48: `notTween` is a `Tween`, and `3` is an `int`: a `Tween` is made by a tween: `Tween t: tween x: 3 over 1;`.
-game_extras_mistakes.vr, line 49: `fromText` is a `Random`, and `"seed"` is text: a `Random` is made from a seed, a whole number: `Random dice: 42;`.
+game_extras_mistakes.cas, line 1: A generator of your own starts from a seed, a whole number, and `4.5` is a `float`. Give it a whole number: `Random dice: 42;`, or round it: `Random dice: (4.5).round();`.
+game_extras_mistakes.cas, line 3: A generator of your own gets its seed when it's made, so it has no `.seed()`. To start it again from a seed, give it a new one: `fine: 42;`.
+game_extras_mistakes.cas, line 4: A `Random` has no tool called `.roll()`. Its tools are `int`, `float`, `range`, `chance`, `pick`, `weighted`, `direction`, `insideCircle` and `insideSphere`, as in `fine.int(1, 6)`.
+game_extras_mistakes.cas, line 5: A spring catches up in a number of seconds, and `-1` is below 0. Give it 0 or more: `Spring cam: 0.3;`.
+game_extras_mistakes.cas, line 7: A spring follows a number or a vector, and `"a"` is text. Give it one: `at: ok.follow(at, target, delta);`.
+game_extras_mistakes.cas, line 8: `.follow()` takes where the value is now, where it's going, and the seconds since the last frame: `at: ok.follow(at, target, delta);`.
+game_extras_mistakes.cas, line 9: A `Spring` has no `.jump()`: its tools are `follow()`, which moves a value smoothly towards a target, as in `at: ok.follow(at, target, delta);`, and `reset()`, which stops it where it is.
+game_extras_mistakes.cas, line 11: A tween that slides `forever` never arrives, so `await` would wait for ever. Leave out `await` and let it slide alongside: `tween x: … forever;`, or give it a count: `repeat 3`.
+game_extras_mistakes.cas, line 12: A tween over 0 seconds can't slide `forever`: it would go round without end in no time at all. Give it some seconds: `over 0.5`.
+game_extras_mistakes.cas, line 13: `repeat` says how many times the tween slides in all, so it needs 1 or more, and it's 0. To slide it for good, write `forever`.
+game_extras_mistakes.cas, line 14: How many times a tween slides is an `int`, but `1.5` is a `float`. Round it first: `.round()`, `.floor()` or `.ceil()`.
+game_extras_mistakes.cas, line 15: A tween that slides there and back is written `back and forth`: `tween bob.y: 1 over 0.8 back and forth forever;`.
+game_extras_mistakes.cas, line 16: A tween's parts go in this order: `over`, then `ease`, then `back and forth`, then `repeat` or `forever`: `tween bob.y: 1 over 0.8 ease Ease.InOut back and forth forever;`.
+game_extras_mistakes.cas, line 18: A `Tween` has no `.left()`: its tools are `stop()` and `done()`, as in `t.stop()`.
+game_extras_mistakes.cas, line 20: `.rotated()` turns a `Vector2` by some degrees, and `v` is a `Vector3`, which can turn about three ways. To face a `Vector3` along a turn, use a `Rotation`: `Rotation turn: [0, 90, 0];` then `turn.forward()`.
+game_extras_mistakes.cas, line 22: The value in `.reflect()` is a `Vector2`, but `v` is a `Vector3`.
+game_extras_mistakes.cas, line 24: A colour's parts can be read but not set one by one. Give it a whole new colour: `c: [c.r, 0.5, c.b];`.
+game_extras_mistakes.cas, line 25: A colour's parts can be read but not set one by one. To change how see-through it is, give it the same colour with a new `a`: `c: c.withAlpha(0.5);`.
+game_extras_mistakes.cas, line 26: A colour's parts can't slide one by one. Slide the whole colour instead: `tween c: c.withAlpha(0) over 1;`, or `tween c: [1, 0.5, 0] over 1;`.
+game_extras_mistakes.cas, line 27: Cas has no tool called `.brightness()` for colours. A colour has `.lerp(other, t)`, a colour between two, and `.withAlpha(a)`, the same colour as see-through as `a` says: `c.withAlpha(0.5)`. Its parts `r`, `g`, `b` and `a` are read without brackets.
+game_extras_mistakes.cas, line 28: `Maths.bezier()` bends a path between numbers or vectors, and `"a"` is text. Give it numbers or vectors: `Maths.bezier(start, bend, end, t)`, or with two bends, `Maths.bezier(start, bendA, bendB, end, t)`.
+game_extras_mistakes.cas, line 29: There's no `Ease.Outt`. `Ease` has the ways to slide, each a tool too: `Linear`, `In`, `Out`, `InOut`, `Bounce`, `Elastic` and `Back`.
+game_extras_mistakes.cas, line 30: `Vector2` has no `forward`: it has the directions `up`, `down`, `left` and `right`.
+game_extras_mistakes.cas, line 32: `.shuffle()` can take a generator of your own, a `Random`, and `3` is an `int`. Make one with a seed: `Random dice: 42;`, then `list.shuffle(dice)`.
+game_extras_mistakes.cas, line 33: `Random.range()` takes 2 values, as in `Random.range(2.5, 7.5)`.
+game_extras_mistakes.cas, line 34: `n` is an `int`, but `Random.range(…)` is a `float`. Round it first: `.round()`, `.floor()` or `.ceil()`.
+game_extras_mistakes.cas, line 35: `Colour.fromHSV()` takes 3 values, as in `Colour.fromHSV(120, 1, 1)`.
+game_extras_mistakes.cas, line 36: A plain `Array` holds values, and `ok` is a `Spring`, which keeps time. Keep it in an array of its own type, like `Array(Spring) kept: [ … ];`.
+game_extras_mistakes.cas, line 38: A data block holds plain values, and a `Random` is a generator that moves on with every number it gives: it's shared, not copied. Keep it in a module's field instead: `Random dice: 42;`.
+game_extras_mistakes.cas, line 40: `ok` can't be saved: a save holds values, never what's happening, so a `Spring` can't go in one. Save the values the game needs to pick up again instead, like the seconds left.
+game_extras_mistakes.cas, line 41: `t` can't be saved: a save holds values, never what's happening, so a `Tween` can't go in one. Save the values the game needs to pick up again instead, like the seconds left.
+game_extras_mistakes.cas, line 43: `await tween …` is a statement on its own line, and gives no value: `await tween hp: 0 over 2;`.
+game_extras_mistakes.cas, line 44: `Ease.Out()` takes one value, as in `Ease.Out(0.5)`.
+game_extras_mistakes.cas, line 45: `Vector3.down` is a value, used without brackets: `Vector3.down`.
+game_extras_mistakes.cas, line 46: `Maths.bezier()` takes the start, one or two bends, the end, and how far along from 0 to 1: `Maths.bezier(start, bend, end, t)`, or with two bends, `Maths.bezier(start, bendA, bendB, end, t)`.
+game_extras_mistakes.cas, line 47: `all` waits for tasks, and `ok` is a `Spring`. Give it a `Task`, or a call to an `async` method: `await all(gate.open(), door.open());`.
+game_extras_mistakes.cas, line 48: `notTween` is a `Tween`, and `3` is an `int`: a `Tween` is made by a tween: `Tween t: tween x: 3 over 1;`.
+game_extras_mistakes.cas, line 49: `fromText` is a `Random`, and `"seed"` is text: a `Random` is made from a seed, a whole number: `Random dice: 42;`.
 Nothing was run.

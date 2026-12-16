@@ -1,0 +1,24 @@
+-- Hints for a Properties panel: a range, a tip and a group (decision 163). Cas only checks
+-- them; it never keeps a value inside its range.
+module Hero {
+    group "Movement";
+    float speed: 5 (0..10, "How fast it walks");
+    int jumps: 1 (0..3);
+    group "Looks";
+    string name: "Ada" ("Shown above its head");
+    Colour tint: [1, 0.5, 0] ("Its cape");
+    int hp: maxHp() (0..100);
+    bigInt gold: 0 (0..99999999999999999999, "Saved up");
+    float lean: -0.5 (-1.5..1.5);
+
+    method int maxHp() {
+        return 50;
+    }
+}
+
+Hero h: new Hero;
+print(h);
+h.speed: 50;
+h.jumps -: 4;
+print(h.speed, h.jumps);
+end

@@ -1,11 +1,11 @@
 //! Very long and very deep programs: sums of thousands of values, text joined from thousands of
-//! pieces, values and blocks nested right up to the most Veer allows, and past it. Each long
+//! pieces, values and blocks nested right up to the most Cas allows, and past it. Each long
 //! one must run and print the right answer; each one past the most must be pointed out with a
 //! plain mistake, never crash the translator. The programs are made here rather than kept as
 //! files, since they're thousands of values long.
 
-use veer::parser::{MOST_JOINED, MOST_NESTED};
-use veer::run::{run, Clock, Stop};
+use cas::parser::{MOST_JOINED, MOST_NESTED};
+use cas::run::{run, Clock, Stop};
 
 /// What a program prints, or its mistakes and problems as text.
 fn output(source: &str) -> String {
@@ -272,7 +272,7 @@ fn too_long_is_a_plain_mistake() {
 #[test]
 fn the_most_joined_runs_on_a_small_thread() {
     // The translator makes its own room, so even a thread with little (like a Windows
-    // program's first thread, 1 MB) can translate the longest statement Veer reads.
+    // program's first thread, 1 MB) can translate the longest statement Cas reads.
     let long = joined("a", " + ", MOST_JOINED); // the most values one statement joins
     let source = format!("int a: 1;\nint x: {long};\nprint(x);\nend");
     let deep = format!(
@@ -283,9 +283,9 @@ fn the_most_joined_runs_on_a_small_thread() {
     std::thread::Builder::new()
         .stack_size(512 * 1024)
         .spawn(move || {
-            assert!(veer::translate(&source).is_ok());
-            assert!(veer::translate(&deep).is_ok());
-            assert!(!veer::check(&format!("int x: {}1;\nend", "(".repeat(100_000))).is_empty());
+            assert!(cas::translate(&source).is_ok());
+            assert!(cas::translate(&deep).is_ok());
+            assert!(!cas::check(&format!("int x: {}1;\nend", "(".repeat(100_000))).is_empty());
         })
         .expect("a thread")
         .join()
@@ -294,9 +294,9 @@ fn the_most_joined_runs_on_a_small_thread() {
 
 #[test]
 fn a_deep_file_nearby_never_stops_another_files_check() {
-    // Veer reads the project's other files to say where an unknown name is made; one nested
+    // Cas reads the project's other files to say where an unknown name is made; one nested
     // far too deep must not stop that.
-    let mut files = veer::project::InMemory::default();
+    let mut files = cas::project::InMemory::default();
     files.files.insert(
         "deep".to_string(),
         format!(
@@ -310,7 +310,7 @@ fn a_deep_file_nearby_never_stops_another_files_check() {
     );
     let main = "print(helper);\nend";
     files.files.insert("main".to_string(), main.to_string());
-    let built = veer::project::translate("main.vr", "main", main, &mut files, false);
+    let built = cas::project::translate("main.cas", "main", main, &mut files, false);
     let mistakes = built.result.err().expect("helper isn't imported");
     assert_eq!(mistakes.len(), 1);
     assert!(

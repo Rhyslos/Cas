@@ -1,2 +1,2 @@
-strict_mistakes.vr, line 2: `strict;` goes at the very top of `main.vr`, before anything else, imports too, so it's seen at once. Move it up to the first line.
+strict_mistakes.cas, line 2: `strict;` goes at the very top of `main.cas`, before anything else, imports too, so it's seen at once. Move it up to the first line.
 Nothing was run.

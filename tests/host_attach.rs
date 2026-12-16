@@ -6,10 +6,10 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use veer::host::{Hosted, Module, Options, Value};
-use veer::mlua::{Lua, Table};
-use veer::project::{translate_hosted, Host, InMemory};
-use veer::run::Stop;
+use cas::host::{Hosted, Module, Options, Value};
+use cas::mlua::{Lua, Table};
+use cas::project::{translate_hosted, Host, InMemory};
+use cas::run::Stop;
 
 const LIBRARY: &str =
     "export module Entity {\n    \n        Vector2 position: [0, 0];\n    \n}\nend\n";
@@ -109,7 +109,7 @@ impl Game {
     fn start() -> Game {
         let mut files = InMemory::default();
         files.files.insert("game".to_string(), LIBRARY.to_string());
-        let built = translate_hosted("main.vr", "main", GAME, &mut files, false, &host());
+        let built = translate_hosted("main.cas", "main", GAME, &mut files, false, &host());
         let program = built.result.unwrap_or_else(|m| {
             panic!(
                 "mistakes: {:?}",
@@ -271,7 +271,7 @@ fn every_kind_of_value_is_given_before_init_runs() {
         .attach_with("Goblin", game.entity(0.0), &[])
         .unwrap();
     assert!(game.take_printed().starts_with("init 10 5 1.5 false Grub"));
-    let later: veer::mlua::Function = goblin2.table().get("v_later").unwrap();
+    let later: cas::mlua::Function = goblin2.table().get("v_later").unwrap();
     assert_eq!(
         later.call::<String>(goblin2.table().clone()).unwrap(),
         "later 10"

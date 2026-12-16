@@ -1,15 +1,15 @@
-//! Reading and writing a module's fields from a host, by name, with Veer's types
+//! Reading and writing a module's fields from a host, by name, with Cas's types
 //! (docs/host-api.md): every type, every refusal's message, saving a module and loading it
 //! back, and random values that must never corrupt anything. The program is
-//! `tests/host/goblin.vr`.
+//! `tests/host/goblin.cas`.
 
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use veer::host::{Hosted, Module, Options, Refused, Snapshot, Value};
-use veer::luau::Editing;
-use veer::mlua::{Lua, Table};
-use veer::project::{translate_for_editor, InMemory};
+use cas::host::{Hosted, Module, Options, Refused, Snapshot, Value};
+use cas::luau::Editing;
+use cas::mlua::{Lua, Table};
+use cas::project::{translate_for_editor, InMemory};
 
 /// The program, started, with what it prints so far.
 struct Game {
@@ -23,7 +23,7 @@ fn start(source: &str) -> Game {
         debug: None,
         reload: false,
     };
-    let built = translate_for_editor("goblin.vr", "main", source, &mut files, &editing);
+    let built = translate_for_editor("goblin.cas", "main", source, &mut files, &editing);
     let program = built.result.unwrap_or_else(|m| {
         panic!(
             "mistakes: {:?}",
@@ -42,7 +42,11 @@ fn start(source: &str) -> Game {
 }
 
 fn goblin_source() -> String {
-    std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/host/goblin.vr")).unwrap()
+    std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/host/goblin.cas"
+    ))
+    .unwrap()
 }
 
 impl Game {
@@ -66,7 +70,7 @@ impl Game {
     /// What `g.show()` prints now.
     fn shown(&self, m: &Module) -> String {
         self.printed.borrow_mut().clear();
-        let show: veer::mlua::Function = m.table().get("v_show").unwrap();
+        let show: cas::mlua::Function = m.table().get("v_show").unwrap();
         show.call::<()>(m.table().clone()).unwrap();
         self.printed.borrow().clone()
     }
@@ -245,7 +249,7 @@ fn every_type_can_be_written_and_read_back() {
             "{name}"
         );
     }
-    // An int goes where a float or a bigInt goes, as in Veer.
+    // An int goes where a float or a bigInt goes, as in Cas.
     game.set(&g, "speed", Value::Int(2)).unwrap();
     assert_eq!(
         game.hosted.fields().get(&g, "speed").unwrap(),
@@ -392,7 +396,7 @@ fn every_refusal_says_why_and_how_to_put_it_right() {
     ))
     .unwrap_or_default()
     .replace("\r\n", "\n");
-    if std::env::var_os("VEER_BLESS").is_some() {
+    if std::env::var_os("CAS_BLESS").is_some() {
         std::fs::write(
             concat!(env!("CARGO_MANIFEST_DIR"), "/tests/host/refusals.txt"),
             &out,
@@ -554,7 +558,7 @@ fn statics_destroyed_modules_and_things_that_are_not_modules() {
     let plain = Module(game.hosted.lua().create_table().unwrap());
     assert_eq!(
         fields.get(&plain, "hp").unwrap_err().0,
-        "That isn't a module: a host reads and writes the fields of modules Veer made, like \
+        "That isn't a module: a host reads and writes the fields of modules Cas made, like \
          the one `V.attach` gives back."
     );
     game.hosted
@@ -570,7 +574,7 @@ fn statics_destroyed_modules_and_things_that_are_not_modules() {
 }
 
 #[test]
-fn a_host_in_luau_reads_and_writes_with_veers_own_values() {
+fn a_host_in_luau_reads_and_writes_with_cas_own_values() {
     let (game, g) = Game::goblin();
     let out: String = game
         .hosted
@@ -667,7 +671,7 @@ fn names_two_files_share_are_shown_as_written() {
         debug: None,
         reload: false,
     };
-    let built = translate_for_editor("main.vr", "main", main, &mut files, &editing);
+    let built = translate_for_editor("main.cas", "main", main, &mut files, &editing);
     let program = built.result.unwrap_or_else(|_| panic!("no mistakes"));
     assert!(
         !program.renamed.is_empty(),
@@ -838,7 +842,7 @@ fn random_values_never_corrupt_anything() {
             }
             Err(why) => {
                 assert!(!why.0.is_empty());
-                assert!(!why.0.contains("bug in Veer"), "{why}");
+                assert!(!why.0.contains("bug in Cas"), "{why}");
                 assert_eq!(
                     fields.snapshot(&g).unwrap(),
                     before,
@@ -884,9 +888,9 @@ end
     );
     let fields = game.hosted.fields();
     let list = fields.list(&game.top("h")).unwrap();
-    let hints: Vec<(&str, &veer::host::Hints)> =
+    let hints: Vec<(&str, &cas::host::Hints)> =
         list.iter().map(|f| (f.name.as_str(), &f.hints)).collect();
-    let none = veer::host::Hints::default();
+    let none = cas::host::Hints::default();
     let movement = Some("Movement".to_string());
     let looks = Some("Looks".to_string());
     assert_eq!(
@@ -894,7 +898,7 @@ end
         vec![
             (
                 "speed",
-                &veer::host::Hints {
+                &cas::host::Hints {
                     range: Some((Value::Float(0.0), Value::Float(10.0))),
                     tip: Some("How fast it walks".to_string()),
                     group: movement.clone(),
@@ -902,7 +906,7 @@ end
             ),
             (
                 "jumps",
-                &veer::host::Hints {
+                &cas::host::Hints {
                     range: Some((Value::Int(0), Value::Int(3))),
                     tip: None,
                     group: movement.clone(),
@@ -910,7 +914,7 @@ end
             ),
             (
                 "gold",
-                &veer::host::Hints {
+                &cas::host::Hints {
                     range: Some((
                         Value::BigInt("0".to_string()),
                         Value::BigInt("99999999999999999999".to_string())
@@ -921,7 +925,7 @@ end
             ),
             (
                 "name",
-                &veer::host::Hints {
+                &cas::host::Hints {
                     range: None,
                     tip: Some("Shown above its head".to_string()),
                     group: looks.clone(),
@@ -929,7 +933,7 @@ end
             ),
             (
                 "rage",
-                &veer::host::Hints {
+                &cas::host::Hints {
                     range: Some((Value::Int(-5), Value::Int(5))),
                     tip: None,
                     group: looks.clone(),
@@ -937,7 +941,7 @@ end
             ),
             (
                 "brave",
-                &veer::host::Hints {
+                &cas::host::Hints {
                     range: None,
                     tip: None,
                     group: looks,
@@ -945,7 +949,7 @@ end
             ),
         ]
     );
-    // Veer never clamps to a range: a host may write any number that fits the type.
+    // Cas never clamps to a range: a host may write any number that fits the type.
     fields
         .set(&game.top("h"), "speed", &Value::Float(50.0))
         .unwrap();

@@ -1,2 +1,2 @@
 (left as it is)
-code_after_comment.vr, line 4: `veer format` can't lay out code written after the `]]` of a comment over several lines, so the file was left as it is. Start the code on a new line after the `]]`, then format it again.
+code_after_comment.cas, line 4: `cas format` can't lay out code written after the `]]` of a comment over several lines, so the file was left as it is. Start the code on a new line after the `]]`, then format it again.

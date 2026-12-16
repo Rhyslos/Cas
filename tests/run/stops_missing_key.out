@@ -1,10 +1,10 @@
 nothing 0 1 0
 nothing -1
-stops_missing_key.vr, line 13: `scores` has no key `9`. Use `scores.get(9)` when it might be missing, or `scores.get(9, 0)` for a fallback.
-stops_missing_key.vr, line 17: `prices` has no key `"pear"`. Use `prices.get("pear")` when it might be missing, or `prices.get("pear", 0)` for a fallback.
-stops_missing_key.vr, line 21: `ammo` has no key `Gun.Rifle`. Use `ammo.get(Gun.Rifle)` when it might be missing, or `ammo.get(Gun.Rifle, 0)` for a fallback.
-stops_missing_key.vr, line 26: `scores` has no key `7`. Use `scores.get(i)` when it might be missing, or `scores.get(i, 0)` for a fallback.
-stops_missing_key.vr, line 29: `tiles` has no square at 3, 0: it's 3 wide and 2 high, counted from 0. Use `tiles.get(3, 0)` when it might be outside, or `tiles.get(3, 0, 0)` for a fallback.
+stops_missing_key.cas, line 13: `scores` has no key `9`. Use `scores.get(9)` when it might be missing, or `scores.get(9, 0)` for a fallback.
+stops_missing_key.cas, line 17: `prices` has no key `"pear"`. Use `prices.get("pear")` when it might be missing, or `prices.get("pear", 0)` for a fallback.
+stops_missing_key.cas, line 21: `ammo` has no key `Gun.Rifle`. Use `ammo.get(Gun.Rifle)` when it might be missing, or `ammo.get(Gun.Rifle, 0)` for a fallback.
+stops_missing_key.cas, line 26: `scores` has no key `7`. Use `scores.get(i)` when it might be missing, or `scores.get(i, 0)` for a fallback.
+stops_missing_key.cas, line 29: `tiles` has no square at 3, 0: it's 3 wide and 2 high, counted from 0. Use `tiles.get(3, 0)` when it might be outside, or `tiles.get(3, 0, 0)` for a fallback.
 2 ["sword": 10, "pear": 2]
 nothing 5
 still going

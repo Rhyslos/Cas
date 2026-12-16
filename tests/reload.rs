@@ -1,7 +1,7 @@
-//! Changing a program's code while it runs (`veer run --reload`, and `reload` in
-//! `veer run --debug`), driven as an editor drives it: messages sent on standard input, and
-//! Veer's replies read from standard output (docs/reload-json.md). Each program in
-//! `tests/reload` sits beside `name.after.vr`, the code it's changed to; the new code is sent as
+//! Changing a program's code while it runs (`cas run --reload`, and `reload` in
+//! `cas run --debug`), driven as an editor drives it: messages sent on standard input, and
+//! Cas's replies read from standard output (docs/reload-json.md). Each program in
+//! `tests/reload` sits beside `name.after.cas`, the code it's changed to; the new code is sent as
 //! an unsaved file, so nothing on the disk changes.
 
 use std::io::{BufRead, BufReader, Write};
@@ -10,7 +10,7 @@ use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::mpsc::{channel, Receiver};
 use std::time::Duration;
 
-use veer::debug::json::{parse, text, Json};
+use cas::debug::json::{parse, text, Json};
 
 struct Session {
     child: Child,
@@ -26,19 +26,19 @@ fn tests_folder() -> std::path::PathBuf {
 }
 
 impl Session {
-    /// Starts `veer run` with `options` on a file in `tests`.
+    /// Starts `cas run` with `options` on a file in `tests`.
     fn new(options: &[&str], file: &str) -> Session {
         let mut args = vec!["run"];
         args.extend(options);
         args.push(file);
-        let mut child = Command::new(env!("CARGO_BIN_EXE_veer"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_cas"))
             .args(&args)
             .current_dir(tests_folder())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()
-            .expect("veer runs");
+            .expect("cas runs");
         let stdout = child.stdout.take().unwrap();
         let (send, lines) = channel();
         std::thread::spawn(move || {
@@ -62,7 +62,7 @@ impl Session {
         session
     }
 
-    /// `veer run --reload` on a file in `tests`, started.
+    /// `cas run --reload` on a file in `tests`, started.
     fn reloading(file: &str) -> Session {
         let mut session = Session::new(&["--reload"], file);
         session.send(r#"{"command": "start"}"#);
@@ -80,7 +80,7 @@ impl Session {
         let line = self
             .lines
             .recv_timeout(Duration::from_secs(60))
-            .unwrap_or_else(|_| panic!("Veer said nothing more; heard {:?}", self.heard));
+            .unwrap_or_else(|_| panic!("Cas said nothing more; heard {:?}", self.heard));
         let json = parse(&line).unwrap_or_else(|e| panic!("not JSON ({e}): {line}"));
         if event(&json) == "output" {
             let printed = json.get("text").and_then(Json::text).unwrap();
@@ -167,9 +167,9 @@ fn number(line: &str) -> i64 {
 
 #[test]
 fn a_changed_method_runs_with_the_values_kept() {
-    let mut s = Session::reloading("reload/counter.vr");
+    let mut s = Session::reloading("reload/counter.cas");
     s.printed_until("old", 3);
-    s.reload("reload/counter.vr", "reload/counter.after.vr");
+    s.reload("reload/counter.cas", "reload/counter.after.cas");
     let reloaded = s.until("reloaded");
     assert!(
         has(
@@ -199,9 +199,9 @@ fn a_changed_method_runs_with_the_values_kept() {
 
 #[test]
 fn fields_added_taken_out_and_changed_in_type() {
-    let mut s = Session::reloading("reload/fields.vr");
+    let mut s = Session::reloading("reload/fields.cas");
     s.printed_until("old", 2);
-    s.reload("reload/fields.vr", "reload/fields.after.vr");
+    s.reload("reload/fields.cas", "reload/fields.after.cas");
     let reloaded = s.until("reloaded");
     let changed = messages(&reloaded, "changed");
     assert!(
@@ -242,9 +242,9 @@ fn fields_added_taken_out_and_changed_in_type() {
 
 #[test]
 fn options_taken_out_of_a_state_go_back_to_the_first() {
-    let mut s = Session::reloading("reload/states.vr");
+    let mut s = Session::reloading("reload/states.cas");
     s.printed_until("old", 1);
-    s.reload("reload/states.vr", "reload/states.after.vr");
+    s.reload("reload/states.cas", "reload/states.after.cas");
     let reloaded = s.until("reloaded");
     let reset = messages(&reloaded, "reset");
     assert!(
@@ -272,9 +272,9 @@ fn options_taken_out_of_a_state_go_back_to_the_first() {
 
 #[test]
 fn new_code_with_mistakes_leaves_the_old_code_running() {
-    let mut s = Session::reloading("reload/counter.vr");
+    let mut s = Session::reloading("reload/counter.cas");
     s.printed_until("old", 1);
-    s.reload_text("reload/counter.vr", "int x: \"no\";\nend\n");
+    s.reload_text("reload/counter.cas", "int x: \"no\";\nend\n");
     let mistakes = s.until("reloadMistakes");
     assert_eq!(mistakes.get("id").and_then(Json::count), Some(1));
     let list = mistakes.get("mistakes").and_then(Json::list).unwrap();
@@ -296,9 +296,9 @@ fn new_code_with_mistakes_leaves_the_old_code_running() {
 
 #[test]
 fn waiting_code_finishes_the_old_code_and_calls_the_new() {
-    let mut s = Session::reloading("reload/waiting.vr");
+    let mut s = Session::reloading("reload/waiting.cas");
     s.printed_until("walk starts", 1);
-    s.reload("reload/waiting.vr", "reload/waiting.after.vr");
+    s.reload("reload/waiting.cas", "reload/waiting.after.cas");
     let reloaded = s.until("reloaded");
     assert!(has(
         &messages(&reloaded, "changed"),
@@ -326,13 +326,13 @@ fn waiting_code_finishes_the_old_code_and_calls_the_new() {
 fn reloading_while_paused_waits_for_the_frame_to_end() {
     let mut s = Session::new(
         &["--debug", "--step", "0.1", "--frames", "8"],
-        "reload/paused.vr",
+        "reload/paused.cas",
     );
-    s.send(r#"{"command": "setBreakpoints", "file": "reload/paused.vr", "lines": [4]}"#);
+    s.send(r#"{"command": "setBreakpoints", "file": "reload/paused.cas", "lines": [4]}"#);
     s.until("breakpoints");
     s.send(r#"{"command": "start"}"#);
     s.until("paused");
-    s.reload("reload/paused.vr", "reload/paused.after.vr");
+    s.reload("reload/paused.cas", "reload/paused.after.cas");
     let waiting = s.until("reloadWaiting");
     assert_eq!(waiting.get("id").and_then(Json::count), Some(1));
     s.send(r#"{"command": "continue"}"#);
@@ -352,7 +352,7 @@ fn reloading_while_paused_waits_for_the_frame_to_end() {
             .and_then(Json::text),
         Some("Goblin.tick")
     );
-    s.send(r#"{"command": "setBreakpoints", "file": "reload/paused.vr", "lines": []}"#);
+    s.send(r#"{"command": "setBreakpoints", "file": "reload/paused.cas", "lines": []}"#);
     s.until("breakpoints");
     s.send(r#"{"command": "continue"}"#);
     let ended = s.until("ended");
@@ -366,10 +366,10 @@ fn reloading_while_paused_waits_for_the_frame_to_end() {
 
 #[test]
 fn imported_files_are_reloaded_too() {
-    let mut s = Session::reloading("reload/project/main.vr");
+    let mut s = Session::reloading("reload/project/main.cas");
     s.printed_until("old", 2);
-    // The editor names the file by its path from where Veer runs.
-    s.reload("reload/project/enemies.vr", "reload/enemies.after.vr");
+    // The editor names the file by its path from where Cas runs.
+    s.reload("reload/project/enemies.cas", "reload/enemies.after.cas");
     let reloaded = s.until("reloaded");
     assert!(
         has(
@@ -387,7 +387,7 @@ fn imported_files_are_reloaded_too() {
         .get("file")
         .and_then(Json::text)
         .unwrap()
-        .ends_with("enemies.vr"));
+        .ends_with("enemies.cas"));
     s.printed_until("new", 2);
     s.printed_until("hello from now", 1);
     let (_, s) = s.stop();
@@ -408,7 +408,7 @@ fn imported_files_are_reloaded_too() {
 
 #[test]
 fn reload_answers_plainly_what_it_cannot_do() {
-    let mut s = Session::new(&["--reload"], "reload/counter.vr");
+    let mut s = Session::new(&["--reload"], "reload/counter.cas");
     s.send(r#"{"command": "reload"}"#);
     let error = s.until("error");
     assert!(error
@@ -425,7 +425,7 @@ fn reload_answers_plainly_what_it_cannot_do() {
         .get("message")
         .and_then(Json::text)
         .unwrap()
-        .contains("works only with the debugger: start Veer with `veer run --debug`"));
+        .contains("works only with the debugger: start Cas with `cas run --debug`"));
     s.send(r#"{"command": "reload", "files": [1]}"#);
     let error = s.until("error");
     assert!(error
@@ -433,7 +433,7 @@ fn reload_answers_plainly_what_it_cannot_do() {
         .and_then(Json::text)
         .unwrap()
         .contains("\"files\" holds the files not saved yet"));
-    s.send(r#"{"command": "reload", "files": {"reload/counter.vr": 3}}"#);
+    s.send(r#"{"command": "reload", "files": {"reload/counter.cas": 3}}"#);
     let error = s.until("error");
     assert!(error
         .get("message")
@@ -541,11 +541,11 @@ fn random_program(r: &mut Random) -> String {
     p
 }
 
-/// Random changes reloaded one after another never crash Veer: each is reloaded or turned
+/// Random changes reloaded one after another never crash Cas: each is reloaded or turned
 /// down with its mistakes, the game goes on, and every problem shown is a plain one.
 #[test]
 fn random_edits_and_reloads_never_crash() {
-    let file = "reload/counter.vr";
+    let file = "reload/counter.cas";
     let mut r = Random(0x5eed_1234_abcd);
     let mut s = Session::reloading(file);
     let mut answered = 0;
@@ -580,9 +580,9 @@ fn random_edits_and_reloads_never_crash() {
 
 #[test]
 fn static_fields_keep_their_values_and_new_ones_start() {
-    let mut s = Session::reloading("reload/statics.vr");
+    let mut s = Session::reloading("reload/statics.cas");
     s.printed_until("old", 3);
-    s.reload("reload/statics.vr", "reload/statics.after.vr");
+    s.reload("reload/statics.cas", "reload/statics.after.cas");
     let reloaded = s.until("reloaded");
     assert!(
         has(
@@ -631,20 +631,20 @@ fn static_fields_keep_their_values_and_new_ones_start() {
 
 #[test]
 fn a_module_given_an_ability_has_it_at_once_and_one_that_no_longer_keeps_it_is_turned_down() {
-    let mut s = Session::reloading("reload/abilities.vr");
+    let mut s = Session::reloading("reload/abilities.cas");
     s.printed_until("old", 2);
-    s.reload("reload/abilities.vr", "reload/abilities.after.vr");
+    s.reload("reload/abilities.cas", "reload/abilities.after.cas");
     s.until("reloaded");
     s.printed_until("new", 3);
     // A module that says `can Hittable` but no longer has `hit`: a mistake, so the game goes
     // on with the code it had.
-    let broken = std::fs::read_to_string(tests_folder().join("reload/abilities.after.vr"))
+    let broken = std::fs::read_to_string(tests_folder().join("reload/abilities.after.cas"))
         .unwrap()
         .replace(
             "    method hit(int damage) {\n        size -: damage;\n    }\n",
             "",
         );
-    s.reload_text("reload/abilities.vr", &broken);
+    s.reload_text("reload/abilities.cas", &broken);
     let mistakes = s.until("reloadMistakes");
     let list = mistakes.get("mistakes").and_then(Json::list).unwrap();
     assert_eq!(list.len(), 1, "{mistakes:?}");
@@ -682,11 +682,11 @@ fn a_module_given_an_ability_has_it_at_once_and_one_that_no_longer_keeps_it_is_t
 /// (`Counter(int)`) takes the new code, keeping its values.
 #[test]
 fn a_librarys_files_are_reloaded_too() {
-    let mut s = Session::reloading("reload/library/main.vr");
+    let mut s = Session::reloading("reload/library/main.cas");
     s.printed_until("old", 2);
     s.reload(
-        "reload/library/libraries/kit/main.vr",
-        "reload/kit.after.vr",
+        "reload/library/libraries/kit/main.cas",
+        "reload/kit.after.cas",
     );
     s.until("reloaded");
     s.printed_until("new", 2);

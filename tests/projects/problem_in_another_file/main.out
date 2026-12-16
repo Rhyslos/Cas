@@ -1,4 +1,4 @@
 caught: b is 0, and numbers can't be divided by 0. Ask first: `is b != 0? then { … }`.
 3.0
-maths.vr, line 2: b is 0, and numbers can't be divided by 0. Ask first: `is b != 0? then { … }`.
+maths.cas, line 2: b is 0, and numbers can't be divided by 0. Ask first: `is b != 0? then { … }`.
 nothing

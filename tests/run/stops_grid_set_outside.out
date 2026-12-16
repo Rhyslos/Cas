@@ -1,2 +1,2 @@
 nothing
-stops_grid_set_outside.vr, line 4: tiles[3, 0] is outside the grid, which is 3 wide and 2 high, so it can't be given a value. Ask first: `is x < tiles.width() && y < tiles.height()? then { … }`.
+stops_grid_set_outside.cas, line 4: tiles[3, 0] is outside the grid, which is 3 wide and 2 high, so it can't be given a value. Ask first: `is x < tiles.width() && y < tiles.height()? then { … }`.

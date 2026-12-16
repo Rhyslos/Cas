@@ -167,7 +167,7 @@ impl Writer {
         format!("if not {q} then V.stop({text}) end;")
     }
 
-    /// `test "…" { … }`: kept for `veer test`, between the pieces like a method. `veer run`
+    /// `test "…" { … }`: kept for `cas test`, between the pieces like a method. `cas run`
     /// leaves tests out.
     pub(super) fn test(&mut self, t: &TestDef) {
         if !self.tests || t.pos.file != self.file {

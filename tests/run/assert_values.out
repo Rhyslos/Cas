@@ -3,4 +3,4 @@
 too few
 `ready` should be true here, but isn't.
 `speed > hp * 2` should be true here, but speed is 2.5 and hp * 2 is 10.
-assert_values.vr, line 13: `hp > 10` should be true here, but hp is 5.
+assert_values.cas, line 13: `hp > 10` should be true here, but hp is 5.

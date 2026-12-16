@@ -1,4 +1,4 @@
-//! `veer format`: writes a program out again in Veer's one standard layout, without changing
+//! `cas format`: writes a program out again in Cas's one standard layout, without changing
 //! what it does.
 //!
 //! The layout follows the rulebook's own examples:
@@ -34,7 +34,7 @@
 //!
 //! Only spaces and line breaks change, never a token, and a line break is only ever added
 //! after a `;`, `{` or `}`, before a `}` or `end`, or taken away before a `{`, `or` or
-//! `error`, where Veer doesn't look at lines. To be sure, the result is read again: it must have no mistakes and exactly the same tokens, or
+//! `error`, where Cas doesn't look at lines. To be sure, the result is read again: it must have no mistakes and exactly the same tokens, or
 //! the file is left as it was. A file with mistakes that stop it being read is never changed.
 
 use crate::lexer::{lex_with_comments, Comment};
@@ -62,7 +62,7 @@ pub struct Formatted {
 pub fn format(source: &str) -> Result<Formatted, Vec<Mistake>> {
     std::thread::scope(|scope| {
         std::thread::Builder::new()
-            .name("veer format".to_string())
+            .name("cas format".to_string())
             .stack_size(crate::project::ROOM)
             .spawn_scoped(scope, || format_here(source))
             .map(|worker| worker.join())
@@ -79,9 +79,9 @@ fn format_here(source: &str) -> Result<Formatted, Vec<Mistake>> {
     let layout = match Layout::new(&lines, &tokens, &hints, &comments) {
         Ok(layout) => layout,
         Err(Problem::CodeAfterComment(pos)) => return Err(vec![code_after_comment(pos)]),
-        Err(Problem::VeerWentWrong) => return Err(veer_went_wrong()),
+        Err(Problem::CasWentWrong) => return Err(cas_went_wrong()),
     };
-    let written = layout.write(crlf).ok_or_else(veer_went_wrong)?;
+    let written = layout.write(crlf).ok_or_else(cas_went_wrong)?;
     // Read it again: anything but the same tokens, read the same way, and the same comments,
     // without mistakes, and it's left alone.
     let texts = comment_texts(&lines, &comments);
@@ -93,7 +93,7 @@ fn format_here(source: &str) -> Result<Formatted, Vec<Mistake>> {
         {
             Ok(written)
         }
-        _ => Err(veer_went_wrong()),
+        _ => Err(cas_went_wrong()),
     }
 }
 
@@ -151,15 +151,15 @@ enum Problem {
     /// Code after the `]]` of a comment over several lines, at this place.
     CodeAfterComment(Pos),
     /// Something that never happens with a file read without mistakes.
-    VeerWentWrong,
+    CasWentWrong,
 }
 
 /// The mistake for code written after the `]]` of a comment over several lines: the program
-/// is fine, but `veer format` can't keep both where they are.
+/// is fine, but `cas format` can't keep both where they are.
 fn code_after_comment(pos: Pos) -> Mistake {
     Mistake {
         pos,
-        message: "`veer format` can't lay out code written after the `]]` of a comment over \
+        message: "`cas format` can't lay out code written after the `]]` of a comment over \
                   several lines, so the file was left as it is. Start the code on a new line \
                   after the `]]`, then format it again."
             .to_string(),
@@ -168,11 +168,11 @@ fn code_after_comment(pos: Pos) -> Mistake {
 
 /// The mistake for a file the formatter couldn't lay out without changing it: never the
 /// programmer's fault.
-fn veer_went_wrong() -> Vec<Mistake> {
+fn cas_went_wrong() -> Vec<Mistake> {
     vec![Mistake {
         pos: Pos::new(1, 1),
-        message: "Veer couldn't lay this file out without changing what it says, so it was left \
-                  as it is. This is a mistake in Veer, not in your code: please tell Veer's \
+        message: "Cas couldn't lay this file out without changing what it says, so it was left \
+                  as it is. This is a mistake in Cas, not in your code: please tell Cas's \
                   makers, with the file."
             .to_string(),
     }]
@@ -279,7 +279,7 @@ impl<'a> Layout<'a> {
         hints: &'a [usize],
         comments: &[Comment],
     ) -> Result<Layout<'a>, Problem> {
-        let wrong = || Problem::VeerWentWrong;
+        let wrong = || Problem::CasWentWrong;
         let mut written: Vec<String> = Vec::with_capacity(tokens.len());
         for t in tokens {
             if t.pos.line != t.last.line {

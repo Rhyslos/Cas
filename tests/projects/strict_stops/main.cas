@@ -1,0 +1,12 @@
+strict;
+-- With `strict;` at the top of main.cas, any problem stops the whole program, in every file.
+import risky from "tools";
+print("before");
+try {
+    risky(1);
+} error (string message) {
+    print("try still catches:", message);
+}
+risky(2);
+print("never");
+end

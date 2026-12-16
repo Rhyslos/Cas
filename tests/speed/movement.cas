@@ -1,0 +1,42 @@
+-- cas run --step 0.016 --frames 300
+-- Speed: moving many things with vectors. Five hundred modules each head for a target every
+-- frame: the way there made length 1, a step added to a field with `+:`, a part set, and
+-- distances measured, for 300 frames.
+module Mover {
+    Vector3 at: [0, 0, 0];
+    Vector3 speed: [1, 0, 0];
+    Vector3 target: [50, 0, 20];
+    Vector2 drift: [0, 0];
+    float travelled: 0;
+    int arrived: 0;
+
+    update {
+        Vector3 way: target - at;
+        is way.length() > 1.5? then {
+            speed: way.normalized() * 30;
+        } or {
+            arrived +: 1;
+            target: [target.z, 0, target.x];
+        }
+        at +: speed * delta;
+        at.y: Maths.sin(travelled);
+        travelled +: at.distanceTo(target) * 0.001 + speed.length() * delta;
+        drift +: [delta, -delta];
+        drift: drift.lerp([1, 1], 0.1);
+    }
+}
+
+Array(Mover) movers: [];
+loop (int i in 1..500) {
+    Mover m: new Mover;
+    m.at: [i % 7, 0, i % 11];
+    movers.add(m);
+}
+wait 4.7;
+float far: 0;
+loop (Mover m in movers) {
+    far +: m.travelled + m.drift.x;
+}
+print(movers[0].at, movers[0].arrived, far);
+quit;
+end

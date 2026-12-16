@@ -1,14 +1,14 @@
-state_mistakes.vr, line 1: A state's options are given with `=`, the one place Veer uses it: `state Mood = [ … ];`.
-state_mistakes.vr, line 2: Write `=` before a state's options: `state Mood2 = [ … ];`.
-state_mistakes.vr, line 3: `Empty` has no options in its `[ ]`. Write at least one, like `[Calm, Angry]`, or leave out the `[ ]` for an option with none inside.
-state_mistakes.vr, line 4: Put a `,` between a state's options: `[Calm, Angry]`.
-state_mistakes.vr, line 5: `Twice` already has an option called `Calm` (line 5). Give each option its own name.
-state_mistakes.vr, line 6: `Game` has no options in its `[ ]`. Write at least one, like `[Calm, Angry]`, or leave out the `[ ]` for an option with none inside.
-state_mistakes.vr, line 7: `loop` is one of Veer's own words, so it can't be an option's name. Give the option another name.
-state_mistakes.vr, line 9: There's already a variable called `Taken` (line 8). Give this one another name.
-state_mistakes.vr, line 11: A state is made at the top of the file, not inside a block or method: move `state Hidden = [ … ];` out to the top.
-state_mistakes.vr, line 13: A name is missing after `state`. Give it one, as in `state Mood = [Calm, Angry];`.
-state_mistakes.vr, line 14: A state's options go in `[ ]`, split by `,`: `state Mood = [Calm, Angry];`.
-state_mistakes.vr, line 15: The `[` on line 15 isn't closed: it needs a `]` after the last option.
-state_mistakes.vr, line 16: `Deep.A` already has an option called `B` (line 16). Give each option its own name.
+state_mistakes.cas, line 1: A state's options are given with `=`, the one place Cas uses it: `state Mood = [ … ];`.
+state_mistakes.cas, line 2: Write `=` before a state's options: `state Mood2 = [ … ];`.
+state_mistakes.cas, line 3: `Empty` has no options in its `[ ]`. Write at least one, like `[Calm, Angry]`, or leave out the `[ ]` for an option with none inside.
+state_mistakes.cas, line 4: Put a `,` between a state's options: `[Calm, Angry]`.
+state_mistakes.cas, line 5: `Twice` already has an option called `Calm` (line 5). Give each option its own name.
+state_mistakes.cas, line 6: `Game` has no options in its `[ ]`. Write at least one, like `[Calm, Angry]`, or leave out the `[ ]` for an option with none inside.
+state_mistakes.cas, line 7: `loop` is one of Cas's own words, so it can't be an option's name. Give the option another name.
+state_mistakes.cas, line 9: There's already a variable called `Taken` (line 8). Give this one another name.
+state_mistakes.cas, line 11: A state is made at the top of the file, not inside a block or method: move `state Hidden = [ … ];` out to the top.
+state_mistakes.cas, line 13: A name is missing after `state`. Give it one, as in `state Mood = [Calm, Angry];`.
+state_mistakes.cas, line 14: A state's options go in `[ ]`, split by `,`: `state Mood = [Calm, Angry];`.
+state_mistakes.cas, line 15: The `[` on line 15 isn't closed: it needs a `]` after the last option.
+state_mistakes.cas, line 16: `Deep.A` already has an option called `B` (line 16). Give each option its own name.
 Nothing was run.

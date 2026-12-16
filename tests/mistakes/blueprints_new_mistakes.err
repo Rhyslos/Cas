@@ -1,14 +1,14 @@
-blueprints_new_mistakes.vr, line 16: `kp` is a `Blueprint(Playable)`, and `Playable` is an ability: it lists methods, not fields, so `new kp { … }` can't give any. Name a module every blueprint in it is built on instead, like `Blueprint(Card)`, or set the fields after making it.
-blueprints_new_mistakes.vr, line 18: `plain` is a plain `Blueprint`, which doesn't say which fields its module has, so `new plain { … }` can't give any. Name the module every blueprint in it is built on, like `Blueprint(Card)`, or set the fields after making it.
-blueprints_new_mistakes.vr, line 20: `secret` is private to Card: only Card's own methods (and modules built on it with `like`) can use it, so `new` can't give it here. Leave it out, or add a method to Card that sets it.
-blueprints_new_mistakes.vr, line 21: `made` is static: one value shared by every card, so `new` doesn't give it. Set it on its own, with the module's name: `Card.made: 2;`.
-blueprints_new_mistakes.vr, line 22: A `Card` has no field called `nope`. Its fields are `cost`, `secret` and `made`, and its method is `play`. To add one, write it in `module Card`.
-blueprints_new_mistakes.vr, line 23: `cost` is set twice in this `new k { … }`. Set each field once.
-blueprints_new_mistakes.vr, line 24: `cost` is an `int`, but `"lots"` is text. Give it an `int` instead, like `3`.
-blueprints_new_mistakes.vr, line 26: `new` makes a module from a template's name or from a blueprint, and `blueprints` is an `Array(Blueprint(Card))`, not a blueprint. To make a module from one of its blueprints, name the item, `new blueprints[0]`, or put a call that gives one in brackets: `new (blueprints.first())`.
-blueprints_new_mistakes.vr, line 27: `new` makes a module from a template's name or from a blueprint, and `blueprints` is an `Array(Blueprint(Card))`, not a blueprint. To make a module from one of its blueprints, name the item, `new blueprints[0]`, or put a call that gives one in brackets: `new (blueprints.first())`.
-blueprints_new_mistakes.vr, line 28: `new` makes a module from a template's name or from a blueprint, and `pick( … )` is a call. To make one from the blueprint it gives back, put the call in brackets: `new (pick( … ))`.
-blueprints_new_mistakes.vr, line 30: `new` makes a module from a template's name or from a blueprint, and `n` is an `int`, not a blueprint. Name the module, `new Card`, or a blueprint kept in a value: `Blueprint(Card) k: Card;`, then `new k`.
-blueprints_new_mistakes.vr, line 31: `o` is an `Imp`, but `new k` is a `Card`. Give it an `Imp`, or a module built on one with `like`, such as `new Imp`.
-blueprints_new_mistakes.vr, line 32: `new k` makes a `Card`, but doesn't keep it. To keep it, make a variable: `Card kept: new k;`.
+blueprints_new_mistakes.cas, line 16: `kp` is a `Blueprint(Playable)`, and `Playable` is an ability: it lists methods, not fields, so `new kp { … }` can't give any. Name a module every blueprint in it is built on instead, like `Blueprint(Card)`, or set the fields after making it.
+blueprints_new_mistakes.cas, line 18: `plain` is a plain `Blueprint`, which doesn't say which fields its module has, so `new plain { … }` can't give any. Name the module every blueprint in it is built on, like `Blueprint(Card)`, or set the fields after making it.
+blueprints_new_mistakes.cas, line 20: `secret` is private to Card: only Card's own methods (and modules built on it with `like`) can use it, so `new` can't give it here. Leave it out, or add a method to Card that sets it.
+blueprints_new_mistakes.cas, line 21: `made` is static: one value shared by every card, so `new` doesn't give it. Set it on its own, with the module's name: `Card.made: 2;`.
+blueprints_new_mistakes.cas, line 22: A `Card` has no field called `nope`. Its fields are `cost`, `secret` and `made`, and its method is `play`. To add one, write it in `module Card`.
+blueprints_new_mistakes.cas, line 23: `cost` is set twice in this `new k { … }`. Set each field once.
+blueprints_new_mistakes.cas, line 24: `cost` is an `int`, but `"lots"` is text. Give it an `int` instead, like `3`.
+blueprints_new_mistakes.cas, line 26: `new` makes a module from a template's name or from a blueprint, and `blueprints` is an `Array(Blueprint(Card))`, not a blueprint. To make a module from one of its blueprints, name the item, `new blueprints[0]`, or put a call that gives one in brackets: `new (blueprints.first())`.
+blueprints_new_mistakes.cas, line 27: `new` makes a module from a template's name or from a blueprint, and `blueprints` is an `Array(Blueprint(Card))`, not a blueprint. To make a module from one of its blueprints, name the item, `new blueprints[0]`, or put a call that gives one in brackets: `new (blueprints.first())`.
+blueprints_new_mistakes.cas, line 28: `new` makes a module from a template's name or from a blueprint, and `pick( … )` is a call. To make one from the blueprint it gives back, put the call in brackets: `new (pick( … ))`.
+blueprints_new_mistakes.cas, line 30: `new` makes a module from a template's name or from a blueprint, and `n` is an `int`, not a blueprint. Name the module, `new Card`, or a blueprint kept in a value: `Blueprint(Card) k: Card;`, then `new k`.
+blueprints_new_mistakes.cas, line 31: `o` is an `Imp`, but `new k` is a `Card`. Give it an `Imp`, or a module built on one with `like`, such as `new Imp`.
+blueprints_new_mistakes.cas, line 32: `new k` makes a `Card`, but doesn't keep it. To keep it, make a variable: `Card kept: new k;`.
 Nothing was run.

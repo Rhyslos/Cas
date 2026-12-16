@@ -187,7 +187,7 @@ impl<'c> Gather<'c> {
         }
     }
 
-    /// A type as Veer writes it, with any inside name as written.
+    /// A type as Cas writes it, with any inside name as written.
     fn type_word(&self, ty: &Type) -> String {
         as_written(&ty.word(), &self.c.renamed)
     }
@@ -1595,7 +1595,7 @@ impl<'c> Gather<'c> {
     }
 
     /// A module's fields, methods and events, with those it gets through `like` (unless it
-    /// has its own of the same name), and the state Veer keeps for it.
+    /// has its own of the same name), and the state Cas keeps for it.
     fn module_members(&self, module: &str) -> Vec<Member> {
         let mut members: Vec<Member> = Vec::new();
         let mut names = HashSet::new();

@@ -1,7 +1,7 @@
-template_mistakes.vr, line 5: `Dog` is a template, since `new Dog` makes one (line 7), so it can't be used by its name. Make one and use that: `Dog dog: new Dog;`, then `dog.bark()`.
-template_mistakes.vr, line 6: `Dog` is a template, since `new Dog` makes one (line 7), so it can't be used by its name. Make one and use that: `Dog dog: new Dog;`, then `dog.name`.
-template_mistakes.vr, line 8: `Dog` is a template, since `new Dog` makes one (line 7), so it can't be used by its name. Make one and use that: `Dog dog: new Dog;`.
-template_mistakes.vr, line 9: `Dog` is a template, since `new Dog` makes one (line 7), so it can't be used by its name. Make one and use that: `Dog dog: new Dog;`, then `dog.name`.
-template_mistakes.vr, line 18: `Door` is a template, since it's a part of `House` (line 16), so it can't be used by its name. Make one and use that: `Door door: new Door;`, then `door.strength`.
-template_mistakes.vr, line 27: `Enemy` is a template, since `new Enemy` makes one (line 25), so it can't be used by its name. Make one and use that: `Enemy enemy: new Enemy;`, then `enemy.hp`.
+template_mistakes.cas, line 5: `Dog` is a template, since `new Dog` makes one (line 7), so it can't be used by its name. Make one and use that: `Dog dog: new Dog;`, then `dog.bark()`.
+template_mistakes.cas, line 6: `Dog` is a template, since `new Dog` makes one (line 7), so it can't be used by its name. Make one and use that: `Dog dog: new Dog;`, then `dog.name`.
+template_mistakes.cas, line 8: `Dog` is a template, since `new Dog` makes one (line 7), so it can't be used by its name. Make one and use that: `Dog dog: new Dog;`.
+template_mistakes.cas, line 9: `Dog` is a template, since `new Dog` makes one (line 7), so it can't be used by its name. Make one and use that: `Dog dog: new Dog;`, then `dog.name`.
+template_mistakes.cas, line 18: `Door` is a template, since it's a part of `House` (line 16), so it can't be used by its name. Make one and use that: `Door door: new Door;`, then `door.strength`.
+template_mistakes.cas, line 27: `Enemy` is a template, since `new Enemy` makes one (line 25), so it can't be used by its name. Make one and use that: `Enemy enemy: new Enemy;`, then `enemy.hp`.
 Nothing was run.

@@ -1,11 +1,11 @@
-//! What the writer notes for the debugger (`veer run --debug`), and the marks it writes.
+//! What the writer notes for the debugger (`cas run --debug`), and the marks it writes.
 //!
-//! Only when debugging, the writer puts a mark before each statement, `_L(12, _veer);`, which
-//! tells the debugger the program is about to run line 12, and starts every piece of Veer code
+//! Only when debugging, the writer puts a mark before each statement, `_L(12, _cas);`, which
+//! tells the debugger the program is about to run line 12, and starts every piece of Cas code
 //! (a method, an `update`, a block made on the spot, a timer's block, the top of the file) with
-//! `_K[1] += 1; local _veer = _K[1] * 1048576 + 7;`: a number standing for that call, which
-//! says which piece of code it is (7 here) and which call of it. The debugger reads `_veer` to name each frame of the call
-//! stack in Veer's terms, and to tell one call from another when stepping. Normal runs have no
+//! `_K[1] += 1; local _cas = _K[1] * 1048576 + 7;`: a number standing for that call, which
+//! says which piece of code it is (7 here) and which call of it. The debugger reads `_cas` to name each frame of the call
+//! stack in Cas's terms, and to tell one call from another when stepping. Normal runs have no
 //! marks at all, so they're as fast as ever.
 //!
 //! The writer also notes each piece of code (its name, module and lines), each line with a
@@ -13,14 +13,14 @@
 
 use crate::ast::Type;
 
-/// How many pieces of code the number `_veer` can tell apart: it's the call's count times this,
+/// How many pieces of code the number `_cas` can tell apart: it's the call's count times this,
 /// plus the piece's number.
 pub const PIECES: u64 = 1 << 20;
 
 /// What the debugger needs to know about a translated program.
 #[derive(Clone, Debug, Default)]
 pub struct DebugNotes {
-    /// Every piece of Veer code, by its number.
+    /// Every piece of Cas code, by its number.
     pub pieces: Vec<Piece>,
     /// Every line with a mark, as (file, line): the lines the program can pause on.
     pub lines: Vec<(usize, usize)>,
@@ -30,7 +30,7 @@ pub struct DebugNotes {
     pub tops: Vec<Top>,
 }
 
-/// A piece of Veer code: what a frame of the call stack is.
+/// A piece of Cas code: what a frame of the call stack is.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Piece {
     pub file: usize,

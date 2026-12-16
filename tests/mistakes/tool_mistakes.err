@@ -1,11 +1,11 @@
-tool_mistakes.vr, line 3: Veer has no tool called `.shout()` for text. Its tools: `count`, `upper`, `lower`, `contains`, `split`, `trim`, `int` and `float`.
-tool_mistakes.vr, line 4: `.upper()` works on text, and `speed` is a `float`. Put it in text first: `"{speed}".upper()`.
-tool_mistakes.vr, line 5: `.round()` works on an `int` or a `float`, and `name` is text. Read it as a number first: `name.int().round()`.
-tool_mistakes.vr, line 6: `.padded()` works on an `int`, and `speed` is a `float`. Round it first: `speed.round().padded( … )`.
-tool_mistakes.vr, line 7: `.contains()` takes one value, as in `name.contains("Ad")`.
-tool_mistakes.vr, line 8: `.upper()` takes no values: write `.upper()`.
-tool_mistakes.vr, line 9: The value in `.decimals()` is an `int`, but `"2"` is text. Give it an `int` instead, like `3`.
-tool_mistakes.vr, line 10: `upper` is a tool, used with brackets: `.upper()`.
-tool_mistakes.vr, line 11: `name.upper()` gives back new text, but doesn't change `name`. To keep it, put it in a variable: `string changed: name.upper();`, or give it back to `name`: `name: name.upper();`.
-tool_mistakes.vr, line 12: `speed` is a `float`, which has no `.colour` to read. Fields are read from modules, like `pet.colour`, and parts from vectors, like `at.x`.
+tool_mistakes.cas, line 3: Cas has no tool called `.shout()` for text. Its tools: `count`, `upper`, `lower`, `contains`, `split`, `trim`, `int` and `float`.
+tool_mistakes.cas, line 4: `.upper()` works on text, and `speed` is a `float`. Put it in text first: `"{speed}".upper()`.
+tool_mistakes.cas, line 5: `.round()` works on an `int` or a `float`, and `name` is text. Read it as a number first: `name.int().round()`.
+tool_mistakes.cas, line 6: `.padded()` works on an `int`, and `speed` is a `float`. Round it first: `speed.round().padded( … )`.
+tool_mistakes.cas, line 7: `.contains()` takes one value, as in `name.contains("Ad")`.
+tool_mistakes.cas, line 8: `.upper()` takes no values: write `.upper()`.
+tool_mistakes.cas, line 9: The value in `.decimals()` is an `int`, but `"2"` is text. Give it an `int` instead, like `3`.
+tool_mistakes.cas, line 10: `upper` is a tool, used with brackets: `.upper()`.
+tool_mistakes.cas, line 11: `name.upper()` gives back new text, but doesn't change `name`. To keep it, put it in a variable: `string changed: name.upper();`, or give it back to `name`: `name: name.upper();`.
+tool_mistakes.cas, line 12: `speed` is a `float`, which has no `.colour` to read. Fields are read from modules, like `pet.colour`, and parts from vectors, like `at.x`.
 Nothing was run.

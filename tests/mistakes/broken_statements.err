@@ -1,13 +1,13 @@
-broken_statements.vr, line 1: A value is missing after `:`. Write one there, like `1`, `"text"` or a name.
-broken_statements.vr, line 2: A `;` is missing at the end of this statement. Every statement ends with `;`.
-broken_statements.vr, line 3: A value is missing after `+`. Write one there, like `1`, `"text"` or a name.
-broken_statements.vr, line 4: Each of a method's values needs its type and name: `int damage`.
-broken_statements.vr, line 5: A tool's name is missing after `.`, as in `hp.round()`.
-broken_statements.vr, line 6: The `(` of print( on line 6 isn't closed: it needs a `)`.
-broken_statements.vr, line 7: A `;` is missing at the end of this statement. Every statement ends with `;`.
-broken_statements.vr, line 9: Put a `,` between the values in print( … ).
-broken_statements.vr, line 10: A `;` is missing at the end of this statement. Every statement ends with `;`.
-broken_statements.vr, line 11: `lock` goes in front of a new variable's type: `lock int maxLives: 3;`. A variable can only be locked where it's made.
-broken_statements.vr, line 12: `by` sets the step of a range: `10..0 by -2`.
-broken_statements.vr, line 13: `nothing` has no tools, so `.upper()` can't be used on it: it means no value at all. Use the tool on a value, like `"text".upper()`.
+broken_statements.cas, line 1: A value is missing after `:`. Write one there, like `1`, `"text"` or a name.
+broken_statements.cas, line 2: A `;` is missing at the end of this statement. Every statement ends with `;`.
+broken_statements.cas, line 3: A value is missing after `+`. Write one there, like `1`, `"text"` or a name.
+broken_statements.cas, line 4: Each of a method's values needs its type and name: `int damage`.
+broken_statements.cas, line 5: A tool's name is missing after `.`, as in `hp.round()`.
+broken_statements.cas, line 6: The `(` of print( on line 6 isn't closed: it needs a `)`.
+broken_statements.cas, line 7: A `;` is missing at the end of this statement. Every statement ends with `;`.
+broken_statements.cas, line 9: Put a `,` between the values in print( … ).
+broken_statements.cas, line 10: A `;` is missing at the end of this statement. Every statement ends with `;`.
+broken_statements.cas, line 11: `lock` goes in front of a new variable's type: `lock int maxLives: 3;`. A variable can only be locked where it's made.
+broken_statements.cas, line 12: `by` sets the step of a range: `10..0 by -2`.
+broken_statements.cas, line 13: `nothing` has no tools, so `.upper()` can't be used on it: it means no value at all. Use the tool on a value, like `"text".upper()`.
 Nothing was run.

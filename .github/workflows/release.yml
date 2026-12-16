@@ -1,4 +1,4 @@
-# Makes a release of Veer: veer.exe for Windows and veer for Linux, each packed in a zip with the
+# Makes a release of Cas: cas.exe for Windows and cas for Linux, each packed in a zip with the
 # README and the licence, and SHA256SUMS to check the downloads against. Published on GitHub as
 # release v<version>, marked as a pre-release while the version is below 1.0.
 #
@@ -28,7 +28,7 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  # Works out the version, and makes sure it's the one in Cargo.toml, so `veer --version` says
+  # Works out the version, and makes sure it's the one in Cargo.toml, so `cas --version` says
   # exactly what the release is called.
   version:
     runs-on: ubuntu-latest
@@ -57,7 +57,7 @@ jobs:
           if [[ "$v" == 0.* || "$v" == *-* ]]; then pre=true; fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "prerelease=$pre" >> "$GITHUB_OUTPUT"
-          echo "Veer $v (pre-release: $pre)"
+          echo "Cas $v (pre-release: $pre)"
 
   build:
     needs: version
@@ -67,11 +67,11 @@ jobs:
         include:
           - os: windows-latest
             name: windows-x64
-            exe: veer.exe
+            exe: cas.exe
           # The oldest Linux GitHub still offers, so the build runs on older Linux too.
           - os: ubuntu-22.04
             name: linux-x64
-            exe: veer
+            exe: cas
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -79,7 +79,7 @@ jobs:
     env:
       VERSION: ${{ needs.version.outputs.version }}
       # Not called ZIP: the zip program reads a variable named ZIP as its own options.
-      ARCHIVE: veer-${{ needs.version.outputs.version }}-${{ matrix.name }}.zip
+      ARCHIVE: cas-${{ needs.version.outputs.version }}-${{ matrix.name }}.zip
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
@@ -96,15 +96,15 @@ jobs:
       - name: Try it
         run: |
           said=$(target/release/${{ matrix.exe }} --version | tr -d '\r')
-          if [ "$said" != "Veer $VERSION" ]; then
-            echo "::error::veer --version says \"$said\", not \"Veer $VERSION\"."
+          if [ "$said" != "Cas $VERSION" ]; then
+            echo "::error::cas --version says \"$said\", not \"Cas $VERSION\"."
             exit 1
           fi
           mkdir -p try
-          printf 'print("Veer works");\nend\n' > try/hello.vr
-          out=$(target/release/${{ matrix.exe }} run try/hello.vr | tr -d '\r')
-          if [ "$out" != "Veer works" ]; then
-            echo "::error::veer run printed \"$out\", not \"Veer works\"."
+          printf 'print("Cas works");\nend\n' > try/hello.cas
+          out=$(target/release/${{ matrix.exe }} run try/hello.cas | tr -d '\r')
+          if [ "$out" != "Cas works" ]; then
+            echo "::error::cas run printed \"$out\", not \"Cas works\"."
             exit 1
           fi
 
@@ -113,13 +113,13 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          Compress-Archive -Path target/release/veer.exe, README.md, LICENSE -DestinationPath "dist/$env:ARCHIVE"
+          Compress-Archive -Path target/release/cas.exe, README.md, LICENSE -DestinationPath "dist/$env:ARCHIVE"
 
       - name: Pack the zip (Linux)
         if: runner.os == 'Linux'
         run: |
           mkdir -p dist
-          zip -j "dist/$ARCHIVE" target/release/veer README.md LICENSE
+          zip -j "dist/$ARCHIVE" target/release/cas README.md LICENSE
 
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
@@ -147,7 +147,7 @@ jobs:
       - name: Checksums
         working-directory: dist
         run: |
-          sha256sum veer-*.zip > SHA256SUMS
+          sha256sum cas-*.zip > SHA256SUMS
           cat SHA256SUMS
 
       - name: Publish the release
@@ -159,6 +159,6 @@ jobs:
           fi
           pre=()
           if [ "$PRERELEASE" = "true" ]; then pre=(--prerelease); fi
-          gh release create "v$VERSION" veer-*.zip SHA256SUMS \
-            --target "$GITHUB_SHA" --title "Veer $VERSION" "${pre[@]}" \
-            --notes "Veer $VERSION. What's new is in [CHANGELOG.md](https://github.com/$GH_REPO/blob/v$VERSION/CHANGELOG.md). Download the zip for your computer, unpack it, and run \`veer\` from inside it; or let Ledger install it for you. SHA256SUMS lists each zip's checksum, to check a download is whole."
+          gh release create "v$VERSION" cas-*.zip SHA256SUMS \
+            --target "$GITHUB_SHA" --title "Cas $VERSION" "${pre[@]}" \
+            --notes "Cas $VERSION. What's new is in [CHANGELOG.md](https://github.com/$GH_REPO/blob/v$VERSION/CHANGELOG.md). Download the zip for your computer, unpack it, and run \`cas\` from inside it; or let Ledger install it for you. SHA256SUMS lists each zip's checksum, to check a download is whole."

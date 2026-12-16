@@ -21,7 +21,7 @@ impl<'t> Parser<'t, '_> {
                 return self.fail(
                     t.pos,
                     format!(
-                        "A state's options are given with `=`, the one place Veer uses it: \
+                        "A state's options are given with `=`, the one place Cas uses it: \
                          `state {name} = [ … ];`."
                     ),
                 );
@@ -90,7 +90,7 @@ impl<'t> Parser<'t, '_> {
                     return self.fail(
                         *pos,
                         format!(
-                            "`{w}` is one of Veer's own words, so it can't be an option's name. \
+                            "`{w}` is one of Cas's own words, so it can't be an option's name. \
                              Give the option another name."
                         ),
                     );

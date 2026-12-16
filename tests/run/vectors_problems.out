@@ -1,17 +1,17 @@
-vectors_problems.vr, line 10: gone is nothing, so its x can't be read. Give gone a value first, or ask before using it: `is gone != nothing? then { … }`.
-vectors_problems.vr, line 11: gone is nothing, so it can't be used with +. Give gone a value first, or ask before using it: `is gone != nothing? then { … }`.
-vectors_problems.vr, line 12: lost is nothing, so it can't be used with -. Give lost a value first, or ask before using it: `is lost != nothing? then { … }`.
-vectors_problems.vr, line 13: gone is nothing, so it can't be used with *. Give gone a value first, or ask before using it: `is gone != nothing? then { … }`.
-vectors_problems.vr, line 14: gone is nothing, so it can't be used with +. Give gone a value first, or ask before using it: `is gone != nothing? then { … }`.
-vectors_problems.vr, line 15: missing is nothing, so it can't be used with *. Give missing a value first, or ask before using it: `is missing != nothing? then { … }`.
-vectors_problems.vr, line 16: missing is nothing, so it can't be used with *. Give missing a value first, or ask before using it: `is missing != nothing? then { … }`.
-vectors_problems.vr, line 17: nought is 0, and vectors can't be divided by 0. Ask first: `is nought != 0? then { … }`.
-vectors_problems.vr, line 18: nought is 0, and vectors can't be divided by 0. Ask first: `is nought != 0? then { … }`.
-vectors_problems.vr, line 19: lost is nothing, so it can't be made negative. Give lost a value first, or ask before using it: `is lost != nothing? then { … }`.
-vectors_problems.vr, line 20: gone is nothing, so length() can't be used on it. Give gone a value first, or ask before using it: `is gone != nothing? then { … }`.
+vectors_problems.cas, line 10: gone is nothing, so its x can't be read. Give gone a value first, or ask before using it: `is gone != nothing? then { … }`.
+vectors_problems.cas, line 11: gone is nothing, so it can't be used with +. Give gone a value first, or ask before using it: `is gone != nothing? then { … }`.
+vectors_problems.cas, line 12: lost is nothing, so it can't be used with -. Give lost a value first, or ask before using it: `is lost != nothing? then { … }`.
+vectors_problems.cas, line 13: gone is nothing, so it can't be used with *. Give gone a value first, or ask before using it: `is gone != nothing? then { … }`.
+vectors_problems.cas, line 14: gone is nothing, so it can't be used with +. Give gone a value first, or ask before using it: `is gone != nothing? then { … }`.
+vectors_problems.cas, line 15: missing is nothing, so it can't be used with *. Give missing a value first, or ask before using it: `is missing != nothing? then { … }`.
+vectors_problems.cas, line 16: missing is nothing, so it can't be used with *. Give missing a value first, or ask before using it: `is missing != nothing? then { … }`.
+vectors_problems.cas, line 17: nought is 0, and vectors can't be divided by 0. Ask first: `is nought != 0? then { … }`.
+vectors_problems.cas, line 18: nought is 0, and vectors can't be divided by 0. Ask first: `is nought != 0? then { … }`.
+vectors_problems.cas, line 19: lost is nothing, so it can't be made negative. Give lost a value first, or ask before using it: `is lost != nothing? then { … }`.
+vectors_problems.cas, line 20: gone is nothing, so length() can't be used on it. Give gone a value first, or ask before using it: `is gone != nothing? then { … }`.
 [1.0, nothing, 3.0]
-vectors_problems.vr, line 22: gone is nothing, so its z can't be changed. Give it a vector first, like `gone: [0, 0, 0];`.
-vectors_problems.vr, line 23: lost is nothing, so its x can't be changed. Give it a vector first, like `lost: [0, 0, 0];`.
-vectors_problems.vr, line 24: gone is nothing, so distanceTo() can't use it. Give gone a value first, or ask before using it: `is gone != nothing? then { … }`.
-vectors_problems.vr, line 25: lost is nothing, so lerp() can't use it. Give lost a value first, or ask before using it: `is lost != nothing? then { … }`.
+vectors_problems.cas, line 22: gone is nothing, so its z can't be changed. Give it a vector first, like `gone: [0, 0, 0];`.
+vectors_problems.cas, line 23: lost is nothing, so its x can't be changed. Give it a vector first, like `lost: [0, 0, 0];`.
+vectors_problems.cas, line 24: gone is nothing, so distanceTo() can't use it. Give gone a value first, or ask before using it: `is gone != nothing? then { … }`.
+vectors_problems.cas, line 25: lost is nothing, so lerp() can't use it. Give lost a value first, or ask before using it: `is lost != nothing? then { … }`.
 the end

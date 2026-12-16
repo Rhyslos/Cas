@@ -1,4 +1,4 @@
-//! A state's option written without the state's name (decision 192): where Veer knows a place
+//! A state's option written without the state's name (decision 192): where Cas knows a place
 //! holds a `Mood`, `Busy` there is `Mood.Busy`, and `Awake.Wary` is `Mood.Awake.Wary`.
 
 use super::regiven::closest;
@@ -212,7 +212,7 @@ impl Checker<'_> {
         }
     }
 
-    /// For a name (or `Awake.Wary`) Veer doesn't know, written where it can't tell which
+    /// For a name (or `Awake.Wary`) Cas doesn't know, written where it can't tell which
     /// state is meant: the mistake when it's one of a state's options, naming it in full.
     pub(super) fn option_needs_state(&self, path: &[String]) -> Option<String> {
         if !matches!(self.find(&path[0]), Found::Unknown) {
@@ -225,7 +225,7 @@ impl Checker<'_> {
             [one] => Some(format!(
                 "`{written}` is one of `{}`'s options, but nothing here says which state it's \
                  from, so write the state's name in front: `{one}`. Without it, an option works \
-                 only where Veer knows the state, like `{} now: {written};`.",
+                 only where Cas knows the state, like `{} now: {written};`.",
                 state_of(one),
                 state_of(one)
             )),

@@ -106,7 +106,7 @@ impl Writer {
             // `M.__start_static` below).
             //
             // Fields are written straight in the module, maybe with methods between them
-            // (decision 193), and each Luau line stays on its Veer line. So each run of fields
+            // (decision 193), and each Luau line stays on its Cas line. So each run of fields
             // with nothing else between is a function of its own, ending where the next thing
             // in the module starts; with several, `M.__own` runs them in order.
             let statics = has.fields.iter().any(|f| f.is_static);

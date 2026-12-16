@@ -10,5 +10,5 @@ Poison true
 7 nothing
 the first part is a Health
 nothing false
-blueprints.vr, line 112: which is nothing, so there's no module to ask about. Give it a module's name first, or ask first: `is which != nothing? then { … }`.
+blueprints.cas, line 112: which is nothing, so there's no module to ask about. Give it a module's name first, or ask first: `is which != nothing? then { … }`.
 still going

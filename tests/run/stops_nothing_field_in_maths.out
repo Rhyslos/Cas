@@ -1,1 +1,1 @@
-stops_nothing_field_in_maths.vr, line 3: hp is nothing, so 1 can't be added to it. Give hp a value first, or ask before using it: `is hp != nothing? then { … }`.
+stops_nothing_field_in_maths.cas, line 3: hp is nothing, so 1 can't be added to it. Give hp a value first, or ask before using it: `is hp != nothing? then { … }`.

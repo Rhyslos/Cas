@@ -1,0 +1,51 @@
+-- Fields went in `has { }` before Cas 0.28; now each `has` is a mistake that shows the lines.
+module Goblin {
+    has {
+        int hp: 10 (0..20, "How much it can take");
+        private int rage: 0;
+    }
+
+    method hit() {
+        hp -: 1;
+        rage +: 1;
+    }
+}
+
+module Card {
+    has { int cost: 1; string name: "Card \"one\" {x}"; }
+}
+
+module LichKing like Card {
+    has { cost: 7; }
+}
+
+single module Game {
+    has { }
+}
+
+assembly House {
+    has {
+        group "Doors";
+        Card front;
+        Card back;
+        int visitors: 0;
+        state: Mood.Calm;
+        float wide: 2.5;
+    }
+}
+
+module Broken {
+    has {
+        int hp = 3;
+    }
+}
+
+ability Hittable {
+    int hp: 1;
+}
+
+state Mood = [Calm];
+Goblin g: new Goblin;
+g.hit();
+print(g.hp);
+end

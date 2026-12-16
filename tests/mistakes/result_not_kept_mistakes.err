@@ -1,14 +1,14 @@
-result_not_kept_mistakes.vr, line 5: `scores.sortBy(…)` gives back a new list, but doesn't change `scores`. To keep it, put it in a variable: `Array(int) sorted2: scores.sortBy(int a, int b => a > b);`, or give it back to `scores`: `scores: scores.sortBy(int a, int b => a > b);`.
-result_not_kept_mistakes.vr, line 6: `scores.sort()` gives back a new list, but doesn't change `scores`. To keep it, put it in a variable: `Array(int) sorted2: scores.sort();`, or give it back to `scores`: `scores: scores.sort();`.
-result_not_kept_mistakes.vr, line 7: `fixed.shuffle()` gives back a new list, but doesn't change `fixed`. To keep it, put it in a variable: `Array(int) shuffled: fixed.shuffle();`.
-result_not_kept_mistakes.vr, line 8: `scores.find(…)` gives back a new list, but doesn't change `scores`. To keep it, put it in a variable: `Array(int) found: scores.find(int s => s > 15 && s != 25);`, or give it back to `scores`: `scores: scores.find(int s => s > 15 && s != 25);`.
-result_not_kept_mistakes.vr, line 9: `scores.sortBy(…)` gives back a new list, but doesn't change `scores`. To keep it, put it in a variable: `Array(int) sorted2: scores.sortBy(…);`, or give it back to `scores`: `scores: scores.sortBy(…);`, keeping what's in its brackets.
-result_not_kept_mistakes.vr, line 12: `word.trim()` gives back new text, but doesn't change `word`. To keep it, put it in a variable: `string trimmed: word.trim();`, or give it back to `word`: `word: word.trim();`.
-result_not_kept_mistakes.vr, line 13: `word.upper()` gives back new text, but doesn't change `word`. To keep it, put it in a variable: `string changed: word.upper();`, or give it back to `word`: `word: word.upper();`.
-result_not_kept_mistakes.vr, line 14: `scores.count(…)` works out a value but does nothing with it. To show it, write `print(scores.count(int s => s > 10));`.
-result_not_kept_mistakes.vr, line 19: `new Dog` makes a `Dog`, but doesn't keep it. To keep it, make a variable: `Dog kept: new Dog { name: "Bo" };`.
-result_not_kept_mistakes.vr, line 20: `Dog` is a module, not a method, so it isn't called with `( )`. To make one, write `new Dog`: `Dog dog: new Dog;`. To call one of its methods, name it after a `.`: `dog.bark();`.
-result_not_kept_mistakes.vr, line 22: `loop` repeats a whole number of times, but `t` is a `float`. Round it first: `loop t.round() { … }`.
-result_not_kept_mistakes.vr, line 23: `loop` repeats a whole number of times, but `t * 2` is a `float`. Round it first, on a line of its own: `int times2: (t * 2).round();`, then `loop times2 { … }`.
-result_not_kept_mistakes.vr, line 25: `loop` repeats a whole number of times, but `t * (1 + 1)` is a `float`. Round it first, on a line of its own: `int times2: (t * (1 + 1)).round();`, then `loop times2 { … }`.
+result_not_kept_mistakes.cas, line 5: `scores.sortBy(…)` gives back a new list, but doesn't change `scores`. To keep it, put it in a variable: `Array(int) sorted2: scores.sortBy(int a, int b => a > b);`, or give it back to `scores`: `scores: scores.sortBy(int a, int b => a > b);`.
+result_not_kept_mistakes.cas, line 6: `scores.sort()` gives back a new list, but doesn't change `scores`. To keep it, put it in a variable: `Array(int) sorted2: scores.sort();`, or give it back to `scores`: `scores: scores.sort();`.
+result_not_kept_mistakes.cas, line 7: `fixed.shuffle()` gives back a new list, but doesn't change `fixed`. To keep it, put it in a variable: `Array(int) shuffled: fixed.shuffle();`.
+result_not_kept_mistakes.cas, line 8: `scores.find(…)` gives back a new list, but doesn't change `scores`. To keep it, put it in a variable: `Array(int) found: scores.find(int s => s > 15 && s != 25);`, or give it back to `scores`: `scores: scores.find(int s => s > 15 && s != 25);`.
+result_not_kept_mistakes.cas, line 9: `scores.sortBy(…)` gives back a new list, but doesn't change `scores`. To keep it, put it in a variable: `Array(int) sorted2: scores.sortBy(…);`, or give it back to `scores`: `scores: scores.sortBy(…);`, keeping what's in its brackets.
+result_not_kept_mistakes.cas, line 12: `word.trim()` gives back new text, but doesn't change `word`. To keep it, put it in a variable: `string trimmed: word.trim();`, or give it back to `word`: `word: word.trim();`.
+result_not_kept_mistakes.cas, line 13: `word.upper()` gives back new text, but doesn't change `word`. To keep it, put it in a variable: `string changed: word.upper();`, or give it back to `word`: `word: word.upper();`.
+result_not_kept_mistakes.cas, line 14: `scores.count(…)` works out a value but does nothing with it. To show it, write `print(scores.count(int s => s > 10));`.
+result_not_kept_mistakes.cas, line 19: `new Dog` makes a `Dog`, but doesn't keep it. To keep it, make a variable: `Dog kept: new Dog { name: "Bo" };`.
+result_not_kept_mistakes.cas, line 20: `Dog` is a module, not a method, so it isn't called with `( )`. To make one, write `new Dog`: `Dog dog: new Dog;`. To call one of its methods, name it after a `.`: `dog.bark();`.
+result_not_kept_mistakes.cas, line 22: `loop` repeats a whole number of times, but `t` is a `float`. Round it first: `loop t.round() { … }`.
+result_not_kept_mistakes.cas, line 23: `loop` repeats a whole number of times, but `t * 2` is a `float`. Round it first, on a line of its own: `int times2: (t * 2).round();`, then `loop times2 { … }`.
+result_not_kept_mistakes.cas, line 25: `loop` repeats a whole number of times, but `t * (1 + 1)` is a `float`. Round it first, on a line of its own: `int times2: (t * (1 + 1)).round();`, then `loop times2 { … }`.
 Nothing was run.

@@ -1,4 +1,4 @@
-//! `veer info`, what every name in a program is, for editors:
+//! `cas info`, what every name in a program is, for editors:
 //!
 //! - every program in `tests/info/` (and the projects in `tests/info/project/` and, run inside a
 //!   host, `tests/info/hosted/`) gives exactly
@@ -6,22 +6,22 @@
 //!   every program);
 //! - **renaming is safe:** in every program in `tests/run/` and every project in
 //!   `tests/projects/`, every name defined is renamed at its definition and at every use
-//!   `veer info` lists, all at once, and the program must print exactly what it printed
+//!   `cas info` lists, all at once, and the program must print exactly what it printed
 //!   before (with the new names put back in what it prints);
 //! - every use points at a definition of the same name, and every program in `tests/mistakes/`,
 //!   and random broken ones, give their JSON without crashing;
 //! - a program of 5,000 lines is quick.
 //!
-//! `VEER_BLESS=1 cargo test --test info` writes the `.json` files from what Veer does now.
+//! `CAS_BLESS=1 cargo test --test info` writes the `.json` files from what Cas does now.
 //! Read every one it writes before keeping it.
 
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use veer::info::{as_json, gather, gather_hosted, info_hosted, Info};
-use veer::project::{Host, InMemory};
-use veer::run::{report, report_in, run, run_translated, Clock, Saves};
+use cas::info::{as_json, gather, gather_hosted, info_hosted, Info};
+use cas::project::{Host, InMemory};
+use cas::run::{report, report_in, run, run_translated, Clock, Saves};
 
 fn tests_folder(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -33,7 +33,7 @@ fn vr_files(folder: &Path) -> Vec<PathBuf> {
     let mut files: Vec<PathBuf> = fs::read_dir(folder)
         .unwrap()
         .map(|e| e.unwrap().path())
-        .filter(|p| p.extension().is_some_and(|e| e == "vr"))
+        .filter(|p| p.extension().is_some_and(|e| e == "cas"))
         .collect();
     files.sort();
     files
@@ -52,7 +52,7 @@ fn without_tools(json: &str) -> String {
 }
 
 fn compare(expected: &Path, got: &str, failures: &mut Vec<String>) {
-    if std::env::var_os("VEER_BLESS").is_some() {
+    if std::env::var_os("CAS_BLESS").is_some() {
         fs::write(expected, got).unwrap();
         return;
     }
@@ -87,7 +87,7 @@ fn programs_give_their_json_files() {
         files.files.insert(name, fs::read_to_string(&file).unwrap());
     }
     let main = files.files["main"].clone();
-    let got = without_tools(&as_json(&gather("main.vr", "main", &main, &mut files)));
+    let got = without_tools(&as_json(&gather("main.cas", "main", &main, &mut files)));
     compare(&project.join("main.json"), &got, &mut failures);
     // A game with libraries in its `libraries/` folder (0.25): their files are named from the
     // game's folder, and what they share points at their own files.
@@ -102,7 +102,7 @@ fn programs_give_their_json_files() {
         for path in entries {
             if path.is_dir() {
                 all_vr(&path, from, files);
-            } else if path.extension().is_some_and(|e| e == "vr") {
+            } else if path.extension().is_some_and(|e| e == "cas") {
                 let name = path.strip_prefix(from).unwrap().with_extension("");
                 let name = name.to_string_lossy().replace('\\', "/");
                 files.files.insert(name, fs::read_to_string(&path).unwrap());
@@ -111,7 +111,7 @@ fn programs_give_their_json_files() {
     }
     all_vr(&library, &library, &mut files);
     let main = files.files["main"].clone();
-    let got = without_tools(&as_json(&gather("main.vr", "main", &main, &mut files)));
+    let got = without_tools(&as_json(&gather("main.cas", "main", &main, &mut files)));
     compare(&library.join("main.json"), &got, &mut failures);
     // A program run inside a host, which gives every module `entity` from its library `game`.
     let hosted = folder.join("hosted");
@@ -121,7 +121,7 @@ fn programs_give_their_json_files() {
         files.files.insert(name, fs::read_to_string(&file).unwrap());
     }
     let main = files.files["main"].clone();
-    let info = gather_hosted("main.vr", "main", &main, &mut files, &game_host());
+    let info = gather_hosted("main.cas", "main", &main, &mut files, &game_host());
     assert!(
         info.mistakes.is_empty(),
         "a hosted program has no false mistakes: {:?}",
@@ -150,14 +150,14 @@ fn a_hosted_programs_info_knows_the_hosts_fields_and_library() {
     let library = "export module Entity {\n    \n        Vector2 position: [0, 0];\n    \n}\nend\n";
     let mut files = InMemory::default();
     files.files.insert("game".to_string(), library.to_string());
-    let plain = gather("main.vr", "main", main, &mut files);
+    let plain = gather("main.cas", "main", main, &mut files);
     assert!(
         !plain.mistakes.is_empty(),
         "without the host, `entity` is unknown"
     );
-    let hosted = gather_hosted("main.vr", "main", main, &mut files, &game_host());
+    let hosted = gather_hosted("main.cas", "main", main, &mut files, &game_host());
     assert!(hosted.mistakes.is_empty());
-    assert_eq!(hosted.files, ["main.vr", "game.vr"]);
+    assert_eq!(hosted.files, ["main.cas", "game.cas"]);
     let entity = hosted
         .definitions
         .iter()
@@ -176,11 +176,11 @@ fn a_hosted_programs_info_knows_the_hosts_fields_and_library() {
         .iter()
         .any(|u| u.at.file == 0 && u.definition == position.id));
     // The JSON form is the same.
-    let json = info_hosted("main.vr", "main", main, &mut files, &game_host());
+    let json = info_hosted("main.cas", "main", main, &mut files, &game_host());
     assert_eq!(json, as_json(&hosted));
     // A host whose library isn't there says so, plainly.
     let missing = gather_hosted(
-        "main.vr",
+        "main.cas",
         "main",
         main,
         &mut InMemory::default(),
@@ -188,17 +188,17 @@ fn a_hosted_programs_info_knows_the_hosts_fields_and_library() {
     );
     assert!(missing.mistakes[0]
         .message
-        .starts_with("The host's library, game.vr, isn't there"));
+        .starts_with("The host's library, game.cas, isn't there"));
 }
 
 #[test]
 fn the_json_has_its_format_and_the_tools() {
-    let json = as_json(&info_of("a.vr", "Array(int) scores: [1];\nend"));
+    let json = as_json(&info_of("a.cas", "Array(int) scores: [1];\nend"));
     assert!(json.starts_with("{\n  \"format\": 1,\n"));
     assert!(json.contains("{\"type\": \"Array\", \"name\": \"add\""));
     assert!(json.contains("{\"type\": \"Maths\", \"name\": \"sqrt\""));
     assert!(json.contains("\"box\": true"));
-    // Veer's words: those kept everywhere, and those that are names outside their place.
+    // Cas's words: those kept everywhere, and those that are names outside their place.
     assert!(json.contains("\"words\": {\"kept\": [\"int\","));
     assert!(json.contains("\"inPlace\": [\"from\", \"by\""));
     assert!(!json.contains("\"kept\": [\"from\""));
@@ -271,13 +271,13 @@ fn names_put_back(text: &str, names: &[(String, String)]) -> String {
 fn clock_for(source: &str) -> Clock {
     let mut clock = Clock::fixed(0.25, Some(2000));
     let first = source.lines().next().unwrap_or_default();
-    if let Some(options) = first.strip_prefix("-- veer run") {
+    if let Some(options) = first.strip_prefix("-- cas run") {
         let words: Vec<&str> = options.split_whitespace().collect();
         for pair in words.chunks(2) {
             match pair {
                 ["--step", step] => clock.step = Some(step.parse().unwrap()),
                 ["--frames", n] => clock.frames = Some(n.parse().unwrap()),
-                _ => panic!("unreadable `-- veer run` line"),
+                _ => panic!("unreadable `-- cas run` line"),
             }
         }
     }
@@ -292,7 +292,7 @@ fn printed(source: &str) -> String {
         Ok(()) => out,
         Err(stop) => format!(
             "{out}(didn't run to its end)\n{}",
-            report("program.vr", &stop)
+            report("program.cas", &stop)
         ),
     }
 }
@@ -304,7 +304,7 @@ fn renaming_every_name_in_every_run_program_changes_nothing() {
     for file in vr_files(&tests_folder("run")) {
         let name = file.file_name().unwrap().to_string_lossy().into_owned();
         let source = fs::read_to_string(&file).unwrap();
-        let info = info_of("program.vr", &source);
+        let info = info_of("program.cas", &source);
         assert!(info.mistakes.is_empty(), "{name}: {:?}", info.mistakes);
         let (texts, names) = rename_all(&info, std::slice::from_ref(&source));
         renamed += info.definitions.len();
@@ -328,7 +328,7 @@ fn project_files(folder: &Path) -> HashMap<String, String> {
             let path = entry.unwrap().path();
             if path.is_dir() {
                 walk(&path, base, into);
-            } else if path.extension().is_some_and(|e| e == "vr") {
+            } else if path.extension().is_some_and(|e| e == "cas") {
                 let name = path
                     .strip_prefix(base)
                     .unwrap()
@@ -349,7 +349,7 @@ fn run_project(files: &HashMap<String, String>) -> String {
         files: files.clone(),
     };
     let main = files["main"].clone();
-    let built = veer::project::translate("main.vr", "main", &main, &mut disk, false);
+    let built = cas::project::translate("main.cas", "main", &main, &mut disk, false);
     match built.result {
         Ok(program) => {
             let mut out = Vec::new();
@@ -357,7 +357,7 @@ fn run_project(files: &HashMap<String, String>) -> String {
             let result = run_translated(
                 &program,
                 &mut out,
-                &mut |stop| problems.push_str(&veer::run::shown_line(&built.names, &stop)),
+                &mut |stop| problems.push_str(&cas::run::shown_line(&built.names, &stop)),
                 clock_for(&main),
                 &Saves::Memory,
             );
@@ -367,7 +367,7 @@ fn run_project(files: &HashMap<String, String>) -> String {
                 Err(stop) => format!("{out}(stopped)\n{}", report_in(&built.names, &stop)),
             }
         }
-        Err(mistakes) => report_in(&built.names, &veer::run::Stop::Mistakes(mistakes)),
+        Err(mistakes) => report_in(&built.names, &cas::run::Stop::Mistakes(mistakes)),
     }
 }
 
@@ -385,16 +385,16 @@ fn renaming_every_name_in_every_project_changes_nothing() {
         let mut memory = InMemory {
             files: files.clone(),
         };
-        let info = gather("main.vr", "main", &files["main"], &mut memory);
+        let info = gather("main.cas", "main", &files["main"], &mut memory);
         if !info.mistakes.is_empty() {
             // Projects kept for their mistakes: renaming must still not crash.
             continue;
         }
-        // The files in the order `veer info` numbers them.
+        // The files in the order `cas info` numbers them.
         let names: Vec<String> = info
             .files
             .iter()
-            .map(|f| f.trim_end_matches(".vr").to_string())
+            .map(|f| f.trim_end_matches(".cas").to_string())
             .collect();
         let texts: Vec<String> = names.iter().map(|n| files[n].clone()).collect();
         let (new_texts, renamed) = rename_all(&info, &texts);
@@ -435,7 +435,7 @@ fn uses_match_their_names(info: &Info, texts: &[String], what: &str) {
 fn programs_with_mistakes_give_what_can_be_worked_out() {
     for file in vr_files(&tests_folder("mistakes")) {
         let source = fs::read_to_string(&file).unwrap();
-        let info = info_of("program.vr", &source);
+        let info = info_of("program.cas", &source);
         assert!(
             !info.mistakes.is_empty(),
             "{} has no mistakes",
@@ -476,7 +476,7 @@ fn run_programs_cut_short_never_crash() {
                 .iter()
                 .collect();
             text.push_str(&rest);
-            let info = info_of("program.vr", &text);
+            let info = info_of("program.cas", &text);
             uses_match_their_names(&info, &[text], &file.display().to_string());
         }
     }
@@ -494,13 +494,13 @@ fn a_program_of_five_thousand_lines_is_quick() {
     }
     source.push_str("end\n");
     let started = std::time::Instant::now();
-    let info = info_of("big.vr", &source);
+    let info = info_of("big.cas", &source);
     let json = as_json(&info);
     let took = started.elapsed();
     assert!(info.mistakes.is_empty(), "{:?}", &info.mistakes[..1]);
     assert!(json.len() > 100_000);
     eprintln!(
-        "veer info on {} lines: {:?} ({} names, {} uses)",
+        "cas info on {} lines: {:?} ({} names, {} uses)",
         source.lines().count(),
         took,
         info.definitions.len(),
@@ -529,7 +529,7 @@ module Alarm {
 }
 end
 ";
-    let info = info_of("main.vr", source);
+    let info = info_of("main.cas", source);
     assert!(!info.mistakes.is_empty());
     let shown: Vec<String> = info
         .links

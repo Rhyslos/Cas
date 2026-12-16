@@ -1,2 +1,2 @@
 destroyed
-stops_destroyed_module_used.vr, line 9: target is nothing, so hit() can't be called on it. Give target a value first, or ask before using it: `is target != nothing? then { … }`.
+stops_destroyed_module_used.cas, line 9: target is nothing, so hit() can't be called on it. Give target a value first, or ask before using it: `is target != nothing? then { … }`.

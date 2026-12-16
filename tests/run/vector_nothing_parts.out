@@ -1,25 +1,25 @@
-vector_nothing_parts.vr, line 16: at's y is nothing, so at can't be added to. Give y a number first: `at.y: 0;`.
-vector_nothing_parts.vr, line 17: at's y is nothing, so at can't be added. Give y a number first: `at.y: 0;`.
-vector_nothing_parts.vr, line 18: at's y is nothing, so at can't have anything taken from it. Give y a number first: `at.y: 0;`.
-vector_nothing_parts.vr, line 19: w's z is nothing, so w can't be taken away. Give z a number first: `w.z: 0;`.
-vector_nothing_parts.vr, line 20: at's y is nothing, so at can't be multiplied. Give y a number first: `at.y: 0;`.
-vector_nothing_parts.vr, line 21: w's z is nothing, so w can't be multiplied. Give z a number first: `w.z: 0;`.
-vector_nothing_parts.vr, line 22: w's z is nothing, so w can't be divided. Give z a number first: `w.z: 0;`.
-vector_nothing_parts.vr, line 23: at's y is nothing, so at can't be made negative. Give y a number first: `at.y: 0;`.
-vector_nothing_parts.vr, line 24: at's y is nothing, so at's length can't be found. Give y a number first: `at.y: 0;`.
-vector_nothing_parts.vr, line 25: w's z is nothing, so w can't be made length 1. Give z a number first: `w.z: 0;`.
-vector_nothing_parts.vr, line 26: at's y is nothing, so the dot product can't be worked out. Give y a number first: `at.y: 0;`.
-vector_nothing_parts.vr, line 27: w's z is nothing, so the distance can't be measured. Give z a number first: `w.z: 0;`.
-vector_nothing_parts.vr, line 28: at's y is nothing, so at can't be blended. Give y a number first: `at.y: 0;`.
-vector_nothing_parts.vr, line 29: at's y is nothing, so the angle can't be measured. Give y a number first: `at.y: 0;`.
-vector_nothing_parts.vr, line 30: at's y is nothing, so at can't be moved. Give y a number first: `at.y: 0;`.
-vector_nothing_parts.vr, line 31: at's y is nothing, so at can't be turned. Give y a number first: `at.y: 0;`.
-vector_nothing_parts.vr, line 32: at's y is nothing, so at can't be bounced off. Give y a number first: `at.y: 0;`.
-vector_nothing_parts.vr, line 33: w's z is nothing, so the cross product can't be worked out. Give z a number first: `w.z: 0;`.
-vector_nothing_parts.vr, line 34: at's y is nothing, so the spring can't move at. Give y a number first: `at.y: 0;`.
-vector_nothing_parts.vr, line 35: w's z is nothing, so Rotation.lookAt can't look from w. Give z a number first: `w.z: 0;`.
-vector_nothing_parts.vr, line 36: w's z is nothing, so the curve can't go through w. Give z a number first: `w.z: 0;`.
-vector_nothing_parts.vr, line 37: at's y is nothing, so at can't be multiplied. Give y a number first: `at.y: 0;`.
-vector_nothing_parts.vr, line 38: ship.pos's x is nothing, so ship.pos can't be added to. Give x a number first: `ship.pos.x: 0;`.
-vector_nothing_parts.vr, line 39: at's y is nothing, so at can't be added to. Give y a number first: `at.y: 0;`.
+vector_nothing_parts.cas, line 16: at's y is nothing, so at can't be added to. Give y a number first: `at.y: 0;`.
+vector_nothing_parts.cas, line 17: at's y is nothing, so at can't be added. Give y a number first: `at.y: 0;`.
+vector_nothing_parts.cas, line 18: at's y is nothing, so at can't have anything taken from it. Give y a number first: `at.y: 0;`.
+vector_nothing_parts.cas, line 19: w's z is nothing, so w can't be taken away. Give z a number first: `w.z: 0;`.
+vector_nothing_parts.cas, line 20: at's y is nothing, so at can't be multiplied. Give y a number first: `at.y: 0;`.
+vector_nothing_parts.cas, line 21: w's z is nothing, so w can't be multiplied. Give z a number first: `w.z: 0;`.
+vector_nothing_parts.cas, line 22: w's z is nothing, so w can't be divided. Give z a number first: `w.z: 0;`.
+vector_nothing_parts.cas, line 23: at's y is nothing, so at can't be made negative. Give y a number first: `at.y: 0;`.
+vector_nothing_parts.cas, line 24: at's y is nothing, so at's length can't be found. Give y a number first: `at.y: 0;`.
+vector_nothing_parts.cas, line 25: w's z is nothing, so w can't be made length 1. Give z a number first: `w.z: 0;`.
+vector_nothing_parts.cas, line 26: at's y is nothing, so the dot product can't be worked out. Give y a number first: `at.y: 0;`.
+vector_nothing_parts.cas, line 27: w's z is nothing, so the distance can't be measured. Give z a number first: `w.z: 0;`.
+vector_nothing_parts.cas, line 28: at's y is nothing, so at can't be blended. Give y a number first: `at.y: 0;`.
+vector_nothing_parts.cas, line 29: at's y is nothing, so the angle can't be measured. Give y a number first: `at.y: 0;`.
+vector_nothing_parts.cas, line 30: at's y is nothing, so at can't be moved. Give y a number first: `at.y: 0;`.
+vector_nothing_parts.cas, line 31: at's y is nothing, so at can't be turned. Give y a number first: `at.y: 0;`.
+vector_nothing_parts.cas, line 32: at's y is nothing, so at can't be bounced off. Give y a number first: `at.y: 0;`.
+vector_nothing_parts.cas, line 33: w's z is nothing, so the cross product can't be worked out. Give z a number first: `w.z: 0;`.
+vector_nothing_parts.cas, line 34: at's y is nothing, so the spring can't move at. Give y a number first: `at.y: 0;`.
+vector_nothing_parts.cas, line 35: w's z is nothing, so Rotation.lookAt can't look from w. Give z a number first: `w.z: 0;`.
+vector_nothing_parts.cas, line 36: w's z is nothing, so the curve can't go through w. Give z a number first: `w.z: 0;`.
+vector_nothing_parts.cas, line 37: at's y is nothing, so at can't be multiplied. Give y a number first: `at.y: 0;`.
+vector_nothing_parts.cas, line 38: ship.pos's x is nothing, so ship.pos can't be added to. Give x a number first: `ship.pos.x: 0;`.
+vector_nothing_parts.cas, line 39: at's y is nothing, so at can't be added to. Give y a number first: `at.y: 0;`.
 [2.0, 3.0, 4.0] false [0.0, nothing]

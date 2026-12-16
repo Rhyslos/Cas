@@ -1,8 +1,8 @@
-other_languages.vr, line 1: Veer has no `if`: questions are written `is lives == 0? then { … }`, with more answers after `or`.
-other_languages.vr, line 2: Veer repeats with `loop`: `loop 3 { … }`, `loop (hp > 0) { … }` or `loop (int i in 0..9) { … }`.
-other_languages.vr, line 3: A variable starts with its type: `int lives: 3;`. For one that never changes, write `lock` in front.
-other_languages.vr, line 4: Veer writes "no value" as `nothing`: `Enemy target: nothing;`.
-other_languages.vr, line 5: Methods are written `method greet(string who) { … }`, with the type they give back after `method` when they give one.
-other_languages.vr, line 6: Veer repeats with `loop`: `loop 3 { … }`, `loop (hp > 0) { … }` or `loop (int i in 0..9) { … }`.
-other_languages.vr, line 7: To leave a loop, write `stop;`.
+other_languages.cas, line 1: Cas has no `if`: questions are written `is lives == 0? then { … }`, with more answers after `or`.
+other_languages.cas, line 2: Cas repeats with `loop`: `loop 3 { … }`, `loop (hp > 0) { … }` or `loop (int i in 0..9) { … }`.
+other_languages.cas, line 3: A variable starts with its type: `int lives: 3;`. For one that never changes, write `lock` in front.
+other_languages.cas, line 4: Cas writes "no value" as `nothing`: `Enemy target: nothing;`.
+other_languages.cas, line 5: Methods are written `method greet(string who) { … }`, with the type they give back after `method` when they give one.
+other_languages.cas, line 6: Cas repeats with `loop`: `loop 3 { … }`, `loop (hp > 0) { … }` or `loop (int i in 0..9) { … }`.
+other_languages.cas, line 7: To leave a loop, write `stop;`.
 Nothing was run.

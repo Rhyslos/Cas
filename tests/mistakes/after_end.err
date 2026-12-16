@@ -1,2 +1,2 @@
-after_end.vr, line 3: There's more after `end`. `end` must be the last thing in the file, on its last line.
+after_end.cas, line 3: There's more after `end`. `end` must be the last thing in the file, on its last line.
 Nothing was run.

@@ -1,15 +1,15 @@
 risky 1
-problems_carry_on.vr, line 7: nothingHere is nothing, so n can't be added to it. Give nothingHere a value first, or ask before using it: `is nothingHere != nothing? then { … }`.
+problems_carry_on.cas, line 7: nothingHere is nothing, so n can't be added to it. Give nothingHere a value first, or ask before using it: `is nothingHere != nothing? then { … }`.
 got nothing
 risky 2
 risky 3
 caught: nothingHere is nothing, so n can't be added to it. Give nothingHere a value first, or ask before using it: `is nothingHere != nothing? then { … }`.
-problems_carry_on.vr, line 58: nothingHere is nothing, so it can't be divided by 2. Give nothingHere a value first, or ask before using it: `is nothingHere != nothing? then { … }`.
+problems_carry_on.cas, line 58: nothingHere is nothing, so it can't be divided by 2. Give nothingHere a value first, or ask before using it: `is nothingHere != nothing? then { … }`.
 frame 1
-problems_carry_on.vr, line 49: nothingHere is nothing, so 1 can't be taken from it. Give nothingHere a value first, or ask before using it: `is nothingHere != nothing? then { … }`.
+problems_carry_on.cas, line 49: nothingHere is nothing, so 1 can't be taken from it. Give nothingHere a value first, or ask before using it: `is nothingHere != nothing? then { … }`.
 awaited nothing
-problems_carry_on.vr, line 27: broken is nothing, so 1 can't be added to it. Give broken a value first, or ask before using it: `is broken != nothing? then { … }`.
+problems_carry_on.cas, line 27: broken is nothing, so 1 can't be added to it. Give broken a value first, or ask before using it: `is broken != nothing? then { … }`.
 timer goes on
 heard
-problems_carry_on.vr, line 37: nothingHere is nothing, so it can't be multiplied by 2. Give nothingHere a value first, or ask before using it: `is nothingHere != nothing? then { … }`.
+problems_carry_on.cas, line 37: nothingHere is nothing, so it can't be multiplied by 2. Give nothingHere a value first, or ask before using it: `is nothingHere != nothing? then { … }`.
 frame 3

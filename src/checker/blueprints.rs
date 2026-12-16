@@ -65,7 +65,7 @@ impl Checker<'_> {
         for p in params.iter_mut() {
             if matches!(&p.ty, Type::Named(n) if self.is_old_kind(n)) {
                 let message = format!(
-                    "`Kind` is now written `Blueprint` (Veer 0.24): `Blueprint {}`.",
+                    "`Kind` is now written `Blueprint` (Cas 0.24): `Blueprint {}`.",
                     p.name
                 );
                 self.mistakes.add(p.ty_pos, message);
@@ -122,7 +122,7 @@ impl Checker<'_> {
                  `Blueprint` for any module."
             ),
             None => format!(
-                "Veer doesn't know a module or ability called `{of}`. A `Blueprint`'s brackets hold \
+                "Cas doesn't know a module or ability called `{of}`. A `Blueprint`'s brackets hold \
                  the module or ability every module it names must fit, like `Blueprint(Component)`, \
                  or leave them out for any module: `Blueprint`."
             ),
@@ -399,7 +399,7 @@ impl Checker<'_> {
                     Type::Any,
                     None,
                     Some(format!(
-                        "`{written}` could be any value, so Veer can't tell which fields its \
+                        "`{written}` could be any value, so Cas can't tell which fields its \
                          module has, and `new {written} {{ … }}` can't give any. Keep the blueprints \
                          where their module is named, like an `Array(Blueprint({example}))`, or set \
                          the fields after making it."

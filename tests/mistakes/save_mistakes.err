@@ -1,19 +1,19 @@
-save_mistakes.vr, line 7: `team` can't be saved: it holds a `Hero`, and `Hero` is a module, a living thing. A module is saved on its own, `Save.write("hero", hero);`, not inside an array or a grid: save each one under a name of its own, or the values that matter from them.
-save_mistakes.vr, line 9: `stuff` can't be saved: a plain `Array` could hold anything, even modules. Give it the type of what it holds, like `Array(int)`, and it can be saved.
-save_mistakes.vr, line 11: `t` can't be saved: a save holds values, never what's happening, so a `Timer` can't go in one. Save the values the game needs to pick up again instead, like the seconds left.
-save_mistakes.vr, line 12: Saving `nothing` keeps nothing. To take a save away, write `Save.delete("slot1");`.
-save_mistakes.vr, line 13: A save's name is made of letters a to z, digits, `_` and `-`, so it works as a file's name on every computer, and "bad name" has something else in it. Try "bad_name".
-save_mistakes.vr, line 14: A save needs a name, so it can be found again: give it one, like "slot1".
-save_mistakes.vr, line 15: A save's name is text, but `3` is an `int`: `Save.write("slot1", progress);`.
-save_mistakes.vr, line 16: `Save.write()` takes a save's name, then the value to save: `Save.write("slot1", progress);`.
-save_mistakes.vr, line 17: `Save.read(name, …)` puts a save of a module back into that module, and `2` is an `int`. To read other values, keep them in a variable: `Progress p: Save.read("slot1");`.
-save_mistakes.vr, line 18: `Save.read` gives back the save as the type of the place it goes, so it needs one: keep it in a variable of its type first, like `Progress p: Save.read("slot1");`.
-save_mistakes.vr, line 20: `Save.write( … )` gives nothing back, so it can't be used as a value: write it on a line of its own, like `Save.write("slot1", progress);`.
-save_mistakes.vr, line 21: `Save` has no tool called `load`. Its tools are `Save.write(name, value)`, `Save.read(name)`, `Save.has(name)` and `Save.delete(name)`.
-save_mistakes.vr, line 22: `Save.read` gives back the save as the type of the place it goes, so it needs one: keep it in a variable of its type first, like `Progress p: Save.read("slot1");`.
-save_mistakes.vr, line 24: `stuff[0]` comes from a plain `Array`, so its type isn't known before running. Take it out into a variable of its type first, like `int best: stuff[0];`, and save that.
-save_mistakes.vr, line 26: `rule` can't be saved: a method is code, and a save holds only values. Save the values it works with instead.
-save_mistakes.vr, line 27: `Save` holds the tools for saving, used after a `.`: `Save.write("slot1", progress);`.
-save_mistakes.vr, line 28: `Save.has(…)` works out a value but does nothing with it. To show it, write `print(Save.has("slot1"));`.
-save_mistakes.vr, line 29: `Save.write()` doesn't take named values: leave out `name:`.
+save_mistakes.cas, line 7: `team` can't be saved: it holds a `Hero`, and `Hero` is a module, a living thing. A module is saved on its own, `Save.write("hero", hero);`, not inside an array or a grid: save each one under a name of its own, or the values that matter from them.
+save_mistakes.cas, line 9: `stuff` can't be saved: a plain `Array` could hold anything, even modules. Give it the type of what it holds, like `Array(int)`, and it can be saved.
+save_mistakes.cas, line 11: `t` can't be saved: a save holds values, never what's happening, so a `Timer` can't go in one. Save the values the game needs to pick up again instead, like the seconds left.
+save_mistakes.cas, line 12: Saving `nothing` keeps nothing. To take a save away, write `Save.delete("slot1");`.
+save_mistakes.cas, line 13: A save's name is made of letters a to z, digits, `_` and `-`, so it works as a file's name on every computer, and "bad name" has something else in it. Try "bad_name".
+save_mistakes.cas, line 14: A save needs a name, so it can be found again: give it one, like "slot1".
+save_mistakes.cas, line 15: A save's name is text, but `3` is an `int`: `Save.write("slot1", progress);`.
+save_mistakes.cas, line 16: `Save.write()` takes a save's name, then the value to save: `Save.write("slot1", progress);`.
+save_mistakes.cas, line 17: `Save.read(name, …)` puts a save of a module back into that module, and `2` is an `int`. To read other values, keep them in a variable: `Progress p: Save.read("slot1");`.
+save_mistakes.cas, line 18: `Save.read` gives back the save as the type of the place it goes, so it needs one: keep it in a variable of its type first, like `Progress p: Save.read("slot1");`.
+save_mistakes.cas, line 20: `Save.write( … )` gives nothing back, so it can't be used as a value: write it on a line of its own, like `Save.write("slot1", progress);`.
+save_mistakes.cas, line 21: `Save` has no tool called `load`. Its tools are `Save.write(name, value)`, `Save.read(name)`, `Save.has(name)` and `Save.delete(name)`.
+save_mistakes.cas, line 22: `Save.read` gives back the save as the type of the place it goes, so it needs one: keep it in a variable of its type first, like `Progress p: Save.read("slot1");`.
+save_mistakes.cas, line 24: `stuff[0]` comes from a plain `Array`, so its type isn't known before running. Take it out into a variable of its type first, like `int best: stuff[0];`, and save that.
+save_mistakes.cas, line 26: `rule` can't be saved: a method is code, and a save holds only values. Save the values it works with instead.
+save_mistakes.cas, line 27: `Save` holds the tools for saving, used after a `.`: `Save.write("slot1", progress);`.
+save_mistakes.cas, line 28: `Save.has(…)` works out a value but does nothing with it. To show it, write `print(Save.has("slot1"));`.
+save_mistakes.cas, line 29: `Save.write()` doesn't take named values: leave out `name:`.
 Nothing was run.

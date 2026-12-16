@@ -1,2 +1,2 @@
 before
-stops_waiting_for_nothing.vr, line 10: opening is nothing, so there's nothing to wait for. Ask first: `is opening != nothing? then { await opening; }`.
+stops_waiting_for_nothing.cas, line 10: opening is nothing, so there's nothing to wait for. Ask first: `is opening != nothing? then { await opening; }`.

@@ -1,6 +1,6 @@
--- Veer's runtime: the helpers every translated program uses.
+-- Cas's runtime: the helpers every translated program uses.
 --
--- Loaded once, before the program. It's given `write`, which shows a piece of text (veer run
+-- Loaded once, before the program. It's given `write`, which shows a piece of text (cas run
 -- sends it to the screen; an engine can send it anywhere), the store `Save` keeps saves in,
 -- and `problem`, which is told of each problem shown while the game carries on (a program
 -- without `strict;`). An engine may also give `chance`, its own random numbers (a table with
@@ -25,7 +25,7 @@ end
 -- it. It's Park and Miller's (48271 times the last, counted round 2147483647): small, and
 -- exact in Luau's numbers.
 local RANDOM_ROUND = 2147483647
-local own_random_meta = { __name = "Random", __veer = "Random", word = "Random" }
+local own_random_meta = { __name = "Random", __cas = "Random", word = "Random" }
 
 -- Two whole numbers below 2^32 multiplied, counted round 2^32, in halves so every step stays
 -- exact in Luau's numbers.
@@ -90,14 +90,14 @@ function V.old_ways_032()
 	end
 end
 
--- Whether the program starts with `strict;` (and every program `veer test` runs): any problem
+-- Whether the program starts with `strict;` (and every program `cas test` runs): any problem
 -- stops the whole program. Without it, a problem stops only the piece of code it happened in.
 V.strict = false
 
 -- The biggest whole number an int holds: as far as Luau holds whole numbers exactly.
 local MOST = 9007199254740991
 
--- Stops the program with a plain message, naming the Veer line it stopped on: the line of the
+-- Stops the program with a plain message, naming the Cas line it stopped on: the line of the
 -- nearest piece of the program on the way here.
 local function stop(message: string): never
 	-- Only the debugger sets this: it pauses the program here, before the problem is reported.
@@ -119,7 +119,7 @@ local function stop(message: string): never
 	error(message, 0)
 end
 -- A stable helper for hosts (docs/host-api.md): a host's own call stops the code that called
--- it, with a plain message and the caller's Veer file and line, as Veer's own problems do.
+-- it, with a plain message and the caller's Cas file and line, as Cas's own problems do.
 function V.stop(message: string): never
 	if type(message) ~= "string" then
 		stop("`V.stop` takes the message to show, as text, like `V.stop(\"entity.tileAt( … ) was given nothing.\")`, and was given " .. (if message == nil then "nothing" else "a " .. type(message)) .. ".")
@@ -788,7 +788,7 @@ function V.gone(thing): boolean
 	return thing == nil or (type(thing) == "table" and thing.__gone == true)
 end
 
--- Whether a value is a module Veer made (not a template held as a kind).
+-- Whether a value is a module Cas made (not a template held as a kind).
 function V.is_module(x): boolean
 	if type(x) ~= "table" or rawget(x, "__module") == true then
 		return false

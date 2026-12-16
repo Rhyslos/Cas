@@ -1,22 +1,22 @@
-data_value_mistakes.vr, line 5: These values of `Move` leave out `clip`. Every value is given: add `clip: …`, or `clip: nothing` for no value yet.
-data_value_mistakes.vr, line 6: A `Move` has no value called `size`. Its values are `speed` and `clip`. To add one, write it in `data Move`.
-data_value_mistakes.vr, line 7: `speed` is given twice in these values. Give each value once.
-data_value_mistakes.vr, line 8: `speed` in `Move` is a `float`, but `"fast"` is text. Give it a `float` instead, like `1.5`.
-data_value_mistakes.vr, line 9: A `Move` has no value called `Speed`. Capitals matter in names: did you mean `speed`?
-data_value_mistakes.vr, line 10: A data block's values in `{ }` take their shape from where they go, and nothing here says which data block they are. Keep them in a variable of its type first: `Move kept: { speed: …, clip: … };`.
-data_value_mistakes.vr, line 11: `{ … }` holds a data block's values, but an `int` is wanted here. Write one there instead, like `0`.
-data_value_mistakes.vr, line 12: `g` is a `Move`, but `5` is an `int`. Give it a `Move`'s values in braces: `{ speed: …, clip: … }`.
-data_value_mistakes.vr, line 13: `Move` is a data block, and `new` makes modules. A data block's values are written in braces, without `new`: `Move kept: { speed: …, clip: … };`.
-data_value_mistakes.vr, line 14: `Move` is a data block's shape, not a value. Its values are written in braces where a `Move` goes: `Move kept: { speed: …, clip: … };`.
-data_value_mistakes.vr, line 16: A `Move` has no value called `size`. Its values are `speed` and `clip`. To add one, write it in `data Move`.
-data_value_mistakes.vr, line 17: `j` is a `Move`, a data block, which holds values and has no methods or tools, so `.speed()` can't be used on it. Its values are read without brackets: `j.speed`.
-data_value_mistakes.vr, line 18: `+` adds numbers or joins text, and `j` is a `Move`. To use one of its values, name it: `j.speed`.
-data_value_mistakes.vr, line 19: `<` compares numbers, or text alphabetically, and `j` is a `Move`. To ask whether two are the same, use `==`.
-data_value_mistakes.vr, line 20: `k` is a `Move`, but `j.speed` is a `float`. Give it a `Move`'s values in braces: `{ speed: …, clip: … }`.
-data_value_mistakes.vr, line 21: `l` is a `float`, but `j` is a `Move`. Give it a `float` instead, like `1.5`.
-data_value_mistakes.vr, line 22: `Move` is a data block, not a method, so it can't be called with `( )`. Its values are written in braces: `Move kept: { speed: …, clip: … };`.
-data_value_mistakes.vr, line 23: `Move` is a data block's shape, so it can't be given a value. To keep one, make a variable: `Move kept: { speed: …, clip: … };`.
-data_value_mistakes.vr, line 24: `Move` is a data block, and `like` asks about modules. A data block's type is known before running; to compare its values, use `==`: `j == { speed: …, clip: … }`.
-data_value_mistakes.vr, line 25: `Move` is a data block, and `like` builds on a module. Build on a module, or give `Pet` a field that holds a `Move`: `Move kept: { … };`.
-data_value_mistakes.vr, line 27: `j` is a `Move` and `Mood.Calm` is a `Mood`, so they can never be the same. Compare it with a `Move`, like `j == { speed: …, clip: … }`.
+data_value_mistakes.cas, line 5: These values of `Move` leave out `clip`. Every value is given: add `clip: …`, or `clip: nothing` for no value yet.
+data_value_mistakes.cas, line 6: A `Move` has no value called `size`. Its values are `speed` and `clip`. To add one, write it in `data Move`.
+data_value_mistakes.cas, line 7: `speed` is given twice in these values. Give each value once.
+data_value_mistakes.cas, line 8: `speed` in `Move` is a `float`, but `"fast"` is text. Give it a `float` instead, like `1.5`.
+data_value_mistakes.cas, line 9: A `Move` has no value called `Speed`. Capitals matter in names: did you mean `speed`?
+data_value_mistakes.cas, line 10: A data block's values in `{ }` take their shape from where they go, and nothing here says which data block they are. Keep them in a variable of its type first: `Move kept: { speed: …, clip: … };`.
+data_value_mistakes.cas, line 11: `{ … }` holds a data block's values, but an `int` is wanted here. Write one there instead, like `0`.
+data_value_mistakes.cas, line 12: `g` is a `Move`, but `5` is an `int`. Give it a `Move`'s values in braces: `{ speed: …, clip: … }`.
+data_value_mistakes.cas, line 13: `Move` is a data block, and `new` makes modules. A data block's values are written in braces, without `new`: `Move kept: { speed: …, clip: … };`.
+data_value_mistakes.cas, line 14: `Move` is a data block's shape, not a value. Its values are written in braces where a `Move` goes: `Move kept: { speed: …, clip: … };`.
+data_value_mistakes.cas, line 16: A `Move` has no value called `size`. Its values are `speed` and `clip`. To add one, write it in `data Move`.
+data_value_mistakes.cas, line 17: `j` is a `Move`, a data block, which holds values and has no methods or tools, so `.speed()` can't be used on it. Its values are read without brackets: `j.speed`.
+data_value_mistakes.cas, line 18: `+` adds numbers or joins text, and `j` is a `Move`. To use one of its values, name it: `j.speed`.
+data_value_mistakes.cas, line 19: `<` compares numbers, or text alphabetically, and `j` is a `Move`. To ask whether two are the same, use `==`.
+data_value_mistakes.cas, line 20: `k` is a `Move`, but `j.speed` is a `float`. Give it a `Move`'s values in braces: `{ speed: …, clip: … }`.
+data_value_mistakes.cas, line 21: `l` is a `float`, but `j` is a `Move`. Give it a `float` instead, like `1.5`.
+data_value_mistakes.cas, line 22: `Move` is a data block, not a method, so it can't be called with `( )`. Its values are written in braces: `Move kept: { speed: …, clip: … };`.
+data_value_mistakes.cas, line 23: `Move` is a data block's shape, so it can't be given a value. To keep one, make a variable: `Move kept: { speed: …, clip: … };`.
+data_value_mistakes.cas, line 24: `Move` is a data block, and `like` asks about modules. A data block's type is known before running; to compare its values, use `==`: `j == { speed: …, clip: … }`.
+data_value_mistakes.cas, line 25: `Move` is a data block, and `like` builds on a module. Build on a module, or give `Pet` a field that holds a `Move`: `Move kept: { … };`.
+data_value_mistakes.cas, line 27: `j` is a `Move` and `Mood.Calm` is a `Mood`, so they can never be the same. Compare it with a `Move`, like `j == { speed: …, clip: … }`.
 Nothing was run.

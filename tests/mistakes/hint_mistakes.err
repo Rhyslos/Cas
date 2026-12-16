@@ -1,11 +1,11 @@
-hint_mistakes.vr, line 3: `name` is text, so it has no range: a range is for numbers (`int`, `float` and `bigInt`), the smallest and largest it should be. Keep its tip: `string name: "Ada" ("Shown above its head");`.
-hint_mistakes.vr, line 4: `brave` is a `bool`, so it has no range: a range is for numbers (`int`, `float` and `bigInt`), the smallest and largest it should be. Take the range out: `bool brave: true;`.
-hint_mistakes.vr, line 5: The range `3..0` goes the wrong way round: the smallest comes first. Write `0..3`.
-hint_mistakes.vr, line 6: `speed` starts at 12, outside its range `0..10`. Start it inside the range, or widen the range: `0..12`.
-hint_mistakes.vr, line 7: `lives` is an `int`, so its range's ends are whole numbers, and `0.5` isn't one. Write `0..2`.
-hint_mistakes.vr, line 8: A tip is plain text, shown as it is, so it can't have values in it. Write it out, and use `\{` for a brace.
-hint_mistakes.vr, line 9: A group's heading names what the fields after it are for, so it can't be empty: `group "Movement";`.
-hint_mistakes.vr, line 10: `slow` starts at -3, outside its range `-2..2`. Start it inside the range, or widen the range: `-3..2`.
-hint_mistakes.vr, line 11: The group "Empty" has no fields after it, so there's nothing for its heading to go over. Put its fields after it, or take it out.
-hint_mistakes.vr, line 13: `group "…";` names a heading for the fields after it, so it goes inside a module, above them: `module Hero { group "Movement"; float speed: 5; }`.
+hint_mistakes.cas, line 3: `name` is text, so it has no range: a range is for numbers (`int`, `float` and `bigInt`), the smallest and largest it should be. Keep its tip: `string name: "Ada" ("Shown above its head");`.
+hint_mistakes.cas, line 4: `brave` is a `bool`, so it has no range: a range is for numbers (`int`, `float` and `bigInt`), the smallest and largest it should be. Take the range out: `bool brave: true;`.
+hint_mistakes.cas, line 5: The range `3..0` goes the wrong way round: the smallest comes first. Write `0..3`.
+hint_mistakes.cas, line 6: `speed` starts at 12, outside its range `0..10`. Start it inside the range, or widen the range: `0..12`.
+hint_mistakes.cas, line 7: `lives` is an `int`, so its range's ends are whole numbers, and `0.5` isn't one. Write `0..2`.
+hint_mistakes.cas, line 8: A tip is plain text, shown as it is, so it can't have values in it. Write it out, and use `\{` for a brace.
+hint_mistakes.cas, line 9: A group's heading names what the fields after it are for, so it can't be empty: `group "Movement";`.
+hint_mistakes.cas, line 10: `slow` starts at -3, outside its range `-2..2`. Start it inside the range, or widen the range: `-3..2`.
+hint_mistakes.cas, line 11: The group "Empty" has no fields after it, so there's nothing for its heading to go over. Put its fields after it, or take it out.
+hint_mistakes.cas, line 13: `group "…";` names a heading for the fields after it, so it goes inside a module, above them: `module Hero { group "Movement"; float speed: 5; }`.
 Nothing was run.

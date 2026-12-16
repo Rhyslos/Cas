@@ -1,4 +1,4 @@
-quote_mistakes.vr, line 2: The `{` in this text isn't closed: it needs a `}` before the text's closing `'`.
-quote_mistakes.vr, line 4: This text isn't closed: it needs a `'` at its end, on the same line. An apostrophe in text in single quotes is written `\'`, as in `'it\'s'`, or the text can go in double quotes: `"it's"`.
-quote_mistakes.vr, line 6: The `{` in this text isn't closed: it needs a `}` before the text's closing `'`.
+quote_mistakes.cas, line 2: The `{` in this text isn't closed: it needs a `}` before the text's closing `'`.
+quote_mistakes.cas, line 4: This text isn't closed: it needs a `'` at its end, on the same line. An apostrophe in text in single quotes is written `\'`, as in `'it\'s'`, or the text can go in double quotes: `"it's"`.
+quote_mistakes.cas, line 6: The `{` in this text isn't closed: it needs a `}` before the text's closing `'`.
 Nothing was run.

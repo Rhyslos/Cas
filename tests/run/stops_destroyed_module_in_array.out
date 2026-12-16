@@ -1,2 +1,2 @@
 true
-stops_destroyed_module_in_array.vr, line 8: `enemies` has no key `0`. Use `enemies.get(0)` when it might be missing, or `enemies.get(0, …)` for a fallback.
+stops_destroyed_module_in_array.cas, line 8: `enemies` has no key `0`. Use `enemies.get(0)` when it might be missing, or `enemies.get(0, …)` for a fallback.

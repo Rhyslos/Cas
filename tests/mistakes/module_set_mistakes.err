@@ -1,6 +1,6 @@
-module_set_mistakes.vr, line 13: `Game` is a module, so it can't be given a value. To change one of its fields, name the field after a `.`: `Game.score: …;`.
-module_set_mistakes.vr, line 14: `Empty` is a module, so it can't be given a value. To keep a value in it, give it a field, like `int count: 0;`, and set that: `Empty.count: …;`.
-module_set_mistakes.vr, line 15: `Dog` is a module, so it can't be given a value. To change a field, make one from it and change the field there: `Dog dog: new Dog;`, then `dog.hp: …;`.
-module_set_mistakes.vr, line 16: `Counter` is a module, so it can't be given a value. To change one of its fields, name the field after a `.`: `Counter.made: …;`.
-module_set_mistakes.vr, line 17: `Bare` is a module, so it can't be given a value. To keep a value in it, give it a field, like `static int count: 0;`, and set that: `Bare.count: …;`.
+module_set_mistakes.cas, line 13: `Game` is a module, so it can't be given a value. To change one of its fields, name the field after a `.`: `Game.score: …;`.
+module_set_mistakes.cas, line 14: `Empty` is a module, so it can't be given a value. To keep a value in it, give it a field, like `int count: 0;`, and set that: `Empty.count: …;`.
+module_set_mistakes.cas, line 15: `Dog` is a module, so it can't be given a value. To change a field, make one from it and change the field there: `Dog dog: new Dog;`, then `dog.hp: …;`.
+module_set_mistakes.cas, line 16: `Counter` is a module, so it can't be given a value. To change one of its fields, name the field after a `.`: `Counter.made: …;`.
+module_set_mistakes.cas, line 17: `Bare` is a module, so it can't be given a value. To keep a value in it, give it a field, like `static int count: 0;`, and set that: `Bare.count: …;`.
 Nothing was run.

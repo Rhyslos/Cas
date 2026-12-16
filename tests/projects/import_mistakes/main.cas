@@ -1,0 +1,20 @@
+-- Imports that can't be made, each saying how to put it right.
+import Secret from "vault";
+import Nothing from "vault";
+import open from "vault";
+import Gold from "vault";
+import Gold from "levels/one";
+import Thing from "missing";
+import Thing from "vault.cas";
+import Thing from "levels\one";
+import Thing from "../outside";
+import Thing from "main";
+int Shared: 1;
+import Shared from "vault";
+export attach Size: Mood { Calm: { n: 1 }; }
+export print("hi");
+data Size { int n; }
+state Mood = [Calm];
+print(Gold);
+method m() { import Gold from "vault"; }
+end

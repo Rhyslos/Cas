@@ -1,2 +1,2 @@
-end_with_semicolon.vr, line 2: `end` doesn't take a `;`: write it on its own, as `end`.
+end_with_semicolon.cas, line 2: `end` doesn't take a `;`: write it on its own, as `end`.
 Nothing was run.

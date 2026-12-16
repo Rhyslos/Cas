@@ -17,7 +17,7 @@ function V.shape(name: string, names: { string }, floats: { string }, kinds: (()
 	for _, n in floats do
 		is_float["v_" .. n] = true
 	end
-	return { __veer = "Data", word = name, names = names, keys = keys, floats = is_float, kinds = kinds }
+	return { __cas = "Data", word = name, names = names, keys = keys, floats = is_float, kinds = kinds }
 end
 
 -- sprint.speed: 3; gives a new data block with one value changed. The writer has made sure

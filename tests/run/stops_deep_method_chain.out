@@ -4,7 +4,7 @@ down 3
 down 2
 down 1
 down 0
-stops_deep_method_chain.vr, line 11: broken is nothing, so 1 can't be added to it. Give broken a value first, or ask before using it: `is broken != nothing? then { … }`.
+stops_deep_method_chain.cas, line 11: broken is nothing, so 1 can't be added to it. Give broken a value first, or ask before using it: `is broken != nothing? then { … }`.
 back at 1 got -1
 back at 2 got 0
 back at 3 got 1

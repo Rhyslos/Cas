@@ -1,23 +1,23 @@
-method_mistakes.vr, line 1: `noReturn` gives back an `int`, but can reach its end without giving one: every way through it needs a `return …;`.
-method_mistakes.vr, line 5: `nothingBack` gives nothing back, so its `return` has no value: write `return;`. To give back a value, write its type after `method`: `method int nothingBack( … )`.
-method_mistakes.vr, line 8: `needsValue` gives back an `int`, so `return` needs one: `return …;`.
-method_mistakes.vr, line 10: `return` is only used inside a method, to give back its value and end it. To stop a loop, write `stop;`.
-method_mistakes.vr, line 11: `stop` only works inside a loop, like `loop 3 { … stop; … }`.
-method_mistakes.vr, line 12: `skip` only works inside a loop, like `loop 3 { … skip; … }`.
-method_mistakes.vr, line 14: A method is written at the top of the file, not inside a block or another method: move `method inner( … ) { … }` out to the top.
-method_mistakes.vr, line 17: `add` needs a value for `b`, which has no default. Give it one in the call: `add(b: …)`.
-method_mistakes.vr, line 18: `add` takes 2 values, but this call gives 3. Give it only those: `add(a, b)`.
-method_mistakes.vr, line 19: A call names all of its values or none of them: `add( … )` names some. Name every one, as in `add(a: …, b: …)`, or none.
-method_mistakes.vr, line 20: `add` has no value called `c`: it takes `a` and `b`.
-method_mistakes.vr, line 21: `a` is named twice in this call. Name each value once.
-method_mistakes.vr, line 22: `nothingBack` takes no values, but this call gives 1. Give it none: `nothingBack()`.
-method_mistakes.vr, line 23: `nothingBack` gives nothing back, so it can't be used as a value. To have it give one, write the type after `method`: `method int nothingBack( … )`, with a `return …;` inside.
-method_mistakes.vr, line 24: `add` is a method, which can't be shown as text. To show what it gives back, call it: `add( … )`.
-method_mistakes.vr, line 25: Veer doesn't know a method called `missing`. Check its spelling, or write the method: `method missing() { … }`.
-method_mistakes.vr, line 27: `lives` is a variable, not a method, so it can't be called with `( )`. To use its value, write it without brackets: `lives`.
-method_mistakes.vr, line 28: Values with a default go after the ones without: `times` has none, but comes after `damage`, which has one.
-method_mistakes.vr, line 29: A default value is written out in full, like `int damage: 1`: it can't use variables or call methods. To work one out, give `damage` the default `nothing`, and work it out inside the method when it's `nothing`.
-method_mistakes.vr, line 30: `damage` is an `int`, but `"one"` is text. Give it an `int` instead, like `3`.
-method_mistakes.vr, line 31: Each of a method's values needs its type in front: `int who`.
-method_mistakes.vr, line 32: There's already a method called `add` (line 16). Give this one another name.
+method_mistakes.cas, line 1: `noReturn` gives back an `int`, but can reach its end without giving one: every way through it needs a `return …;`.
+method_mistakes.cas, line 5: `nothingBack` gives nothing back, so its `return` has no value: write `return;`. To give back a value, write its type after `method`: `method int nothingBack( … )`.
+method_mistakes.cas, line 8: `needsValue` gives back an `int`, so `return` needs one: `return …;`.
+method_mistakes.cas, line 10: `return` is only used inside a method, to give back its value and end it. To stop a loop, write `stop;`.
+method_mistakes.cas, line 11: `stop` only works inside a loop, like `loop 3 { … stop; … }`.
+method_mistakes.cas, line 12: `skip` only works inside a loop, like `loop 3 { … skip; … }`.
+method_mistakes.cas, line 14: A method is written at the top of the file, not inside a block or another method: move `method inner( … ) { … }` out to the top.
+method_mistakes.cas, line 17: `add` needs a value for `b`, which has no default. Give it one in the call: `add(b: …)`.
+method_mistakes.cas, line 18: `add` takes 2 values, but this call gives 3. Give it only those: `add(a, b)`.
+method_mistakes.cas, line 19: A call names all of its values or none of them: `add( … )` names some. Name every one, as in `add(a: …, b: …)`, or none.
+method_mistakes.cas, line 20: `add` has no value called `c`: it takes `a` and `b`.
+method_mistakes.cas, line 21: `a` is named twice in this call. Name each value once.
+method_mistakes.cas, line 22: `nothingBack` takes no values, but this call gives 1. Give it none: `nothingBack()`.
+method_mistakes.cas, line 23: `nothingBack` gives nothing back, so it can't be used as a value. To have it give one, write the type after `method`: `method int nothingBack( … )`, with a `return …;` inside.
+method_mistakes.cas, line 24: `add` is a method, which can't be shown as text. To show what it gives back, call it: `add( … )`.
+method_mistakes.cas, line 25: Cas doesn't know a method called `missing`. Check its spelling, or write the method: `method missing() { … }`.
+method_mistakes.cas, line 27: `lives` is a variable, not a method, so it can't be called with `( )`. To use its value, write it without brackets: `lives`.
+method_mistakes.cas, line 28: Values with a default go after the ones without: `times` has none, but comes after `damage`, which has one.
+method_mistakes.cas, line 29: A default value is written out in full, like `int damage: 1`: it can't use variables or call methods. To work one out, give `damage` the default `nothing`, and work it out inside the method when it's `nothing`.
+method_mistakes.cas, line 30: `damage` is an `int`, but `"one"` is text. Give it an `int` instead, like `3`.
+method_mistakes.cas, line 31: Each of a method's values needs its type in front: `int who`.
+method_mistakes.cas, line 32: There's already a method called `add` (line 16). Give this one another name.
 Nothing was run.

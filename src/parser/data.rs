@@ -226,7 +226,7 @@ impl<'t> Parser<'t, '_> {
         }))
     }
 
-    /// A name that isn't one of Veer's own words, next.
+    /// A name that isn't one of Cas's own words, next.
     fn plain_name(&mut self, missing: &str) -> Option<(String, Pos)> {
         match self.peek() {
             Some(Token {

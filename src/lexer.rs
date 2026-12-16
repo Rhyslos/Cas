@@ -25,7 +25,7 @@ pub struct Comment {
     pub block: bool,
 }
 
-/// The tokens and the comments of file number `file`, each in order, for `veer format`, which
+/// The tokens and the comments of file number `file`, each in order, for `cas format`, which
 /// must keep every comment where it was.
 pub fn lex_with_comments(
     source: &str,
@@ -91,7 +91,7 @@ impl Lexer<'_> {
     }
 
     fn run(&mut self) {
-        // Where a run of signs Veer doesn't know started, so it's reported once, not per letter.
+        // Where a run of signs Cas doesn't know started, so it's reported once, not per letter.
         let mut unknown_run = false;
         while let Some(c) = self.peek(0) {
             let pos = self.pos();
@@ -245,7 +245,7 @@ impl Lexer<'_> {
                 || (matches!(self.peek(1), Some('+' | '-')) && digit(self.peek(2))))
     }
 
-    /// A number written with `e` (`1e3`, `2.5e-3`), with the `e` next: Veer writes numbers out
+    /// A number written with `e` (`1e3`, `2.5e-3`), with the `e` next: Cas writes numbers out
     /// in full, so it's a mistake, which shows the number in full. It's read as that number,
     /// so the rest of the line is read as meant.
     fn exponent(&mut self, mut written: String, is_float: bool, pos: Pos) {
@@ -276,11 +276,11 @@ impl Lexer<'_> {
         };
         let message = if full.is_empty() {
             format!(
-                "Veer writes numbers out in full, without `e`, and `{written}` is far too big for \
+                "Cas writes numbers out in full, without `e`, and `{written}` is far too big for \
                  any number. Use a smaller one, written out in full, like `1000000`."
             )
         } else {
-            format!("Veer writes numbers out in full, without `e`: write `{written}` as {full}.")
+            format!("Cas writes numbers out in full, without `e`: write `{written}` as {full}.")
         };
         self.mistakes.add(pos, message);
         if whole && !is_float {
@@ -360,7 +360,7 @@ impl Lexer<'_> {
                             self.mistakes.add(
                                 here,
                                 format!(
-                                    "`\\{c}` isn't part of Veer. A backslash takes the sign \
+                                    "`\\{c}` isn't part of Cas. A backslash takes the sign \
                                      after it as it is, as in `\\{{` or `\\\"`, and `\\n` \
                                      starts a new line."
                                 ),
@@ -570,11 +570,11 @@ fn asks_a_question(tokens: &[Token]) -> bool {
 
 fn unknown_sign(c: char) -> String {
     match c {
-        '!' => "`!` isn't part of Veer. To turn a question round, write `not`.".to_string(),
+        '!' => "`!` isn't part of Cas. To turn a question round, write `not`.".to_string(),
         c if !c.is_ascii() => {
-            format!("`{c}` isn't part of Veer here. Letters like it can go in text and comments.")
+            format!("`{c}` isn't part of Cas here. Letters like it can go in text and comments.")
         }
-        c => format!("`{c}` isn't part of Veer. Take it out; comments start with `--`."),
+        c => format!("`{c}` isn't part of Cas. Take it out; comments start with `--`."),
     }
 }
 

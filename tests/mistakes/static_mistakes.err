@@ -1,13 +1,13 @@
-static_mistakes.vr, line 5: `start` is static: one value shared by every goblin, so its starting value can't use `hp`, which each goblin has for itself. Start it with a value of its own, or with another static one.
-static_mistakes.vr, line 7: `spawnWave` is static: it belongs to Goblin, not to one goblin, so it has no `hp`. Give it a Goblin to work on: `static method spawnWave(Goblin goblin)`, then use `goblin.hp`.
-static_mistakes.vr, line 10: `rally` is static: it belongs to Goblin, not to one goblin, so it has no `heal()`. Give it a Goblin to work on: `static method rally(Goblin goblin)`, then use `goblin.heal()`.
-static_mistakes.vr, line 16: `count` is static: one value shared by every goblin, not kept in each one, so it's used with the module's name: `Goblin.count`.
-static_mistakes.vr, line 17: `shout` is static: one method shared by every goblin, not one of each goblin's own, so it's used with the module's name: `Goblin.shout( … )`.
-static_mistakes.vr, line 18: `count` is static: one value shared by every goblin, so `new` doesn't give it. Set it on its own, with the module's name: `Goblin.count: 3;`.
-static_mistakes.vr, line 22: `Game` is a single module, so there's only one, and everything in it is shared already: just leave `static` out of `level`.
-static_mistakes.vr, line 23: `Game` is a single module, so there's only one, and everything in it is shared already: just leave `static` out of `reset`.
-static_mistakes.vr, line 28: `count` is static in `Goblin`: one value, shared by every `Goblin` and every module built on it, with its starting value written there. Take this one out, or give it another name.
-static_mistakes.vr, line 29: `spawnWave` is static in `Goblin`: it belongs to `Goblin` and is shared by every module built on it, so `Orc` can't replace it. Give this one another name.
-static_mistakes.vr, line 35: A part is made with each `House`, so it can't be static, shared by every one. Take `static` out, or give it a value to point at one: `static Door front: nothing;`.
-static_mistakes.vr, line 39: `static` goes in front of a module's field or method, for one value or method shared by every module made from it: `static int count: 0;` inside the module. Take it out here.
+static_mistakes.cas, line 5: `start` is static: one value shared by every goblin, so its starting value can't use `hp`, which each goblin has for itself. Start it with a value of its own, or with another static one.
+static_mistakes.cas, line 7: `spawnWave` is static: it belongs to Goblin, not to one goblin, so it has no `hp`. Give it a Goblin to work on: `static method spawnWave(Goblin goblin)`, then use `goblin.hp`.
+static_mistakes.cas, line 10: `rally` is static: it belongs to Goblin, not to one goblin, so it has no `heal()`. Give it a Goblin to work on: `static method rally(Goblin goblin)`, then use `goblin.heal()`.
+static_mistakes.cas, line 16: `count` is static: one value shared by every goblin, not kept in each one, so it's used with the module's name: `Goblin.count`.
+static_mistakes.cas, line 17: `shout` is static: one method shared by every goblin, not one of each goblin's own, so it's used with the module's name: `Goblin.shout( … )`.
+static_mistakes.cas, line 18: `count` is static: one value shared by every goblin, so `new` doesn't give it. Set it on its own, with the module's name: `Goblin.count: 3;`.
+static_mistakes.cas, line 22: `Game` is a single module, so there's only one, and everything in it is shared already: just leave `static` out of `level`.
+static_mistakes.cas, line 23: `Game` is a single module, so there's only one, and everything in it is shared already: just leave `static` out of `reset`.
+static_mistakes.cas, line 28: `count` is static in `Goblin`: one value, shared by every `Goblin` and every module built on it, with its starting value written there. Take this one out, or give it another name.
+static_mistakes.cas, line 29: `spawnWave` is static in `Goblin`: it belongs to `Goblin` and is shared by every module built on it, so `Orc` can't replace it. Give this one another name.
+static_mistakes.cas, line 35: A part is made with each `House`, so it can't be static, shared by every one. Take `static` out, or give it a value to point at one: `static Door front: nothing;`.
+static_mistakes.cas, line 39: `static` goes in front of a module's field or method, for one value or method shared by every module made from it: `static int count: 0;` inside the module. Take it out here.
 Nothing was run.

@@ -1,13 +1,13 @@
-check_mistakes.vr, line 5: This `check` has no `when` for `Busy` or `Angry` of `Mood`. Every option needs one: add `when Busy { … }` and `when Angry { … }`.
-check_mistakes.vr, line 8: This `check` has no `when` for `ActiveGame.Exploration` of `GameState`. Every option needs one: add `when ActiveGame.Exploration { … }`.
-check_mistakes.vr, line 14: This `check` already has a `when` for `Calm` (line 13). Put their code together in one `when`.
-check_mistakes.vr, line 19: Write the option without its state's name: `Calm`. The `check` already knows it's a `Mood`.
-check_mistakes.vr, line 22: `Combat` is inside another option, so it's written with its path from the state: `ActiveGame.Combat`.
-check_mistakes.vr, line 25: `Mood` has no option called `Sleepy`. Its options are `Calm`, `Busy` and `Angry`.
-check_mistakes.vr, line 28: `Calm` is named twice here. Name each option once.
-check_mistakes.vr, line 32: `mood` is a `Mood`. A `check` on a state has no `or`: every option gets its own `when`, so a new option of `Mood` is pointed out wherever it needs one. Take the `or` out and give each option left a `when`.
-check_mistakes.vr, line 35: Inside a `check`, each part starts with `when`: `when Calm { … }`, or `when 0 => …` on a value, and a last `or => …` for everything else.
-check_mistakes.vr, line 38: Each `when` in `check 3` takes values written out (a number, text, `true` or `false`, or a range like `3..9`), with an `or => …` last for every other value, and `Calm` isn't one. To ask about a value worked out while running, ask questions: `check { when 3 == Calm => …; or => …; }`.
-check_mistakes.vr, line 40: `when` goes inside a `check`, one for each option: `check mood { when Calm { … } when Angry { … } }`.
-check_mistakes.vr, line 41: `check` is followed by a block with its `when`s: `check mood { when Calm { … } when Angry { … } }`, or on a value, `check lives { when 0 => gameOver(); or => keepGoing(); }`.
+check_mistakes.cas, line 5: This `check` has no `when` for `Busy` or `Angry` of `Mood`. Every option needs one: add `when Busy { … }` and `when Angry { … }`.
+check_mistakes.cas, line 8: This `check` has no `when` for `ActiveGame.Exploration` of `GameState`. Every option needs one: add `when ActiveGame.Exploration { … }`.
+check_mistakes.cas, line 14: This `check` already has a `when` for `Calm` (line 13). Put their code together in one `when`.
+check_mistakes.cas, line 19: Write the option without its state's name: `Calm`. The `check` already knows it's a `Mood`.
+check_mistakes.cas, line 22: `Combat` is inside another option, so it's written with its path from the state: `ActiveGame.Combat`.
+check_mistakes.cas, line 25: `Mood` has no option called `Sleepy`. Its options are `Calm`, `Busy` and `Angry`.
+check_mistakes.cas, line 28: `Calm` is named twice here. Name each option once.
+check_mistakes.cas, line 32: `mood` is a `Mood`. A `check` on a state has no `or`: every option gets its own `when`, so a new option of `Mood` is pointed out wherever it needs one. Take the `or` out and give each option left a `when`.
+check_mistakes.cas, line 35: Inside a `check`, each part starts with `when`: `when Calm { … }`, or `when 0 => …` on a value, and a last `or => …` for everything else.
+check_mistakes.cas, line 38: Each `when` in `check 3` takes values written out (a number, text, `true` or `false`, or a range like `3..9`), with an `or => …` last for every other value, and `Calm` isn't one. To ask about a value worked out while running, ask questions: `check { when 3 == Calm => …; or => …; }`.
+check_mistakes.cas, line 40: `when` goes inside a `check`, one for each option: `check mood { when Calm { … } when Angry { … } }`.
+check_mistakes.cas, line 41: `check` is followed by a block with its `when`s: `check mood { when Calm { … } when Angry { … } }`, or on a value, `check lives { when 0 => gameOver(); or => keepGoing(); }`.
 Nothing was run.

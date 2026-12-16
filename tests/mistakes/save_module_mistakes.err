@@ -1,9 +1,9 @@
-save_module_mistakes.vr, line 10: An array with a module as a key (`g`) can't be saved: a save holds values, and a module as a key is the living thing itself. Key it by something that can be saved instead, like its name: `g.name`.
-save_module_mistakes.vr, line 11: `foes` can't be saved: it holds a `Goblin`, and `Goblin` is a module, a living thing. A module is saved on its own, `Save.write("hero", hero);`, not inside an array or a grid: save each one under a name of its own, or the values that matter from them.
-save_module_mistakes.vr, line 12: `Game` is a single module, and there's only ever one, so a save can't make another: put the save back into it, `Save.read("game", Game);`.
-save_module_mistakes.vr, line 13: `Save.read(name, …)` puts a save of a module back into that module, and `3` is an `int`. To read other values, keep them in a variable: `Progress p: Save.read("slot1");`.
-save_module_mistakes.vr, line 14: `Save.read( … )` gives nothing back, so it can't be used as a value: write it on a line of its own, like `Save.read("slot1", Game);`.
-save_module_mistakes.vr, line 15: `Save.read()` takes a save's name, and a module to put it back into if you like (`Save.read("game", Game);`): `Progress p: Save.read("slot1");`.
-save_module_mistakes.vr, line 18: A key is a whole number, text, a state's option or a module, and `f` is a `float`. Round it first: `f.round()`.
-save_module_mistakes.vr, line 19: An array's keys can be text, options, whole numbers or modules, so the key's variable is a `key`: `loop (key k, int v in loot)`. When every key is a module, it can be that module: `loop (Goblin g, int v in loot)`.
+save_module_mistakes.cas, line 10: An array with a module as a key (`g`) can't be saved: a save holds values, and a module as a key is the living thing itself. Key it by something that can be saved instead, like its name: `g.name`.
+save_module_mistakes.cas, line 11: `foes` can't be saved: it holds a `Goblin`, and `Goblin` is a module, a living thing. A module is saved on its own, `Save.write("hero", hero);`, not inside an array or a grid: save each one under a name of its own, or the values that matter from them.
+save_module_mistakes.cas, line 12: `Game` is a single module, and there's only ever one, so a save can't make another: put the save back into it, `Save.read("game", Game);`.
+save_module_mistakes.cas, line 13: `Save.read(name, …)` puts a save of a module back into that module, and `3` is an `int`. To read other values, keep them in a variable: `Progress p: Save.read("slot1");`.
+save_module_mistakes.cas, line 14: `Save.read( … )` gives nothing back, so it can't be used as a value: write it on a line of its own, like `Save.read("slot1", Game);`.
+save_module_mistakes.cas, line 15: `Save.read()` takes a save's name, and a module to put it back into if you like (`Save.read("game", Game);`): `Progress p: Save.read("slot1");`.
+save_module_mistakes.cas, line 18: A key is a whole number, text, a state's option or a module, and `f` is a `float`. Round it first: `f.round()`.
+save_module_mistakes.cas, line 19: An array's keys can be text, options, whole numbers or modules, so the key's variable is a `key`: `loop (key k, int v in loot)`. When every key is a module, it can be that module: `loop (Goblin g, int v in loot)`.
 Nothing was run.

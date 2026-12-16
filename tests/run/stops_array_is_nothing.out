@@ -1,2 +1,2 @@
 nothing
-stops_array_is_nothing.vr, line 3: scores is nothing, so add() can't be used on it. Give scores a value first, or ask before using it: `is scores != nothing? then { … }`.
+stops_array_is_nothing.cas, line 3: scores is nothing, so add() can't be used on it. Give scores a value first, or ask before using it: `is scores != nothing? then { … }`.

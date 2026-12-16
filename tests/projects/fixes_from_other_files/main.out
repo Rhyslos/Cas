@@ -1,3 +1,3 @@
-main.vr, line 3: `mine.sortBy(…)` gives back a new list, but doesn't change `mine`. To keep it, put it in a variable: `Array(int) sorted: mine.sortBy(int a, int b => a < b);`, or give it back to `mine`: `mine: mine.sortBy(int a, int b => a < b);`.
-lists.vr, line 4: `names.sortBy(…)` gives back a new list, but doesn't change `names`. To keep it, put it in a variable: `Array(string) sorted: names.sortBy(string a, string b => a.count() < b.count());`, or give it back to `names`: `names: names.sortBy(string a, string b => a.count() < b.count());`.
+main.cas, line 3: `mine.sortBy(…)` gives back a new list, but doesn't change `mine`. To keep it, put it in a variable: `Array(int) sorted: mine.sortBy(int a, int b => a < b);`, or give it back to `mine`: `mine: mine.sortBy(int a, int b => a < b);`.
+lists.cas, line 4: `names.sortBy(…)` gives back a new list, but doesn't change `names`. To keep it, put it in a variable: `Array(string) sorted: names.sortBy(string a, string b => a.count() < b.count());`, or give it back to `names`: `names: names.sortBy(string a, string b => a.count() < b.count());`.
 Nothing was run.

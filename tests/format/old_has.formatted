@@ -1,2 +1,2 @@
 (left as it is)
-old_has.vr, line 3: Fields go straight in the module now, with no `has { }` around them (Veer 0.28): take out `has {` and its `}`, and write `int hp: 10;` on its own.
+old_has.cas, line 3: Fields go straight in the module now, with no `has { }` around them (Cas 0.28): take out `has {` and its `}`, and write `int hp: 10;` on its own.

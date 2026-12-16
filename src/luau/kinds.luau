@@ -3,9 +3,9 @@
 -- they're taken out of a plain Array.
 --
 -- A plain Array holds anything, so a float going into one is kept in a box ({f = 1.5}): Luau
--- can't tell 3.0 from 3 otherwise, and Veer always shows a float with its point.
+-- can't tell 3.0 from 3 otherwise, and Cas always shows a float with its point.
 
-local float_box = { __veer = "float" }
+local float_box = { __cas = "float" }
 
 function V.boxf(x: number?)
 	if x == nil then
@@ -192,8 +192,8 @@ function show(x, float: boolean?, inside: boolean?, seen): string
 	if meta == float_box then
 		return V.float_text(x.f)
 	end
-	local veer = meta and rawget(meta, "__veer")
-	if veer == "Array" then
+	local cas = meta and rawget(meta, "__cas")
+	if cas == "Array" then
 		local floats = meta.of == "float"
 		local vs = x.vs
 		local parts = {}
@@ -223,7 +223,7 @@ function show(x, float: boolean?, inside: boolean?, seen): string
 			end
 		end
 		return "[" .. table.concat(parts, ", ") .. "]"
-	elseif veer == "Grid" then
+	elseif cas == "Grid" then
 		local floats = meta.of == "float"
 		local rows = {}
 		for y = 0, x.h - 1 do
@@ -234,11 +234,11 @@ function show(x, float: boolean?, inside: boolean?, seen): string
 			rows[#rows + 1] = "[" .. table.concat(row, ", ") .. "]"
 		end
 		return "[" .. table.concat(rows, ", ") .. "]"
-	elseif veer == "Vector2" then
+	elseif cas == "Vector2" then
 		return "[" .. V.float_text(x.x) .. ", " .. V.float_text(x.y) .. "]"
-	elseif veer == "Vector3" or veer == "Rotation" then
+	elseif cas == "Vector3" or cas == "Rotation" then
 		return "[" .. V.float_text(x.x) .. ", " .. V.float_text(x.y) .. ", " .. V.float_text(x.z) .. "]"
-	elseif veer == "Colour" then
+	elseif cas == "Colour" then
 		return "["
 			.. V.float_text(x.r)
 			.. ", "
@@ -248,7 +248,7 @@ function show(x, float: boolean?, inside: boolean?, seen): string
 			.. ", "
 			.. V.float_text(x.a)
 			.. "]"
-	elseif veer == "Data" then
+	elseif cas == "Data" then
 		-- As it's written, with its name in front: Move { speed: 9.0, clip: "sprint" }
 		local parts = table.create(#meta.keys)
 		for i, k in meta.keys do
@@ -296,16 +296,16 @@ function V.equal(a, b): boolean
 	if type(a) ~= "table" or type(b) ~= "table" or ma ~= mb or ma == nil then
 		return false
 	end
-	local veer = rawget(ma, "__veer")
-	if veer == "Vector2" then
+	local cas = rawget(ma, "__cas")
+	if cas == "Vector2" then
 		return a.x == b.x and a.y == b.y
-	elseif veer == "Vector3" then
+	elseif cas == "Vector3" then
 		return a.x == b.x and a.y == b.y and a.z == b.z
-	elseif veer == "Rotation" then
+	elseif cas == "Rotation" then
 		return V.same_rotation(a, b)
-	elseif veer == "Colour" then
+	elseif cas == "Colour" then
 		return a.r == b.r and a.g == b.g and a.b == b.b and a.a == b.a
-	elseif veer == "Data" then
+	elseif cas == "Data" then
 		for _, k in ma.keys do
 			local x, y = a[k], b[k]
 			-- Arrays and grids inside data blocks are copies, so they're compared item by item.
@@ -327,7 +327,7 @@ end
 ---------------------------------------------------------------------------------------------
 -- Taking a value out of a plain Array, or out of a key, into a typed place: it's checked to
 -- be of that type. `before` and `after` go either side of what it really is, in the message.
--- Nothing (and a destroyed module) goes anywhere, as everywhere in Veer.
+-- Nothing (and a destroyed module) goes anywhere, as everywhere in Cas.
 
 local function wrong(x, before: string, after: string): never
 	stop(before .. described(x) .. after)
