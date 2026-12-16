@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "veer": "0.32.0",
+  "veer": "0.33.0",
   "file": "main.vr",
   "files": ["main.vr", "libraries/veer-kit/main.vr", "libraries/maths-kit/main.vr", "tools/label.vr", "libraries/veer-kit/parts/frame.vr"],
   "definitions": [

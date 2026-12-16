@@ -21,7 +21,10 @@ impl Writer {
         let value = self.hidden("v");
         self.put(
             t.pos.line,
-            &format!("do V.try_in(); local {ok}, {kind}, {value} = pcall(function()"),
+            &format!(
+                "do V.try_in(); local {ok}, {kind}, {value} = pcall({}function()",
+                self.native_if_hot()
+            ),
         );
         let outer = (self.in_try, self.try_loops);
         self.in_try = true;

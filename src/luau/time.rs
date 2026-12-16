@@ -15,7 +15,7 @@ impl Writer {
         let key = format!("{}:{}", r.kind.word(), r.path.join("."));
         self.put(
             r.pos.line,
-            &format!("M[{}] = function(self)", luau_text(&key)),
+            &format!("M[{}] = {}function(self)", luau_text(&key), self.native()),
         );
         // The runtime hears their events as they end, as for every piece it runs.
         let word = r.kind.word();
@@ -25,7 +25,7 @@ impl Writer {
             format!("{word} {}", r.path.join("."))
         };
         self.naming = Some((word, name));
-        self.function_body(r.pos.line, r.body.close.line, &r.body.statements, false);
+        self.hot_body(r.pos.line, r.body.close.line, &r.body.statements, false);
         self.put(r.body.close.line, "end;");
     }
 
@@ -158,7 +158,8 @@ impl Writer {
                     None => "nil".to_string(),
                 };
                 format!(
-                    "V.wait_until(function() return {q} end, {limit}, {timeless}, {});",
+                    "V.wait_until({}function() return {q} end, {limit}, {timeless}, {});",
+                    self.native(),
                     luau_text(&shown(question))
                 )
             }
@@ -198,8 +199,8 @@ impl Writer {
                     (
                         "V.TOP".to_string(),
                         format!("\"v_{name}\""),
-                        format!("function() return {held} end"),
-                        format!("function(x) {held} = x end"),
+                        format!("{}function() return {held} end", self.native()),
+                        format!("{}function(x) {held} = x end", self.native()),
                     )
                 }
             }
@@ -279,9 +280,14 @@ impl Writer {
         for step in way {
             key = format!("{key} .. {step}");
         }
-        let get = format!("function() return {} end", self.value(target));
+        let get = format!(
+            "{}function() return {} end",
+            self.native(),
+            self.value(target)
+        );
         let set = format!(
-            "function(_x) {} end",
+            "{}function(_x) {} end",
+            self.native(),
             self.set_path_with(target, &mut |_, _| "_x".to_string())
         );
         (holder, key, get, set)

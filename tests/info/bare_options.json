@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "veer": "0.32.0",
+  "veer": "0.33.0",
   "file": "bare_options.vr",
   "files": ["bare_options.vr"],
   "definitions": [

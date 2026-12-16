@@ -122,6 +122,33 @@ pub(crate) fn checks_as_calls() -> bool {
     CHECKS_AS_CALLS.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// See [`native_everywhere`].
+static NATIVE_EVERYWHERE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// For tests only: from now on, write no `@native` marks, and make every piece of a program
+/// native code as it loads, loading each afresh on a reload, as Veer did before 0.33 (decision
+/// 200), rather than only the code that runs often, and only what changed. A program must do
+/// exactly the same either way: `tests/speed.rs` runs programs both ways and compares. It's one
+/// switch for the whole process, read as a program is translated and as it's loaded, so a test
+/// using it keeps other programs from being translated or loaded meanwhile.
+#[doc(hidden)]
+pub fn native_everywhere(on: bool) {
+    NATIVE_EVERYWHERE.store(on, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// Whether every piece of a program is made native code (see [`native_everywhere`]).
+pub(crate) fn native_everywhere_on() -> bool {
+    NATIVE_EVERYWHERE.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// What marks a Luau function as one to make native code (`@native function(…)`): the pieces
+/// of a program that run often (methods, `update`, `enter` and `exit`, timers' blocks, blocks
+/// made on the spot, and pieces of the top of the file with a loop). When a chunk has any,
+/// Luau makes only those native code (a chunk with none is given an empty one as it loads, so
+/// the same holds), and setting up (the top of the file, `init`, modules' tables) costs no
+/// time making native code that would run once (0.33, decision 200).
+pub const NATIVE_MARK: &str = "@native function(";
+
 /// The program as Luau. It takes the runtime's helpers as its value (`...`). Tests are left
 /// out, as `veer run` wants.
 pub fn write(program: &Program) -> String {
@@ -576,6 +603,16 @@ struct Writer {
     reload: bool,
     /// Every ability, with the abilities it builds on (`ability Burnable can Hittable`).
     abilities: std::rc::Rc<std::collections::HashMap<String, Vec<String>>>,
+    /// Whether functions that run often are marked to be made native code (`@native`): not
+    /// when debugging, nor with [`native_everywhere`].
+    marks_native: bool,
+    /// Whether the code being written runs often: a method, `update`, `enter`, `exit`, a
+    /// timer's or other block made on the spot, or a piece of the top of the file with a loop.
+    /// The functions written inside it to give values room of their own are marked too.
+    hot: bool,
+    /// Where the piece of the top of the file being written starts (its line and the place
+    /// on it of its `function()`), so a loop in it can mark it native.
+    piece_at: Option<(usize, usize)>,
 }
 
 impl Writer {
@@ -612,6 +649,49 @@ impl Writer {
             module_name: None,
             reload: false,
             abilities: std::rc::Rc::new(abilities_of(all)),
+            marks_native: !native_everywhere_on(),
+            hot: false,
+            piece_at: None,
+        }
+    }
+
+    /// `@native ` before a function that runs often, when marking (see [`NATIVE_MARK`]).
+    fn native(&self) -> &'static str {
+        if self.marks_native {
+            "@native "
+        } else {
+            ""
+        }
+    }
+
+    /// `@native ` before a function written inside code that runs often, to give a value
+    /// room of its own: it runs as often as the code around it.
+    fn native_if_hot(&self) -> &'static str {
+        if self.hot {
+            self.native()
+        } else {
+            ""
+        }
+    }
+
+    /// Writes the body of a function that runs often, marked native.
+    fn hot_body(&mut self, head: usize, close: usize, statements: &[Statement], may_send: bool) {
+        let outer = std::mem::replace(&mut self.hot, true);
+        self.function_body(head, close, statements, may_send);
+        self.hot = outer;
+    }
+
+    /// A loop at the top of the file: the piece of top-level code it's in may run for long,
+    /// so it's marked native, as Luau itself would choose for a whole file with a loop.
+    fn loop_at_top(&mut self) {
+        if self.in_function || self.hot {
+            return;
+        }
+        self.hot = true;
+        if let Some((line, at)) = self.piece_at.take() {
+            if self.marks_native {
+                self.lines[line - 1].insert_str(at, "@native ");
+            }
         }
     }
 
@@ -623,6 +703,8 @@ impl Writer {
     /// Turns on the debugger's marks, noting what it needs in `notes`.
     fn debugging(&mut self, notes: Option<Notes>) {
         let Some(notes) = notes else { return };
+        // The debugger runs plain Luau: nothing is made native.
+        self.marks_native = false;
         let piece = notes::Piece {
             file: self.file,
             kind: "top",
@@ -716,6 +798,18 @@ impl Writer {
     /// pieces of top-level code, and the rest in the pieces.
     fn definitions_and_pieces(&mut self, statements: &[&Statement]) {
         for statement in statements {
+            if matches!(
+                statement,
+                Statement::Method(_)
+                    | Statement::State(_)
+                    | Statement::Module(_)
+                    | Statement::Attach(_)
+                    | Statement::Test(_)
+            ) {
+                // It ends the piece of the top of the file before it.
+                self.hot = false;
+                self.piece_at = None;
+            }
             match statement {
                 Statement::Method(m) => self.method(m),
                 Statement::State(d) => self.state(d),
@@ -772,6 +866,12 @@ impl Writer {
             if !out.is_empty() {
                 out.push(' ');
             }
+            // A new piece of the top of the file starts cold, until a loop in it.
+            if let Some(at) = piece.rfind(PIECE_START) {
+                let at = out.len() + at + PIECE_START.len() - "function()".len();
+                self.piece_at = Some((line, at));
+                self.hot = false;
+            }
             out.push_str(piece);
         }
     }
@@ -810,6 +910,9 @@ impl Writer {
             module_name: self.module_name.clone(),
             reload: self.reload,
             abilities: self.abilities.clone(),
+            marks_native: self.marks_native,
+            hot: self.hot,
+            piece_at: None,
         }
     }
 
@@ -1010,7 +1113,7 @@ mod tests {
         // The fields' function ends where the next thing in the module starts.
         assert_eq!(
             lines[2],
-            "end; M.v_bark = function(self) V.print(V.int_text(self.v_hp)); end; \
+            "end; M.v_bark = @native function(self) V.print(V.int_text(self.v_hp)); end; \
              M.v_bark = V.guard(M.v_bark);"
         );
         assert_eq!(lines[5], "v_d = V.new(C.Dog);");
@@ -1027,7 +1130,7 @@ mod tests {
                       print(f(1));\nend";
         let luau = crate::translate(source).unwrap();
         let lines: Vec<&str> = luau.lines().collect();
-        assert!(lines[0].ends_with("v_f = function(v_n)"), "{luau}");
+        assert!(lines[0].ends_with("v_f = @native function(v_n)"), "{luau}");
         assert!(
             lines[1].starts_with("local v_m = V.whole((v_n or V.miss("),
             "{luau}"

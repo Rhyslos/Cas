@@ -272,7 +272,7 @@ impl Writer {
                 );
                 let x = self.hidden("x");
                 let c = self.taken_out(&x, want, &before, &after);
-                format!("function({x}) return {c} end")
+                format!("{}function({x}) return {c} end", self.native_if_hot())
             })
             .collect();
         format!("V.taking({r}, {})", converters.join(", "))
@@ -349,7 +349,10 @@ impl Writer {
                 };
                 let held = self.hidden("v");
                 let c = self.taken_out(&held, to, &before, &after);
-                format!("(function({held}) return {c} end)({v})")
+                format!(
+                    "({}function({held}) return {c} end)({v})",
+                    self.native_if_hot()
+                )
             }
         }
     }

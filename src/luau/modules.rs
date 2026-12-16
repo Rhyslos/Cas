@@ -285,9 +285,14 @@ impl Writer {
             .collect();
         self.put(
             m.pos.line,
-            &format!("M.v_{} = function({})", m.name, params.join(", ")),
+            &format!(
+                "M.v_{} = {}function({})",
+                m.name,
+                self.native(),
+                params.join(", ")
+            ),
         );
-        self.function_body(m.pos.line, m.body.close.line, &m.body.statements, true);
+        self.hot_body(m.pos.line, m.body.close.line, &m.body.statements, true);
         let guard = self.own_guard(&format!("M.v_{}", m.name), m.is_async || m.is_static);
         let guard = if self.guard && !m.is_async && guard.is_empty() {
             // A static method has no module of its own: guarded as one at the top is.
@@ -638,8 +643,11 @@ impl Writer {
         for p in params {
             self.note_variable(start, &p.name, &p.ty);
         }
-        let head = format!("function({})", names.join(", "));
+        // A block made on the spot (a timer's, a rule, a method kept as a value) may run any
+        // number of times: it's marked native.
+        let head = format!("{}function({})", self.native(), names.join(", "));
         let mut inner = self.inner(start);
+        inner.hot = true;
         inner.naming = self.naming.take();
         match body {
             BlockBody::Value(value) => {
@@ -712,7 +720,7 @@ impl Writer {
             };
         }
         let names: Vec<String> = (0..args.len()).map(|_| self.hidden("a")).collect();
-        let mut out = String::from("(function() ");
+        let mut out = format!("({}function() ", self.native_if_hot());
         let object = object.map(|o| {
             let held = self.hidden("o");
             out.push_str(&format!("local {held} = {o}; "));

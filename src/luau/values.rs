@@ -22,7 +22,7 @@ impl Writer {
             && self.value_depth.is_multiple_of(ROOM_VALUES)
             && !text.starts_with("do ")
         {
-            return format!("(function() return {text} end)()");
+            return format!("({}function() return {text} end)()", self.native_if_hot());
         }
         text
     }
@@ -40,7 +40,8 @@ impl Writer {
             first = left;
         }
         let t = self.hidden("t");
-        let mut out = format!("(function() local {t} = {};", self.value(first));
+        let native = self.native_if_hot();
+        let mut out = format!("({native}function() local {t} = {};", self.value(first));
         for step in steps.into_iter().rev() {
             let ExprKind::Binary { sign, left, right } = &step.kind else {
                 unreachable!("only signs are kept as steps");
@@ -459,7 +460,10 @@ impl Writer {
         if simple {
             out
         } else {
-            format!("(function({c}) return {out} end)({checked})")
+            format!(
+                "({}function({c}) return {out} end)({checked})",
+                self.native_if_hot()
+            )
         }
     }
 
@@ -524,7 +528,10 @@ impl Writer {
                 if matches!(left.kind, ExprKind::Name(_)) {
                     format!("(if V.gone({a}) then {b} else {a})")
                 } else {
-                    format!("V.fallback_module({a}, function() return {b} end)")
+                    format!(
+                        "V.fallback_module({a}, {}function() return {b} end)",
+                        self.native_if_hot()
+                    )
                 }
             }
             "??" => {
@@ -533,7 +540,10 @@ impl Writer {
                 if matches!(left.kind, ExprKind::Name(_)) {
                     format!("(if {a} == nil then {b} else {a})")
                 } else if has_call(right) {
-                    format!("V.fallback_later({a}, function() return {b} end)")
+                    format!(
+                        "V.fallback_later({a}, {}function() return {b} end)",
+                        self.native_if_hot()
+                    )
                 } else {
                     format!("V.fallback({a}, {b})")
                 }
