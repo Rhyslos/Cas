@@ -1,29 +1,29 @@
-//! Veer's own test programs: every `tests/run/*.vr` must print exactly its `.out`, and every
-//! `tests/mistakes/*.vr` must stop with exactly the mistakes in its `.err`. A program in `run/`
-//! that stops while running (`stops_….vr`) gives what it printed, then why it stopped.
+//! Cas's own test programs: every `tests/run/*.cas` must print exactly its `.out`, and every
+//! `tests/mistakes/*.cas` must stop with exactly the mistakes in its `.err`. A program in `run/`
+//! that stops while running (`stops_….cas`) gives what it printed, then why it stopped.
 //!
-//! `VEER_BLESS=1 cargo test --test suite` writes the `.out` and `.err` files from what Veer does
+//! `CAS_BLESS=1 cargo test --test suite` writes the `.out` and `.err` files from what Cas does
 //! now, for new tests. Read every one it writes before keeping it.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use veer::project::{translate, Disk};
-use veer::run::{report, report_in, run, run_translated, Clock, Saves};
+use cas::project::{translate, Disk};
+use cas::run::{report, report_in, run, run_translated, Clock, Saves};
 
 /// How a test program's clock runs: a quarter of a second each frame, at most 2000 frames,
-/// unless its first line says otherwise, as `veer run` would be told:
-/// `-- veer run --step 0.1 --frames 30`.
+/// unless its first line says otherwise, as `cas run` would be told:
+/// `-- cas run --step 0.1 --frames 30`.
 fn clock_for(source: &str) -> Clock {
     let mut clock = Clock::fixed(0.25, Some(2000));
     let first = source.lines().next().unwrap_or_default();
-    if let Some(options) = first.strip_prefix("-- veer run") {
+    if let Some(options) = first.strip_prefix("-- cas run") {
         let words: Vec<&str> = options.split_whitespace().collect();
         for pair in words.chunks(2) {
             match pair {
                 ["--step", step] => clock.step = Some(step.parse().expect("a step in seconds")),
                 ["--frames", n] => clock.frames = Some(n.parse().expect("a number of frames")),
-                _ => panic!("a test's first line has `-- veer run` with options it can't read"),
+                _ => panic!("a test's first line has `-- cas run` with options it can't read"),
             }
         }
     }
@@ -35,9 +35,9 @@ fn run_programs_print_their_out_files() {
     check_folder("run", "out", |name, source| {
         let mut printed = Vec::new();
         let result = run(source, &mut printed, clock_for(source));
-        let printed = String::from_utf8(printed).expect("Veer prints text");
-        // Problems shown while the game carries on name the program as `program.vr`.
-        let printed = printed.replace("program.vr, line ", &format!("{name}, line "));
+        let printed = String::from_utf8(printed).expect("Cas prints text");
+        // Problems shown while the game carries on name the program as `program.cas`.
+        let printed = printed.replace("program.cas, line ", &format!("{name}, line "));
         match result {
             Ok(()) => printed,
             // What it printed before it stopped, then why it stopped.
@@ -46,14 +46,14 @@ fn run_programs_print_their_out_files() {
     });
 }
 
-/// The debugger's marks (`veer run --debug`) never change what a program does: every program
+/// The debugger's marks (`cas run --debug`) never change what a program does: every program
 /// written for the debugger, with nobody steering it, prints exactly its `.out` too.
 #[test]
 fn run_programs_print_the_same_written_for_the_debugger() {
     run_programs_written_for_an_editor(true);
 }
 
-/// The same for `veer run --reload`: a program written so its code can be changed while it runs
+/// The same for `cas run --reload`: a program written so its code can be changed while it runs
 /// (its top of the file's names kept in the runtime's table) prints exactly its `.out` too.
 #[test]
 fn run_programs_print_the_same_written_for_reloading() {
@@ -61,36 +61,36 @@ fn run_programs_print_the_same_written_for_reloading() {
 }
 
 fn run_programs_written_for_an_editor(debugging: bool) {
-    if std::env::var_os("VEER_BLESS").is_some() {
+    if std::env::var_os("CAS_BLESS").is_some() {
         return;
     }
     check_folder("run", "out", |name, source| {
-        let mut none = veer::project::InMemory::default();
-        let editing = veer::luau::Editing {
+        let mut none = cas::project::InMemory::default();
+        let editing = cas::luau::Editing {
             debug: debugging.then(Vec::new),
             reload: false,
         };
         let built =
-            veer::project::translate_for_editor("program.vr", "main", source, &mut none, &editing);
+            cas::project::translate_for_editor("program.cas", "main", source, &mut none, &editing);
         let program = built
             .result
             .unwrap_or_else(|_| panic!("{name} has mistakes"));
         assert_eq!(program.debug.is_some(), debugging);
         assert!(program.shape.is_some());
         let printed = std::cell::RefCell::new(Vec::new());
-        let names = ["program.vr".to_string()];
+        let names = ["program.cas".to_string()];
         let result = run_translated(
             &program,
             &mut Into(&printed),
             &mut |stop| {
-                let line = veer::run::shown_line(&names, &stop);
+                let line = cas::run::shown_line(&names, &stop);
                 printed.borrow_mut().extend_from_slice(line.as_bytes());
             },
             clock_for(source),
             &Saves::Memory,
         );
         let printed = String::from_utf8(printed.into_inner()).unwrap();
-        let printed = printed.replace("program.vr, line ", &format!("{name}, line "));
+        let printed = printed.replace("program.cas, line ", &format!("{name}, line "));
         match result {
             Ok(()) => printed,
             Err(stop) => format!("{printed}(didn't run to its end)\n{}", report(name, &stop)),
@@ -110,7 +110,7 @@ fn mistake_programs_stop_with_their_err_files() {
 }
 
 /// Programs made of several files: each folder in `tests/projects` is a project, run from its
-/// `main.vr` as `veer run` would, giving exactly its `main.out`: what it printed, then the
+/// `main.cas` as `cas run` would, giving exactly its `main.out`: what it printed, then the
 /// problem it stopped with or the mistakes it has.
 #[test]
 fn projects_print_their_out_files() {
@@ -120,22 +120,22 @@ fn projects_print_their_out_files() {
 /// The same, with each project written for the debugger: its marks change nothing.
 #[test]
 fn projects_print_the_same_written_for_the_debugger() {
-    if std::env::var_os("VEER_BLESS").is_none() {
+    if std::env::var_os("CAS_BLESS").is_none() {
         check_projects(Some(true));
     }
 }
 
-/// The same, with each project written for reloading (`veer run --reload`).
+/// The same, with each project written for reloading (`cas run --reload`).
 #[test]
 fn projects_print_the_same_written_for_reloading() {
-    if std::env::var_os("VEER_BLESS").is_none() {
+    if std::env::var_os("CAS_BLESS").is_none() {
         check_projects(Some(false));
     }
 }
 
 /// `editor`: written for an editor's session, with the debugger's marks or not.
 fn check_projects(editor: Option<bool>) {
-    let bless = std::env::var_os("VEER_BLESS").is_some();
+    let bless = std::env::var_os("CAS_BLESS").is_some();
     let projects = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests")
         .join("projects");
@@ -148,7 +148,7 @@ fn check_projects(editor: Option<bool>) {
     assert!(!folders.is_empty(), "tests/projects has no projects");
     let mut failures = Vec::new();
     for folder in &folders {
-        let main = folder.join("main.vr");
+        let main = folder.join("main.cas");
         let source = fs::read_to_string(&main).unwrap();
         let mut disk = Disk {
             folder: folder.clone(),
@@ -156,11 +156,11 @@ fn check_projects(editor: Option<bool>) {
         let shown = main.display().to_string();
         let built = match editor {
             Some(debugging) => {
-                let editing = veer::luau::Editing {
+                let editing = cas::luau::Editing {
                     debug: debugging.then(Vec::new),
                     reload: false,
                 };
-                veer::project::translate_for_editor(&shown, "main", &source, &mut disk, &editing)
+                cas::project::translate_for_editor(&shown, "main", &source, &mut disk, &editing)
             }
             None => translate(&shown, "main", &source, &mut disk, false),
         };
@@ -172,7 +172,7 @@ fn check_projects(editor: Option<bool>) {
                     &program,
                     &mut Into(&printed),
                     &mut |stop| {
-                        let line = veer::run::shown_line(&built.names, &stop);
+                        let line = cas::run::shown_line(&built.names, &stop);
                         printed.borrow_mut().extend_from_slice(line.as_bytes());
                     },
                     clock_for(&source),
@@ -187,17 +187,17 @@ fn check_projects(editor: Option<bool>) {
                     ),
                 }
             }
-            Err(mistakes) => report_in(&built.names, &veer::run::Stop::Mistakes(mistakes)),
+            Err(mistakes) => report_in(&built.names, &cas::run::Stop::Mistakes(mistakes)),
         };
         // Names from where the tests are kept, the same on every computer.
-        let real = veer::project::shown_folder(folder);
+        let real = cas::project::shown_folder(folder);
         let sep = std::path::MAIN_SEPARATOR;
         let got = got
             .replace(&format!("{real}{sep}"), "")
             .replace(&format!("{}{sep}", folder.display()), "")
             .replace(&real, "<project>");
         // Files in folders are shown with `\` between folders on Windows.
-        // Folders inside folders too: a library's (`libraries/veer-kit/main.vr`).
+        // Folders inside folders too: a library's (`libraries/cas-kit/main.cas`).
         let got = if cfg!(windows) {
             let mut got = got;
             let mut folders = vec![folder.to_path_buf()];
@@ -249,17 +249,17 @@ impl std::io::Write for Into<'_> {
     }
 }
 
-/// Runs `test` on every `.vr` file in `tests/<folder>` and compares what it gives with the
+/// Runs `test` on every `.cas` file in `tests/<folder>` and compares what it gives with the
 /// file beside it ending in `.<expected>`. Every difference is listed before failing.
 fn check_folder(folder: &str, expected: &str, test: impl Fn(&str, &str) -> String) {
-    let bless = std::env::var_os("VEER_BLESS").is_some();
+    let bless = std::env::var_os("CAS_BLESS").is_some();
     let mut failures = Vec::new();
     let files = vr_files(
         &Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("tests")
             .join(folder),
     );
-    assert!(!files.is_empty(), "tests/{folder} has no .vr files");
+    assert!(!files.is_empty(), "tests/{folder} has no .cas files");
     for file in &files {
         let name = file.file_name().unwrap().to_string_lossy().into_owned();
         let source = fs::read_to_string(file).unwrap();
@@ -293,7 +293,7 @@ fn vr_files(folder: &Path) -> Vec<PathBuf> {
     let mut files: Vec<PathBuf> = fs::read_dir(folder)
         .unwrap()
         .map(|entry| entry.unwrap().path())
-        .filter(|path| path.extension().is_some_and(|e| e == "vr"))
+        .filter(|path| path.extension().is_some_and(|e| e == "cas"))
         .collect();
     files.sort();
     files
@@ -313,21 +313,21 @@ fn windows_line_endings_run_the_same() {
 
 #[test]
 fn windows_line_endings_give_the_same_lines_and_columns() {
-    let mistakes = veer::check("print(\"a\");\r\nprint(1)\r\nend\r\n");
+    let mistakes = cas::check("print(\"a\");\r\nprint(1)\r\nend\r\n");
     assert_eq!(mistakes.len(), 1);
-    assert_eq!(mistakes[0].pos, veer::Pos::new(2, 9));
+    assert_eq!(mistakes[0].pos, cas::Pos::new(2, 9));
 }
 
-/// `veer check` checks without writing any Luau (0.32), and must find the very same mistakes
+/// `cas check` checks without writing any Luau (0.32), and must find the very same mistakes
 /// and hints as translating does: for every program in `run/` and `mistakes/`, and every
-/// project in `projects/`, from its `main.vr`.
+/// project in `projects/`, from its `main.cas`.
 #[test]
 fn checking_finds_the_same_as_translating() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
     let mut wrong = Vec::new();
     let mut compare = |file: &Path| {
         let source = fs::read_to_string(file).unwrap();
-        let (folder, name) = veer::project::project_folder(file);
+        let (folder, name) = cas::project::project_folder(file);
         let shown = file.to_string_lossy().to_string();
         let built = translate(
             &shown,
@@ -338,9 +338,9 @@ fn checking_finds_the_same_as_translating() {
             },
             false,
         );
-        let checked = veer::project::check(&shown, &name, &source, &mut Disk { folder });
+        let checked = cas::project::check(&shown, &name, &source, &mut Disk { folder });
         let mistakes =
-            |b: &veer::project::Built| b.result.as_ref().err().cloned().unwrap_or_default();
+            |b: &cas::project::Built| b.result.as_ref().err().cloned().unwrap_or_default();
         if mistakes(&built) != mistakes(&checked) || built.hints != checked.hints {
             wrong.push(shown);
         }
@@ -358,7 +358,7 @@ fn checking_finds_the_same_as_translating() {
         }
     }
     for project in fs::read_dir(root.join("projects")).unwrap() {
-        let main = project.unwrap().path().join("main.vr");
+        let main = project.unwrap().path().join("main.cas");
         if main.is_file() {
             compare(&main);
         }

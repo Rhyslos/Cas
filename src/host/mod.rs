@@ -6,13 +6,13 @@
 //! - A program translated for an editor's session (with [`crate::project::translate_hosted_for_editor`])
 //!   can have new code put in while it runs, at a frame boundary the host picks
 //!   ([`Hosted::reload`]), and be debugged from Rust ([`Hosted::debugger`]): breakpoints,
-//!   pausing, stepping, and reading values while paused. `veer run --debug` and
-//!   `veer run --reload` are a thin layer of JSON messages over the same calls.
+//!   pausing, stepping, and reading values while paused. `cas run --debug` and
+//!   `cas run --reload` are a thin layer of JSON messages over the same calls.
 //! - [`Hosted::attach_with`] puts a module on a host's thing with starting values for its
 //!   fields, checked as [`Fields::set`] checks them, before its `init` runs.
 //! - [`Hosted::link`] links one thing's event to another's method from the host, as `link`
 //!   written in the receiver's code does, checked first and kept through reloads while it fits.
-//! - [`Fields`] reads and writes a module's fields by name, with Veer's types ([`Value`]), for
+//! - [`Fields`] reads and writes a module's fields by name, with Cas's types ([`Value`]), for
 //!   a Properties panel and for saving a game ([`Snapshot`]).
 
 mod fields;
@@ -118,7 +118,7 @@ pub fn reload_mistakes_message(count: usize) -> String {
 
 /// A program running inside a host, on the host's frame loop.
 ///
-/// Made with [`Hosted::new`], which loads Veer's runtime into the host's Luau; the host then
+/// Made with [`Hosted::new`], which loads Cas's runtime into the host's Luau; the host then
 /// sets up its side with [`Hosted::helpers`] (`V.hosted`, say), and [`Hosted::start`] runs the
 /// top of the program. After that, the host calls [`Hosted::frame`] once a frame, unless
 /// [`Hosted::is_paused`].
@@ -139,7 +139,7 @@ pub struct Hosted {
 }
 
 impl Hosted {
-    /// Loads Veer's runtime into `lua` for `program` (its files' names as shown are `names`),
+    /// Loads Cas's runtime into `lua` for `program` (its files' names as shown are `names`),
     /// with reloading's side when it was translated for an editor's session, and the
     /// debugger's when for debugging. Nothing of the program runs yet.
     pub fn new(
@@ -342,9 +342,9 @@ impl Hosted {
 
     /// `thing` sends its event called `event`, carrying `values`, as if its own code had sent
     /// it: what is linked to the event hears it at once, as an event sent at the top of a file
-    /// is (or, from inside running code, as that code ends, as Veer's own `send` is). `thing` is
+    /// is (or, from inside running code, as that code ends, as Cas's own `send` is). `thing` is
     /// one of the program's modules ([`Module::table`]), or the host's own stand-in for a
-    /// module of its library: a table whose metatable's `__shown` names the module, as Veer
+    /// module of its library: a table whose metatable's `__shown` names the module, as Cas
     /// Game Engine's entities are. The event and each value are checked first, against what the
     /// event is written to carry, as [`Fields::set`] checks a field's value: a thing with no
     /// such event, too many or too few values, or one of the wrong type is a `Stop::Problem`
@@ -398,7 +398,7 @@ impl Hosted {
     /// The link goes when either end is destroyed, as written links do, and through a reload
     /// it's kept while its event and method still fit; otherwise it's cut, and the reload's
     /// [`Report::links`] says which and why. Linking what's linked already changes nothing, as
-    /// in Veer; its [`LinkId`] then unlinks nothing the code made.
+    /// in Cas; its [`LinkId`] then unlinks nothing the code made.
     pub fn link(
         &self,
         sender: &Table,

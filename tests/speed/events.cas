@@ -1,0 +1,34 @@
+-- cas run --step 0.016 --frames 600
+-- Speed: events and `update`. Two thousand modules each run `update` every frame for 600
+-- frames, sending an event that another module is linked to hear.
+event Tick(int amount);
+
+module Counter {
+    int heard: 0;
+    link Tick: hear;
+    method hear(int amount) {
+        heard +: amount;
+    }
+}
+
+module Mover {
+    float x: 0;
+    int frames: 0;
+    update {
+        x +: 10 * delta;
+        frames +: 1;
+        is frames % 10 == 0? then {
+            send Tick(1);
+        }
+    }
+}
+
+Counter counter: new Counter;
+Array(Mover) movers: [];
+loop 2000 {
+    movers.add(new Mover);
+}
+wait 9.5;
+print(counter.heard, movers[0].frames);
+quit;
+end

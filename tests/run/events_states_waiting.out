@@ -19,7 +19,7 @@ Snag heard grr
 Snag calms down
 Snag falls asleep
 Grub is fast asleep
-events_states_waiting.vr, line 35: none is nothing, so 1 can't be added to it. Give none a value first, or ask before using it: `is none != nothing? then { … }`.
+events_states_waiting.cas, line 35: none is nothing, so 1 can't be added to it. Give none a value first, or ask before using it: `is none != nothing? then { … }`.
 Snag is fast asleep
 Grub snores
 Snag snores

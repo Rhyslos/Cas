@@ -1,5 +1,5 @@
 ---------------------------------------------------------------------------------------------
--- Reloading: new code put into a program while it runs (`veer run --reload`, and `--debug`).
+-- Reloading: new code put into a program while it runs (`cas run --reload`, and `--debug`).
 --
 -- Only an editor's session loads this: it's a chunk of its own, run after the runtime, given
 -- its helpers and the inside table the runtime gives back with them. A plain run never loads
@@ -8,7 +8,7 @@
 --
 -- A reload happens between two frames, never inside one:
 --
--- 1. `V.reload_prepare(plan)`: Veer (in Rust) has compared the old program with the new one,
+-- 1. `V.reload_prepare(plan)`: Cas (in Rust) has compared the old program with the new one,
 --    and says what's new, what's gone and what changed type.
 -- 2. The new code is loaded. Its modules, states and data blocks' shapes are made again, but
 --    each in the same table as before (`V.module`, `V.state` and `V.shape` below), so every
@@ -245,12 +245,12 @@ do
 			end
 			seen[x] = true
 			local meta = getmetatable(x)
-			local veer = meta and rawget(meta, "__veer")
-			if veer == "Array" or veer == "Grid" then
+			local cas = meta and rawget(meta, "__cas")
+			if cas == "Array" or cas == "Grid" then
 				-- A loop going through it goes on through it as it was.
 				V.changing(x)
 			end
-			if veer == "Array" then
+			if cas == "Array" then
 				if x.vs == nil then
 					for i = 1, #x do
 						x[i] = item(x[i])
@@ -260,11 +260,11 @@ do
 						x.vs[k] = item(v)
 					end
 				end
-			elseif veer == "Grid" then
+			elseif cas == "Grid" then
 				for i, v in x.cells do
 					x.cells[i] = item(v)
 				end
-			elseif veer == "Data" then
+			elseif cas == "Data" then
 				for _, k in meta.keys do
 					rawset(x, k, one(rawget(x, k)))
 				end
@@ -454,16 +454,16 @@ do
 				end
 				seen[x] = true
 				local meta = getmetatable(x)
-				local veer = meta and rawget(meta, "__veer")
-				if veer == "Array" then
+				local cas = meta and rawget(meta, "__cas")
+				if cas == "Array" then
 					for _, v in (if x.vs == nil then x else x.vs) do
 						clear(v)
 					end
-				elseif veer == "Grid" then
+				elseif cas == "Grid" then
 					for _, v in x.cells do
 						clear(v)
 					end
-				elseif veer == "Data" then
+				elseif cas == "Data" then
 					local keys = plan.data[meta.word]
 					if keys then
 						for _, key in keys do

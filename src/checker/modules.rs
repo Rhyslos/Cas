@@ -54,7 +54,7 @@ pub(super) struct FieldInfo {
     pub part: bool,
     /// The module's own state, which only its own methods change.
     pub state: bool,
-    /// `stateTime` or `stateOrigin`: kept by Veer from the module's state, never set.
+    /// `stateTime` or `stateOrigin`: kept by Cas from the module's state, never set.
     pub kept: bool,
     /// The module it's written in (by its inside name).
     pub owner: String,
@@ -186,11 +186,11 @@ impl Checker<'_> {
                 Some(
                     match self.modules.keys().find(|m| m.eq_ignore_ascii_case(parent)) {
                         Some(close) => format!(
-                        "Veer doesn't know a module called `{parent}`. Capitals matter in names: \
+                        "Cas doesn't know a module called `{parent}`. Capitals matter in names: \
                          did you mean `{close}`?"
                     ),
                         None => format!(
-                            "Veer doesn't know a module called `{parent}` to build on. Make it: \
+                            "Cas doesn't know a module called `{parent}` to build on. Make it: \
                          `module {parent} {{ … }}`, or check its spelling."
                         ),
                     },
@@ -451,7 +451,7 @@ impl Checker<'_> {
                     value.pos,
                     format!(
                         "A module's own state is set up here, straight in the module, so the state's name \
-                         goes in front of the option: `state: {full};`. That's how Veer knows \
+                         goes in front of the option: `state: {full};`. That's how Cas knows \
                          which state it is; then, inside the module's methods, `state: {};` is \
                          enough.",
                         shown(value)
@@ -773,7 +773,7 @@ impl Checker<'_> {
             return self.host_field(name, pos);
         }
         if super::kept::is_kept(name) {
-            // Every module with a state of its own has these, kept by Veer as it changes.
+            // Every module with a state of its own has these, kept by Cas as it changes.
             let state = self.field_of(module, "state")?;
             return Some(FieldInfo {
                 name: name.to_string(),
@@ -1085,7 +1085,7 @@ impl Checker<'_> {
                 self.mistakes.add(pos, message);
             }
             if by_template {
-                // Kept as written (for `veer info`), its type the module it's written in.
+                // Kept as written (for `cas info`), its type the module it's written in.
                 of.ty = Type::Module(owner.into());
             } else {
                 let at = of.pos;
@@ -1169,7 +1169,7 @@ impl Checker<'_> {
             self.mistakes.add(
                 pos,
                 format!(
-                    "`base` runs a method or `init`, not `{name}`, which Veer runs by itself. To \
+                    "`base` runs a method or `init`, not `{name}`, which Cas runs by itself. To \
                      share code with `{parent}`'s `{name}`, put it in a method of `{parent}` and \
                      call that from both."
                 ),
@@ -1322,7 +1322,7 @@ impl Checker<'_> {
         let name = name.clone();
         if self.method_of(&module, &name).is_none() && self.field_of(&module, &name).is_none() {
             if let Some(ability) = self.also_can_owner(of, &name) {
-                // Looked up as the ability here, for `veer info` too.
+                // Looked up as the ability here, for `cas info` too.
                 of.ty = Type::Module(ability.as_str().into());
                 module = ability;
             }
@@ -1474,11 +1474,11 @@ impl Checker<'_> {
                     .find(|m| m.eq_ignore_ascii_case(&module))
                 {
                     Some(close) => format!(
-                        "Veer doesn't know a module called `{module}`. Capitals matter in names: \
+                        "Cas doesn't know a module called `{module}`. Capitals matter in names: \
                          did you mean `{close}`?"
                     ),
                     None => format!(
-                        "Veer doesn't know a module called `{module}`. Make it, with its fields: \
+                        "Cas doesn't know a module called `{module}`. Make it, with its fields: \
                          `module {module} {{ int hp: 10; }}`."
                     ),
                 }
@@ -1654,7 +1654,7 @@ impl Checker<'_> {
                     .map(|c| c.to_lowercase().chain(chars).collect())
                     .unwrap_or_default();
                 let free = |name: &str| {
-                    !crate::words::is_veer_word(name)
+                    !crate::words::is_cas_word(name)
                         && !self
                             .chain(module)
                             .iter()
@@ -1739,7 +1739,7 @@ impl Checker<'_> {
                 )
             } else {
                 format!(
-                    "Veer doesn't know a module called `{module}`. `like` asks what a module \
+                    "Cas doesn't know a module called `{module}`. `like` asks what a module \
                      really is: `is hero like Wizard? then {{ … }}`."
                 )
             };
@@ -1830,11 +1830,11 @@ impl Checker<'_> {
                     .find(|n| n.eq_ignore_ascii_case(ability));
                 match close {
                     Some(close) => format!(
-                        "Veer doesn't know an ability called `{ability}`. Capitals matter in \
+                        "Cas doesn't know an ability called `{ability}`. Capitals matter in \
                          names: did you mean `{close}`?"
                     ),
                     None => format!(
-                        "Veer doesn't know an ability called `{ability}`. `can` asks whether a \
+                        "Cas doesn't know an ability called `{ability}`. `can` asks whether a \
                          module has an ability: `is thing can Hittable? then {{ … }}`, with \
                          `ability Hittable {{ … }}` written at the top of a file."
                     ),

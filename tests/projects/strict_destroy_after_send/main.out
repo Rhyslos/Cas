@@ -5,5 +5,5 @@ died: B, hp 1
 hunter: true
 died: Bad, hp 1
 (didn't run to its end)
-main.vr, line 37: none is nothing, so 1 can't be added to it. Give none a value first, or ask before using it: `is none != nothing? then { … }`.
+main.cas, line 37: none is nothing, so 1 can't be added to it. Give none a value first, or ask before using it: `is none != nothing? then { … }`.
 The program stopped.

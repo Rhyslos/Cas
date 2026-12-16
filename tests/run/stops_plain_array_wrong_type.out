@@ -1,2 +1,2 @@
 10
-stops_plain_array_wrong_type.vr, line 4: stuff[1] is text, but an `int` is wanted here. Keep only `int`s in that array (an `Array(int)` makes sure of that), or take it out where its own type goes.
+stops_plain_array_wrong_type.cas, line 4: stuff[1] is text, but an `int` is wanted here. Keep only `int`s in that array (an `Array(int)` makes sure of that), or take it out where its own type goes.

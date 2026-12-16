@@ -1,15 +1,15 @@
 ---------------------------------------------------------------------------------------------
--- The debugger's side (`veer run --debug`).
+-- The debugger's side (`cas run --debug`).
 --
 -- Only a program written for the debugger uses this: it has a mark before each statement,
--- `_L(12, _veer)`, made by `V.debug_marks`, and each piece of Veer code starts by counting
--- its call in `_K` and making `_veer` from it (see src/luau/notes.rs). A mark calls the debugger (`hit`, in Rust)
+-- `_L(12, _cas)`, made by `V.debug_marks`, and each piece of Cas code starts by counting
+-- its call in `_K` and making `_cas` from it (see src/luau/notes.rs). A mark calls the debugger (`hit`, in Rust)
 -- only when it has to: at a breakpoint's line, while stepping or a pause is wanted (`on`), and
 -- every few thousand statements, so the debugger can hear the editor while code runs on.
 -- Normal runs never load this: it's a chunk of its own, run after the runtime, given its
 -- helpers and the inside table the runtime gives back with them.
 --
--- It also shows values as Veer shows them, for the editor: each value's text, its type, and
+-- It also shows values as Cas shows them, for the editor: each value's text, its type, and
 -- what's inside it (a module's state and fields, a data block's values, an array's items, a
 -- page at a time).
 
@@ -74,12 +74,12 @@ do
 		if meta == nil then
 			return nil
 		end
-		local veer = rawget(meta, "__veer")
-		if veer == "Array" then
+		local cas = rawget(meta, "__cas")
+		if cas == "Array" then
 			return V.size(x)
-		elseif veer == "Grid" then
+		elseif cas == "Grid" then
 			return x.w * x.h
-		elseif veer == "Data" then
+		elseif cas == "Data" then
 			return #meta.keys
 		elseif rawget(meta, "__module") then
 			local n = if rawget(x, "v_state") ~= nil then 3 else 0
@@ -137,19 +137,19 @@ do
 			return show(x, float, true)
 		end
 		local meta = getmetatable(x)
-		local veer = meta and rawget(meta, "__veer")
-		if veer == "Array" then
+		local cas = meta and rawget(meta, "__cas")
+		if cas == "Array" then
 			if depth >= 2 then
 				return "[…]"
 			end
 			return preview_items(x, meta, depth)
-		elseif veer == "Grid" then
+		elseif cas == "Grid" then
 			if x.w * x.h <= SHOWN_ITEMS then
 				return show(x)
 			end
 			return "Grid " .. x.w .. " by " .. x.h
-		elseif veer == "Data" or (meta and rawget(meta, "__module")) then
-			local name = if veer == "Data"
+		elseif cas == "Data" or (meta and rawget(meta, "__module")) then
+			local name = if cas == "Data"
 				then (meta.shown or meta.word)
 				else (rawget(meta, "__shown") or meta.__name)
 			if depth >= 2 then
@@ -174,9 +174,9 @@ do
 	function V.debug_inside(x, from: number, count: number)
 		local out = {}
 		local meta = getmetatable(x)
-		local veer = meta and rawget(meta, "__veer")
+		local cas = meta and rawget(meta, "__cas")
 		local last = from + count
-		if veer == "Array" then
+		if cas == "Array" then
 			local floats = meta.of == "float"
 			if x.vs == nil then
 				for i = from + 1, math.min(#x, last) do
@@ -197,7 +197,7 @@ do
 				end
 			end
 			return out, V.size(x)
-		elseif veer == "Grid" then
+		elseif cas == "Grid" then
 			local floats = meta.of == "float"
 			local total = x.w * x.h
 			for i = from + 1, math.min(total, last) do
@@ -205,7 +205,7 @@ do
 				out[#out + 1] = { "[" .. gx .. ", " .. gy .. "]", plain(x.cells[i]), floats }
 			end
 			return out, total
-		elseif veer == "Data" then
+		elseif cas == "Data" then
 			for i, k in meta.keys do
 				if i > from and i <= last then
 					out[#out + 1] = { meta.names[i], x[k], meta.floats[k] == true }

@@ -1,2 +1,2 @@
 true
-stops_nothing_key.vr, line 4: which is nothing, so it can't be a key in prices. Every item has a key: ask first, `is which != nothing? then { … }`.
+stops_nothing_key.cas, line 4: which is nothing, so it can't be a key in prices. Every item has a key: ask first, `is which != nothing? then { … }`.

@@ -7,10 +7,10 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use veer::host::{Hosted, Options};
-use veer::mlua::{Function, Lua, Table};
-use veer::project::{translate_hosted, Host, InMemory};
-use veer::run::Stop;
+use cas::host::{Hosted, Options};
+use cas::mlua::{Function, Lua, Table};
+use cas::project::{translate_hosted, Host, InMemory};
+use cas::run::Stop;
 
 /// The host's library: an entity with fields the host keeps (one it only lets game code read),
 /// methods, an event, and a state game code hands it.
@@ -133,7 +133,7 @@ impl Game {
         self.make.call(id).unwrap()
     }
 
-    fn put_on(&self, module: &str, entity: &Table) -> veer::host::Module {
+    fn put_on(&self, module: &str, entity: &Table) -> cas::host::Module {
         let fields = self.hosted.lua().create_table().unwrap();
         fields.set("entity", entity.clone()).unwrap();
         self.hosted.attach(module, fields).unwrap()
@@ -155,10 +155,10 @@ impl Game {
     }
 }
 
-fn plain(error: veer::mlua::Error) -> String {
+fn plain(error: cas::mlua::Error) -> String {
     let text = match error {
-        veer::mlua::Error::RuntimeError(text) => text,
-        veer::mlua::Error::CallbackError { cause, .. } => cause.to_string(),
+        cas::mlua::Error::RuntimeError(text) => text,
+        cas::mlua::Error::CallbackError { cause, .. } => cause.to_string(),
         other => other.to_string(),
     };
     text.split("\nstack traceback:").next().unwrap().to_string()
@@ -171,10 +171,10 @@ fn host() -> Host {
     }
 }
 
-fn translated(library: &str, game: &str) -> (veer::project::Translated, Vec<String>) {
+fn translated(library: &str, game: &str) -> (cas::project::Translated, Vec<String>) {
     let mut files = InMemory::default();
     files.files.insert("game".to_string(), library.to_string());
-    let built = translate_hosted("main.vr", "main", game, &mut files, false, &host());
+    let built = translate_hosted("main.cas", "main", game, &mut files, false, &host());
     let program = built.result.unwrap_or_else(|m| {
         panic!(
             "mistakes: {:?}",
@@ -237,7 +237,7 @@ fn message(stop: Stop) -> String {
 
 /// Game code reads and sets a stand-in's fields as any other, through the host's `get` and
 /// `set`; its methods are the host's; options come and go by their path and state's name. The
-/// event its `move` sends is heard as `init` ends, as Veer's own `send` is.
+/// event its `move` sends is heard as `init` ends, as Cas's own `send` is.
 #[test]
 fn a_stand_ins_fields_and_methods_are_the_hosts() {
     let mut game = start();
@@ -277,11 +277,11 @@ fn a_stand_in_the_host_says_is_gone_counts_as_nothing() {
     // A stand-in is one of the library's modules, so a field can hold one.
     game.hosted
         .fields()
-        .set(&watcher, "seen", &veer::host::Value::Nothing)
+        .set(&watcher, "seen", &cas::host::Value::Nothing)
         .unwrap();
 }
 
-/// A stand-in can be what an event carries, as a module Veer made can (`V.send_from`).
+/// A stand-in can be what an event carries, as a module Cas made can (`V.send_from`).
 #[test]
 fn a_stand_in_can_be_what_an_event_carries() {
     const LIB: &str = "\
@@ -424,7 +424,7 @@ module Jumper {
 }
 end
 ";
-    let built = translate_hosted("main.vr", "main", game, &mut files, false, &host());
+    let built = translate_hosted("main.cas", "main", game, &mut files, false, &host());
     let mistakes: Vec<String> = built
         .result
         .err()
@@ -456,7 +456,7 @@ module Jumper {
 }
 end
 ";
-    let built = translate_hosted("main.vr", "main", game, &mut files, false, &host());
+    let built = translate_hosted("main.cas", "main", game, &mut files, false, &host());
     let mistakes: Vec<String> = built
         .result
         .err()
@@ -485,7 +485,7 @@ module Rock {
 }
 end
 ";
-    let built = translate_hosted("main.vr", "main", game, &mut files, false, &host());
+    let built = translate_hosted("main.cas", "main", game, &mut files, false, &host());
     let first = built.result.err().expect("a mistake")[0].message.clone();
     assert!(first.starts_with("`weight` is locked:"), "{first}");
 }
@@ -586,7 +586,7 @@ export single module Input {
 end
 ";
 
-/// The host's versions of all three, as Veer Game Engine gives them whatever the game imports.
+/// The host's versions of all three, as Cascade Engine gives them whatever the game imports.
 const SMALL_HOSTED: &str = r#"
 local V, say = ...
 V.hosted = {
@@ -610,7 +610,7 @@ fn start_without_fields(game: &str, host_luau: &str) -> (Result<(), Stop>, Strin
         library: "game".to_string(),
         fields: Vec::new(),
     };
-    let built = translate_hosted("main.vr", "main", game, &mut files, false, &host);
+    let built = translate_hosted("main.cas", "main", game, &mut files, false, &host);
     let program = built.result.unwrap_or_else(|m| {
         panic!(
             "mistakes: {:?}",
@@ -711,22 +711,22 @@ fn first_mistake(shown: &str, name: &str, game: &str, host: &Host) -> String {
 #[test]
 fn a_game_file_named_like_the_library_is_a_plain_mistake() {
     let game = "module Coin { int worth: 5; }\nend\n";
-    let said = "`game.vr` has the same name as the library it's run with, `game`, so \
-                `import … from \"game\"` couldn't tell them apart. Rename the file, like `main.vr`.";
+    let said = "`game.cas` has the same name as the library it's run with, `game`, so \
+                `import … from \"game\"` couldn't tell them apart. Rename the file, like `main.cas`.";
     // With the host's fields and without: the program's own file is never taken for the library.
-    assert_eq!(first_mistake("game.vr", "game", game, &host()), said);
+    assert_eq!(first_mistake("game.cas", "game", game, &host()), said);
     let no_fields = Host {
         library: "game".to_string(),
         fields: Vec::new(),
     };
-    assert_eq!(first_mistake("game.vr", "game", game, &no_fields), said);
+    assert_eq!(first_mistake("game.cas", "game", game, &no_fields), said);
     // Importing from the library in it changes nothing.
     let importing = "import Entity from \"game\";\nmodule Coin { }\nend\n";
-    assert_eq!(first_mistake("game.vr", "game", importing, &host()), said);
+    assert_eq!(first_mistake("game.cas", "game", importing, &host()), said);
     // Checking for an editor says the same.
     let mut files = InMemory::default();
     files.files.insert("game".to_string(), LIBRARY.to_string());
-    let info = veer::info::gather_hosted("game.vr", "game", game, &mut files, &host());
+    let info = cas::info::gather_hosted("game.cas", "game", game, &mut files, &host());
     assert!(
         info.mistakes.iter().any(|m| m.message == said),
         "{:?}",

@@ -1,5 +1,5 @@
-single_example_mistakes.vr, line 14: `Empty` is a single module: there's only one, used by its name, as `Empty` itself. To make many, take out `single`.
-single_example_mistakes.vr, line 15: `Quiet` is a single module: there's only one, used by its name, as `Quiet` itself. To make many, take out `single`.
-single_example_mistakes.vr, line 16: `Score` is a single module: there's only one, used by its name: `print(Score.points);`. To make many, take out `single`.
-single_example_mistakes.vr, line 17: `Game` is a single module: there's only one, used by its name: `Game.begin( … );`. To make many, take out `single`.
+single_example_mistakes.cas, line 14: `Empty` is a single module: there's only one, used by its name, as `Empty` itself. To make many, take out `single`.
+single_example_mistakes.cas, line 15: `Quiet` is a single module: there's only one, used by its name, as `Quiet` itself. To make many, take out `single`.
+single_example_mistakes.cas, line 16: `Score` is a single module: there's only one, used by its name: `print(Score.points);`. To make many, take out `single`.
+single_example_mistakes.cas, line 17: `Game` is a single module: there's only one, used by its name: `Game.begin( … );`. To make many, take out `single`.
 Nothing was run.

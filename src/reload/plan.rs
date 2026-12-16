@@ -30,7 +30,7 @@ pub struct Report {
     pub links: Vec<LinkDropped>,
 }
 
-/// A link made by the host, by the number [`crate::host::Hosted::link`] gave it (`veer::host`
+/// A link made by the host, by the number [`crate::host::Hosted::link`] gave it (`cas::host`
 /// with the `run` feature).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct LinkId(pub u64);
@@ -915,7 +915,7 @@ mod tests {
             reload: false,
         };
         let built =
-            crate::project::translate_for_editor("game.vr", "main", source, &mut none, &editing);
+            crate::project::translate_for_editor("game.cas", "main", source, &mut none, &editing);
         built
             .result
             .ok()

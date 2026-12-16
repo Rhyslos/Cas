@@ -1,1 +1,1 @@
-stops_destroyed_one_of_a_kind.vr, line 5: This Level was destroyed, so it counts as nothing and can't be used. Ask before using it: `is … != nothing? then { … }`.
+stops_destroyed_one_of_a_kind.cas, line 5: This Level was destroyed, so it counts as nothing and can't be used. Ask before using it: `is … != nothing? then { … }`.

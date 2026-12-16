@@ -1,1 +1,1 @@
-stops_bad_web_code.vr, line 2: code is "#12345", which isn't a colour's web code. A web code is `#` and six letters from 0 to 9 and a to f, like "#87ceeb", with two more for how see-through.
+stops_bad_web_code.cas, line 2: code is "#12345", which isn't a colour's web code. A web code is `#` and six letters from 0 to 9 and a to f, like "#87ceeb", with two more for how see-through.

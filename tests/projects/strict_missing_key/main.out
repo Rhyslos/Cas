@@ -1,4 +1,4 @@
 0
 (didn't run to its end)
-main.vr, line 5: `scores` has no key `5`. Use `scores.get(5)` when it might be missing, or `scores.get(5, 0)` for a fallback.
+main.cas, line 5: `scores` has no key `5`. Use `scores.get(5)` when it might be missing, or `scores.get(5, 0)` for a fallback.
 The program stopped.

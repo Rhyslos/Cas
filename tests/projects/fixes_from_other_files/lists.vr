@@ -1,6 +1,0 @@
--- The fix for a mistake in this file is built from this file's own line, not main.vr's.
-export method tidy() {
-    Array(string) names: ["b", "a"];
-        names.sortBy(string a, string b => a.count() < b.count());
-}
-end

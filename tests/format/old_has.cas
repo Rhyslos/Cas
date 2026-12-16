@@ -1,0 +1,6 @@
+-- Fields in a `has { }`, as before Cas 0.28: a mistake, so the file is left as it is.
+module Dog {
+  has { int hp: 10; }
+     method bark() { print(hp); }
+}
+end

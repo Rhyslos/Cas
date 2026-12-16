@@ -1,13 +1,13 @@
-ability_shape_mistakes.vr, line 2: An ability lists only methods, not fields: each module that can `Hittable` keeps its own. For a value every one of them has, list a method that gives it back: `method int health();`.
-ability_shape_mistakes.vr, line 3: An ability lists only its methods' heads, without their insides: write `method hit(int damage);`, and put its insides in each module that can `Hittable`.
-ability_shape_mistakes.vr, line 4: An ability lists only methods, not events. Give each module that can `Hittable` the event itself: `event Hit(int damage);` inside `module … { }`.
-ability_shape_mistakes.vr, line 5: An ability's methods are there to be called by anyone, so none of them is private: take `private` out. A module that can `Hittable` can still have private methods of its own.
-ability_shape_mistakes.vr, line 6: An ability lists what each module that can `Hittable` does for itself, so none of its methods is static: take `static` out.
-ability_shape_mistakes.vr, line 7: Each of an ability's methods ends with `;` after its head: `method c();`.
-ability_shape_mistakes.vr, line 9: Inside an ability go only its methods' heads, each ending with `;`: `ability Hittable { method hit(int damage); }`.
-ability_shape_mistakes.vr, line 12: An ability builds on other abilities with `can`, not `like`: `ability Burnable can Hittable { … }`.
-ability_shape_mistakes.vr, line 15: After `can`, name the abilities, with a `,` between them: `module Box can Hittable, Burnable { … }`.
-ability_shape_mistakes.vr, line 18: Veer has no `implements`: a module that has an ability says so with `can`: `module Crate can Hittable { … }`.
-ability_shape_mistakes.vr, line 20: `single` goes in front of `module`, for a module there's only ever one of, used by its name: `single module Game { … }`, then `Game.start();`. Take it out here.
-ability_shape_mistakes.vr, line 21: An ability lists the methods a module needs to have it, in braces, each with its head only: `ability Hidden { method hit(int damage); }`.
+ability_shape_mistakes.cas, line 2: An ability lists only methods, not fields: each module that can `Hittable` keeps its own. For a value every one of them has, list a method that gives it back: `method int health();`.
+ability_shape_mistakes.cas, line 3: An ability lists only its methods' heads, without their insides: write `method hit(int damage);`, and put its insides in each module that can `Hittable`.
+ability_shape_mistakes.cas, line 4: An ability lists only methods, not events. Give each module that can `Hittable` the event itself: `event Hit(int damage);` inside `module … { }`.
+ability_shape_mistakes.cas, line 5: An ability's methods are there to be called by anyone, so none of them is private: take `private` out. A module that can `Hittable` can still have private methods of its own.
+ability_shape_mistakes.cas, line 6: An ability lists what each module that can `Hittable` does for itself, so none of its methods is static: take `static` out.
+ability_shape_mistakes.cas, line 7: Each of an ability's methods ends with `;` after its head: `method c();`.
+ability_shape_mistakes.cas, line 9: Inside an ability go only its methods' heads, each ending with `;`: `ability Hittable { method hit(int damage); }`.
+ability_shape_mistakes.cas, line 12: An ability builds on other abilities with `can`, not `like`: `ability Burnable can Hittable { … }`.
+ability_shape_mistakes.cas, line 15: After `can`, name the abilities, with a `,` between them: `module Box can Hittable, Burnable { … }`.
+ability_shape_mistakes.cas, line 18: Cas has no `implements`: a module that has an ability says so with `can`: `module Crate can Hittable { … }`.
+ability_shape_mistakes.cas, line 20: `single` goes in front of `module`, for a module there's only ever one of, used by its name: `single module Game { … }`, then `Game.start();`. Take it out here.
+ability_shape_mistakes.cas, line 21: An ability lists the methods a module needs to have it, in braces, each with its head only: `ability Hidden { method hit(int damage); }`.
 Nothing was run.

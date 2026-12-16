@@ -1,8 +1,8 @@
-assembly_mistakes.vr, line 6: A part is made with its assembly and never replaced, so it needs no `lock`: write `Door back;`.
-assembly_mistakes.vr, line 7: `rooms` needs a value to start with: `int rooms: …;`. For no value yet, write `int rooms: nothing;`.
-assembly_mistakes.vr, line 10: `Tree` would be made inside itself for ever: a `Tree` makes a `Tree`, and so on. Make a part on the way a field with a value, like `Tree branch: nothing;`, so it points at one instead of making one.
-assembly_mistakes.vr, line 13: `Egg` would be made inside itself for ever: an `Egg` makes a `Chicken`, which makes an `Egg`, and so on. Make a part on the way a field with a value, like `Chicken mother: nothing;`, so it points at one instead of making one.
-assembly_mistakes.vr, line 19: `Mansion` already has the part `front` from `House`, made with it. Take this field out, or give it another name.
-assembly_mistakes.vr, line 22: `front` is a part of `House`, made along with it, so `new` doesn't give it. Leave it out: each new `House` comes with its own `front`.
-assembly_mistakes.vr, line 23: `home.front` is a part of its `House`, made with it and owned by it, so it can't be replaced. To point at another Door, give `House` a field with a value: `Door other: nothing;`.
+assembly_mistakes.cas, line 6: A part is made with its assembly and never replaced, so it needs no `lock`: write `Door back;`.
+assembly_mistakes.cas, line 7: `rooms` needs a value to start with: `int rooms: …;`. For no value yet, write `int rooms: nothing;`.
+assembly_mistakes.cas, line 10: `Tree` would be made inside itself for ever: a `Tree` makes a `Tree`, and so on. Make a part on the way a field with a value, like `Tree branch: nothing;`, so it points at one instead of making one.
+assembly_mistakes.cas, line 13: `Egg` would be made inside itself for ever: an `Egg` makes a `Chicken`, which makes an `Egg`, and so on. Make a part on the way a field with a value, like `Chicken mother: nothing;`, so it points at one instead of making one.
+assembly_mistakes.cas, line 19: `Mansion` already has the part `front` from `House`, made with it. Take this field out, or give it another name.
+assembly_mistakes.cas, line 22: `front` is a part of `House`, made along with it, so `new` doesn't give it. Leave it out: each new `House` comes with its own `front`.
+assembly_mistakes.cas, line 23: `home.front` is a part of its `House`, made with it and owned by it, so it can't be replaced. To point at another Door, give `House` a field with a value: `Door other: nothing;`.
 Nothing was run.

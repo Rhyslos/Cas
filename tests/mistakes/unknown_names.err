@@ -1,6 +1,6 @@
-unknown_names.vr, line 1: Veer doesn't know a method called `prnt`. Check its spelling, or write the method: `method prnt() { … }`.
-unknown_names.vr, line 2: Veer doesn't know `Print`. Capitals matter in names: write `print`.
-unknown_names.vr, line 3: Veer doesn't know `Hello`. A variable is made with its type first, as in `int Hello: 0;`.
-unknown_names.vr, line 4: Veer doesn't know `END`. Capitals matter in names: write `end`.
-unknown_names.vr, line 4: The file doesn't end with `end`. Every file ends with the word `end` on its last line.
+unknown_names.cas, line 1: Cas doesn't know a method called `prnt`. Check its spelling, or write the method: `method prnt() { … }`.
+unknown_names.cas, line 2: Cas doesn't know `Print`. Capitals matter in names: write `print`.
+unknown_names.cas, line 3: Cas doesn't know `Hello`. A variable is made with its type first, as in `int Hello: 0;`.
+unknown_names.cas, line 4: Cas doesn't know `END`. Capitals matter in names: write `end`.
+unknown_names.cas, line 4: The file doesn't end with `end`. Every file ends with the word `end` on its last line.
 Nothing was run.

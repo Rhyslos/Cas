@@ -7,10 +7,10 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use veer::host::{Hosted, Module, Options, Value};
-use veer::mlua::{Function, Lua, Table};
-use veer::project::{translate_hosted, Host, InMemory};
-use veer::run::Stop;
+use cas::host::{Hosted, Module, Options, Value};
+use cas::mlua::{Function, Lua, Table};
+use cas::project::{translate_hosted, Host, InMemory};
+use cas::run::Stop;
 
 /// The host's library: an entity with events of its own, and a `Hit` its calls give back.
 const LIBRARY: &str = "\
@@ -90,7 +90,7 @@ end
 ";
 
 /// The host's side, using the stable tools only: an entity is the host's own stand-in for
-/// the library's `Entity`, named by its metatable's `__shown`, as Veer Game Engine's are.
+/// the library's `Entity`, named by its metatable's `__shown`, as Cascade Engine's are.
 const HOST_LUAU: &str = r#"
 local V, say = ...
 local methods = {}
@@ -127,7 +127,7 @@ struct Game {
     printed: Rc<RefCell<String>>,
     /// The host's entity.
     thing: Table,
-    /// Prints a host's line where Veer's `print` goes.
+    /// Prints a host's line where Cas's `print` goes.
     say: Function,
 }
 
@@ -154,7 +154,7 @@ impl Game {
             .call::<()>((self.hosted.helpers(), &self.thing))
             .expect_err(code);
         let text = match error {
-            veer::mlua::Error::RuntimeError(text) => text,
+            cas::mlua::Error::RuntimeError(text) => text,
             other => other.to_string(),
         };
         text.split("\nstack traceback:").next().unwrap().to_string()
@@ -168,7 +168,7 @@ fn start() -> Game {
         library: "game".to_string(),
         fields: vec![("entity".to_string(), "Entity".to_string())],
     };
-    let built = translate_hosted("main.vr", "main", GAME, &mut files, false, &host);
+    let built = translate_hosted("main.cas", "main", GAME, &mut files, false, &host);
     let program = built.result.unwrap_or_else(|m| {
         panic!(
             "mistakes: {:?}",
@@ -182,7 +182,7 @@ fn start() -> Game {
         ..Options::default()
     };
     let mut hosted = Hosted::new(Lua::new(), &program, &built.names, options).unwrap();
-    // The host's own lines go where Veer's `print` does, so their order shows.
+    // The host's own lines go where Cas's `print` does, so their order shows.
     let into = printed.clone();
     let say = hosted
         .lua()
@@ -241,7 +241,7 @@ fn an_event_sent_from_rust_between_frames_is_heard_at_once() {
 }
 
 /// From Luau, `V.send_from` between frames is heard at once too; inside running code (a host's
-/// call from `update`), it's heard as that code ends, as Veer's own `send` is.
+/// call from `update`), it's heard as that code ends, as Cas's own `send` is.
 #[test]
 fn v_send_from_is_heard_at_once_between_frames_and_as_running_code_ends_inside_it() {
     let mut game = start();
@@ -330,7 +330,7 @@ fn hosted_send_refuses_plainly_and_sends_nothing() {
          options are `Step` and `Swing`.\n\
          `Entity.Pushed`'s `times` is an `int`, a whole number, so it can't hold 1.5, a \
          `float`. Give it a whole number, like 2.\n\
-         `send` sends an event of one of the game's things: a module Veer made, or the host's \
+         `send` sends an event of one of the game's things: a module Cas made, or the host's \
          own stand-in for a module of its library, with the module's name in its metatable's \
          `__shown`. This was a table.\n"
     );
@@ -411,7 +411,7 @@ fn v_attach_with_and_v_each_refuse_plainly() {
     );
 }
 
-/// `V.stop` in a host's call stops the code that called it, shown like Veer's own problems,
+/// `V.stop` in a host's call stops the code that called it, shown like Cas's own problems,
 /// with the caller's file and line.
 #[test]
 fn v_stop_names_the_callers_file_and_line() {

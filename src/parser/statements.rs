@@ -9,7 +9,7 @@ use crate::ast::{
 use crate::mistake::Pos;
 use crate::token::{Kind, Token};
 use crate::words::{
-    capitals_of_veer_word, is_later_word, is_other_languages_kind, is_reserved, not_ready,
+    capitals_of_cas_word, is_later_word, is_other_languages_kind, is_reserved, not_ready,
     other_languages_kind, other_languages_word,
 };
 
@@ -192,7 +192,7 @@ impl<'t> Parser<'t, '_> {
             }
             "has" if self.peek_at(1).is_some_and(|t| t.is_sign("{")) => self.fail(
                 pos,
-                "A module's fields go straight in it, with no `has { }` around them (Veer \
+                "A module's fields go straight in it, with no `has { }` around them (Cas \
                  0.28): `module Dog { int hp: 10; }`.",
             ),
             "init" => self.fail(
@@ -281,11 +281,11 @@ impl<'t> Parser<'t, '_> {
                 ),
             ),
             w => {
-                if let Some(right) = capitals_of_veer_word(w) {
+                if let Some(right) = capitals_of_cas_word(w) {
                     return self.fail(
                         pos,
                         format!(
-                            "Veer doesn't know `{w}`. Capitals matter in names: write `{right}`."
+                            "Cas doesn't know `{w}`. Capitals matter in names: write `{right}`."
                         ),
                     );
                 }
@@ -310,7 +310,7 @@ impl<'t> Parser<'t, '_> {
                     Some(Kind::Sign("+")) if self.peek_at(2).is_some_and(|t| t.is_sign("+")) => {
                         self.fail(
                             next.unwrap().pos,
-                            format!("Veer has no `++`: to add 1, write `{w} +: 1;`."),
+                            format!("Cas has no `++`: to add 1, write `{w} +: 1;`."),
                         )
                     }
                     // `Node? next: nothing;`: read as a variable, so its type's mistake says
@@ -377,7 +377,7 @@ impl<'t> Parser<'t, '_> {
             && self.peek_at(j + 1).is_some_and(|t| t.is_sign(")"))
     }
 
-    /// With `word name` next, where neither is Veer's own: the mistake when `word` is another
+    /// With `word name` next, where neither is Cas's own: the mistake when `word` is another
     /// language's word, as in `class Pet { … }` or `let lives: 3;`. A declaration of a type
     /// the program made (`match m: new match;`) has a `:` after its name, and is left alone
     /// for words that can be a module's name.
@@ -478,7 +478,7 @@ impl<'t> Parser<'t, '_> {
         Some((ty, pos))
     }
 
-    /// The mistake for `Node? next`, with the `?` next and the type starting at `start`: Veer
+    /// The mistake for `Node? next`, with the `?` next and the type starting at `start`: Cas
     /// has no `?` after a type (it's set aside in OPEN.md), as any value can be `nothing`. The
     /// fix is the same thing written without it, shaped by what follows.
     fn no_question_after_type(&self, ty: &Type, start: usize) -> String {
@@ -549,7 +549,7 @@ impl<'t> Parser<'t, '_> {
                 None => format!("Write `{ty}`, without the `?`."),
             },
         };
-        format!("Veer has no `?` after a type yet: every value can already be `nothing`. {fix}")
+        format!("Cas has no `?` after a type yet: every value can already be `nothing`. {fix}")
     }
 
     fn type_word_read(&mut self, missing: &str) -> Option<(Type, Pos)> {
@@ -595,8 +595,8 @@ impl<'t> Parser<'t, '_> {
         }
         let message = if is_later_word(w) {
             not_ready(w)
-        } else if let Some(right) = capitals_of_veer_word(w) {
-            format!("Veer doesn't know the type `{w}`. Capitals matter in names: write `{right}`.")
+        } else if let Some(right) = capitals_of_cas_word(w) {
+            format!("Cas doesn't know the type `{w}`. Capitals matter in names: write `{right}`.")
         } else if is_reserved(w) {
             missing.to_string()
         } else {
@@ -703,7 +703,7 @@ impl<'t> Parser<'t, '_> {
             Some(name) => format!("`Blueprint({inner}) {name}`"),
             None => format!("`Blueprint({inner})`"),
         };
-        format!("`Kind` is now written `Blueprint` (Veer 0.24): {fix}.")
+        format!("`Kind` is now written `Blueprint` (Cas 0.24): {fix}.")
     }
 
     /// `Blueprint`, or `Blueprint(Component)`, with `Blueprint` already read: the name of a module, any
@@ -733,7 +733,7 @@ impl<'t> Parser<'t, '_> {
             return self.fail(
                 at,
                 format!(
-                    "Veer has no `?` after a type yet: every value can already be `nothing`. \
+                    "Cas has no `?` after a type yet: every value can already be `nothing`. \
                      Write `Blueprint({inner})`."
                 ),
             );
@@ -880,7 +880,7 @@ impl<'t> Parser<'t, '_> {
                     return self.fail(
                         *pos,
                         format!(
-                            "`{w}` is one of Veer's own words, so it can't be used as a name. \
+                            "`{w}` is one of Cas's own words, so it can't be used as a name. \
                              Give it another name, like `my{}`.",
                             capitalised(w)
                         ),

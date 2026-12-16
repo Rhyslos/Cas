@@ -4,10 +4,10 @@
 -- Vectors, rotations and colours are values, like numbers: none is ever changed once made.
 -- `at.y: 0;` makes a new vector with that part changed, and gives it to `at`.
 
-local vector2_meta = { __veer = "Vector2", word = "Vector2" }
-local vector3_meta = { __veer = "Vector3", word = "Vector3" }
-local rotation_meta = { __veer = "Rotation", word = "Rotation" }
-local colour_meta = { __veer = "Colour", word = "Colour" }
+local vector2_meta = { __cas = "Vector2", word = "Vector2" }
+local vector3_meta = { __cas = "Vector3", word = "Vector3" }
+local rotation_meta = { __cas = "Rotation", word = "Rotation" }
+local colour_meta = { __cas = "Colour", word = "Colour" }
 
 @native function V.v2(x: number, y: number)
 	return setmetatable({ x = x, y = y }, vector2_meta)

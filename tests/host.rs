@@ -2,13 +2,13 @@
 //! every module gets, and methods it fills in itself. These tests are a small game engine's
 //! side of it, made here: a library `game` with an `Entity` (its place, turn, size and
 //! mirrored), the game's `Action`s and `Input`, and every module given `entity`. The host keeps
-//! its things in a Rust table; their parts are read and written as Veer uses them.
+//! its things in a Rust table; their parts are read and written as Cas uses them.
 
+use cas::mlua::{Function, Lua, Table, Value};
+use cas::project::{translate_hosted, Host, InMemory};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
-use veer::mlua::{Function, Lua, Table, Value};
-use veer::project::{translate_hosted, Host, InMemory};
 
 /// The host's library, as a game engine might write it. The methods are stand-ins for
 /// running outside the host: the host fills in its own.
@@ -119,10 +119,10 @@ fn host() -> Host {
 }
 
 /// `main`, translated inside the host, or its mistakes.
-fn translate(main: &str) -> Result<veer::project::Translated, Vec<veer::Mistake>> {
+fn translate(main: &str) -> Result<cas::project::Translated, Vec<cas::Mistake>> {
     let mut files = InMemory::default();
     files.files.insert("game".to_string(), LIBRARY.to_string());
-    translate_hosted("main.vr", "main", main, &mut files, false, &host()).result
+    translate_hosted("main.cas", "main", main, &mut files, false, &host()).result
 }
 
 impl Engine {
@@ -155,7 +155,7 @@ impl Engine {
             .unwrap()
         };
         let helpers: Table = lua
-            .load(veer::luau::RUNTIME)
+            .load(cas::luau::RUNTIME)
             .call((write, lua.create_table().unwrap(), problem))
             .unwrap();
         let attach: Function = lua
@@ -177,7 +177,7 @@ impl Engine {
         }
     }
 
-    fn attach(&self, name: &str, id: u32) -> veer::mlua::Result<()> {
+    fn attach(&self, name: &str, id: u32) -> cas::mlua::Result<()> {
         self.attach.call::<Value>((name, id)).map(|_| ())
     }
 
@@ -522,12 +522,12 @@ fn the_host_library_is_read_even_when_nothing_imports_it() {
 #[test]
 fn a_host_without_its_library_says_so() {
     let mut files = InMemory::default();
-    let built = translate_hosted("main.vr", "main", "end\n", &mut files, false, &host());
+    let built = translate_hosted("main.cas", "main", "end\n", &mut files, false, &host());
     let list = built.result.err().expect("a mistake");
     assert!(
         list[0]
             .message
-            .contains("The host's library, game.vr, isn't there"),
+            .contains("The host's library, game.cas, isn't there"),
         "{}",
         list[0].message
     );
@@ -535,7 +535,7 @@ fn a_host_without_its_library_says_so() {
 
 #[test]
 fn self_is_the_module_put_on_a_thing_not_the_thing() {
-    // `self` is the Veer module (decision 171); `entity` is the host's thing it's on.
+    // `self` is the Cas module (decision 171); `entity` is the host's thing it's on.
     let game = Engine::start(
         r#"
 single module World {

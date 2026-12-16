@@ -1,15 +1,15 @@
 //! A small host, as a game engine would be (docs/host-api.md): it runs a program on its own
 //! frame loop, puts modules on its things, puts new code in while the game runs, and debugs it
-//! from Rust, pausing and stepping without `veer run`'s JSON.
+//! from Rust, pausing and stepping without `cas run`'s JSON.
 
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use veer::debug::{Debugger, Go, Reason, Steer};
-use veer::host::{Hosted, Module, Options, Reload, Status, Value};
-use veer::luau::Editing;
-use veer::mlua::{Function, Lua, Table};
-use veer::project::{translate_hosted_for_editor, Built, Host, InMemory};
+use cas::debug::{Debugger, Go, Reason, Steer};
+use cas::host::{Hosted, Module, Options, Reload, Status, Value};
+use cas::luau::Editing;
+use cas::mlua::{Function, Lua, Table};
+use cas::project::{translate_hosted_for_editor, Built, Host, InMemory};
 
 /// The host's library: every module it puts on a thing gets `entity`.
 const LIBRARY: &str =
@@ -45,7 +45,7 @@ fn host() -> Host {
 fn build(main: &str, editing: &Editing) -> Built {
     let mut files = InMemory::default();
     files.files.insert("game".to_string(), LIBRARY.to_string());
-    translate_hosted_for_editor("main.vr", "main", main, &mut files, &host(), editing)
+    translate_hosted_for_editor("main.cas", "main", main, &mut files, &host(), editing)
 }
 
 /// The engine: the program, its way of putting modules on things, and what it printed.
@@ -208,10 +208,10 @@ fn a_host_debugs_from_rust_with_breakpoints_and_steps() {
     let mut engine = Engine::start(GAME, true, Some(Box::new(steer)));
     let placed = engine
         .hosted
-        .debugger(|d| d.set_breakpoints("main.vr", &[7, 9]))
+        .debugger(|d| d.set_breakpoints("main.cas", &[7, 9]))
         .unwrap();
     assert_eq!(placed.lines, vec![(7, Some(7)), (9, Some(9))]);
-    assert_eq!(placed.veer_file, Some((0, "main.vr".to_string())));
+    assert_eq!(placed.cas_file, Some((0, "main.cas".to_string())));
     engine.attach("Spinner");
     engine.tick();
     {
@@ -241,7 +241,7 @@ fn a_host_debugs_from_rust_with_breakpoints_and_steps() {
     // Breakpoints cleared: frames run on.
     engine
         .hosted
-        .debugger(|d| d.set_breakpoints("main.vr", &[]));
+        .debugger(|d| d.set_breakpoints("main.cas", &[]));
     engine.tick();
     assert_eq!(engine.take_printed(), "turn 2\n");
 }
@@ -348,7 +348,7 @@ fn breakpoints_go_on_the_new_codes_lines_after_a_reload() {
     let mut engine = Engine::start(GAME, true, Some(Box::new(steer)));
     engine
         .hosted
-        .debugger(|d| d.set_breakpoints("main.vr", &[8]));
+        .debugger(|d| d.set_breakpoints("main.cas", &[8]));
     engine.attach("Spinner");
     engine.tick();
     assert_eq!(seen.borrow().pauses.len(), 1);
@@ -368,7 +368,7 @@ fn breakpoints_go_on_the_new_codes_lines_after_a_reload() {
 #[test]
 fn a_hosts_own_random_numbers_are_used() {
     struct Steps(f64);
-    impl veer::host::Chance for Steps {
+    impl cas::host::Chance for Steps {
         fn float(&mut self) -> f64 {
             self.0 = (self.0 + 0.25) % 1.0;
             self.0
@@ -397,7 +397,7 @@ fn a_hosts_own_random_numbers_are_used() {
     assert_eq!(*printed.borrow(), "2 3\n0.75\n");
 }
 
-/// Veer Game Engine's way of reaching a thing's components: its library writes
+/// Cascade Engine's way of reaching a thing's components: its library writes
 /// `method K get(Blueprint K)` and the host fills it in, getting each blueprint as the module's template.
 #[test]
 fn a_hosts_methods_take_blueprints_and_give_back_the_module_named() {
@@ -487,7 +487,7 @@ V.hosted = {
         reload: false,
     };
     let built = translate_hosted_for_editor(
-        "main.vr",
+        "main.cas",
         "main",
         BLUEPRINT_GAME,
         &mut files,

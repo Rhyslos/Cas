@@ -1,5 +1,5 @@
 ---------------------------------------------------------------------------------------------
--- Finding problems: what `try` catches, and tests for `veer test`.
+-- Finding problems: what `try` catches, and tests for `cas test`.
 
 -- The message a `try` hands its `error` block: the problem in plain words, without the file
 -- and line it happened on. Code being stopped (its module destroyed, its option left) isn't
@@ -33,7 +33,7 @@ end
 -- program made of several files has any.
 V.renamed = {}
 
--- Tests, kept in the order written, to run one at a time with `veer test`.
+-- Tests, kept in the order written, to run one at a time with `cas test`.
 V.tests = {}
 
 function V.test(name: string, line: number, f)

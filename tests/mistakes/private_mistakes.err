@@ -1,10 +1,10 @@
-private_mistakes.vr, line 9: `growl` replaces `Goblin`'s `growl`, so it takes the same values and gives back the same type: write its head as `private method growl()` (line 5). An `Orc` must fit anywhere a `Goblin` is asked for.
-private_mistakes.vr, line 12: `rage` is private to Goblin: only Goblin's own methods (and modules built on it with `like`) can use it. Add a method to Goblin that does what you need.
-private_mistakes.vr, line 13: `rage` is private to Goblin: only Goblin's own methods (and modules built on it with `like`) can use it. Add a method to Goblin that does what you need.
-private_mistakes.vr, line 14: `growl` is private to Goblin: only Goblin's own methods (and modules built on it with `like`) can use it. Add a method to Goblin that does what you need.
-private_mistakes.vr, line 15: `angriest` is private to Goblin: only Goblin's own methods (and modules built on it with `like`) can use it. Add a method to Goblin that does what you need.
-private_mistakes.vr, line 16: `rage` is private to Goblin: only Goblin's own methods (and modules built on it with `like`) can use it, so `new` can't give it here. Leave it out, or add a method to Goblin that sets it.
-private_mistakes.vr, line 17: `growl` is private to Goblin: only Goblin's own methods (and modules built on it with `like`) can use it. Add a method to Goblin that does what you need.
-private_mistakes.vr, line 20: `private` goes in front of a module's field or method, to keep it to the module's own code: `private int rage: 0;` inside the module. Take it out here: anything else is its file's own already, and only `export` shares it with other files.
-private_mistakes.vr, line 21: `private` goes in front of a module's field or method, to keep it to the module's own code: `private int rage: 0;` inside the module. Take it out here: anything else is its file's own already, and only `export` shares it with other files.
+private_mistakes.cas, line 9: `growl` replaces `Goblin`'s `growl`, so it takes the same values and gives back the same type: write its head as `private method growl()` (line 5). An `Orc` must fit anywhere a `Goblin` is asked for.
+private_mistakes.cas, line 12: `rage` is private to Goblin: only Goblin's own methods (and modules built on it with `like`) can use it. Add a method to Goblin that does what you need.
+private_mistakes.cas, line 13: `rage` is private to Goblin: only Goblin's own methods (and modules built on it with `like`) can use it. Add a method to Goblin that does what you need.
+private_mistakes.cas, line 14: `growl` is private to Goblin: only Goblin's own methods (and modules built on it with `like`) can use it. Add a method to Goblin that does what you need.
+private_mistakes.cas, line 15: `angriest` is private to Goblin: only Goblin's own methods (and modules built on it with `like`) can use it. Add a method to Goblin that does what you need.
+private_mistakes.cas, line 16: `rage` is private to Goblin: only Goblin's own methods (and modules built on it with `like`) can use it, so `new` can't give it here. Leave it out, or add a method to Goblin that sets it.
+private_mistakes.cas, line 17: `growl` is private to Goblin: only Goblin's own methods (and modules built on it with `like`) can use it. Add a method to Goblin that does what you need.
+private_mistakes.cas, line 20: `private` goes in front of a module's field or method, to keep it to the module's own code: `private int rage: 0;` inside the module. Take it out here: anything else is its file's own already, and only `export` shares it with other files.
+private_mistakes.cas, line 21: `private` goes in front of a module's field or method, to keep it to the module's own code: `private int rage: 0;` inside the module. Take it out here: anything else is its file's own already, and only `export` shares it with other files.
 Nothing was run.

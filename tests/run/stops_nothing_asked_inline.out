@@ -1,25 +1,25 @@
 Rex hp 2
 Rex speed 3.0
 Rex isn't happy
-stops_nothing_asked_inline.vr, line 27: friend is nothing, so its name can't be read. Give friend a value first, or ask before using it: `is friend != nothing? then { … }`.
+stops_nothing_asked_inline.cas, line 27: friend is nothing, so its name can't be read. Give friend a value first, or ask before using it: `is friend != nothing? then { … }`.
 REX
-stops_nothing_asked_inline.vr, line 13: hp is nothing, so by can't be taken from it. Give hp a value first, or ask before using it: `is hp != nothing? then { … }`.
-stops_nothing_asked_inline.vr, line 18: speed is nothing, so it can't be multiplied by 2. Give speed a value first, or ask before using it: `is speed != nothing? then { … }`.
-stops_nothing_asked_inline.vr, line 23: happy is nothing, not true or false. Give happy a value first, or ask before using it: `is happy != nothing? then { … }`.
-stops_nothing_asked_inline.vr, line 35: name is nothing, so upper() can't be used on it. Give name a value first, or ask before using it: `is name != nothing? then { … }`.
+stops_nothing_asked_inline.cas, line 13: hp is nothing, so by can't be taken from it. Give hp a value first, or ask before using it: `is hp != nothing? then { … }`.
+stops_nothing_asked_inline.cas, line 18: speed is nothing, so it can't be multiplied by 2. Give speed a value first, or ask before using it: `is speed != nothing? then { … }`.
+stops_nothing_asked_inline.cas, line 23: happy is nothing, not true or false. Give happy a value first, or ask before using it: `is happy != nothing? then { … }`.
+stops_nothing_asked_inline.cas, line 35: name is nothing, so upper() can't be used on it. Give name a value first, or ask before using it: `is name != nothing? then { … }`.
 still going
 Rex visits Bo
-stops_nothing_asked_inline.vr, line 31: friend is nothing, so its name can't be read. Give friend a value first, or ask before using it: `is friend != nothing? then { … }`.
-stops_nothing_asked_inline.vr, line 68: a is nothing, so 1 can't be added to it. Give a a value first, or ask before using it: `is a != nothing? then { … }`.
-stops_nothing_asked_inline.vr, line 73: f is nothing, so it can't be multiplied by 2. Give f a value first, or ask before using it: `is f != nothing? then { … }`.
-stops_nothing_asked_inline.vr, line 78: s is nothing, so count() can't be used on it. Give s a value first, or ask before using it: `is s != nothing? then { … }`.
+stops_nothing_asked_inline.cas, line 31: friend is nothing, so its name can't be read. Give friend a value first, or ask before using it: `is friend != nothing? then { … }`.
+stops_nothing_asked_inline.cas, line 68: a is nothing, so 1 can't be added to it. Give a a value first, or ask before using it: `is a != nothing? then { … }`.
+stops_nothing_asked_inline.cas, line 73: f is nothing, so it can't be multiplied by 2. Give f a value first, or ask before using it: `is f != nothing? then { … }`.
+stops_nothing_asked_inline.cas, line 78: s is nothing, so count() can't be used on it. Give s a value first, or ask before using it: `is s != nothing? then { … }`.
 false true
-stops_nothing_asked_inline.vr, line 85: maybe is nothing, not true or false. Give maybe a value first, or ask before using it: `is maybe != nothing? then { … }`.
-stops_nothing_asked_inline.vr, line 90: f is nothing, so it can't be compared with 1. Give f a value first, or ask before using it: `is f != nothing? then { … }`.
-stops_nothing_asked_inline.vr, line 95: xs is nothing, so add() can't be used on it. Give xs a value first, or ask before using it: `is xs != nothing? then { … }`.
+stops_nothing_asked_inline.cas, line 85: maybe is nothing, not true or false. Give maybe a value first, or ask before using it: `is maybe != nothing? then { … }`.
+stops_nothing_asked_inline.cas, line 90: f is nothing, so it can't be compared with 1. Give f a value first, or ask before using it: `is f != nothing? then { … }`.
+stops_nothing_asked_inline.cas, line 95: xs is nothing, so add() can't be used on it. Give xs a value first, or ask before using it: `is xs != nothing? then { … }`.
 Kit hp 2
-stops_nothing_asked_inline.vr, line 102: d is nothing, so hurt() can't be called on it. Give d a value first, or ask before using it: `is d != nothing? then { … }`.
-stops_nothing_asked_inline.vr, line 107: twice is nothing, so it can't be called. Give it a method first, or ask before calling it: `is twice != nothing? then { … }`.
+stops_nothing_asked_inline.cas, line 102: d is nothing, so hurt() can't be called on it. Give d a value first, or ask before using it: `is d != nothing? then { … }`.
+stops_nothing_asked_inline.cas, line 107: twice is nothing, so it can't be called. Give it a method first, or ask before calling it: `is twice != nothing? then { … }`.
 false true
-stops_nothing_asked_inline.vr, line 115: last is nothing, not true or false. Give last a value first, or ask before using it: `is last != nothing? then { … }`.
+stops_nothing_asked_inline.cas, line 115: last is nothing, not true or false. Give last a value first, or ask before using it: `is last != nothing? then { … }`.
 the end

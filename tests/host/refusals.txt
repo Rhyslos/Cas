@@ -4,12 +4,12 @@ hp: `hp` is an `int`, and 9007199254740992 is too big for one: an `int` holds wh
 hp: `hp` is an `int`, so it can't hold the text "ten". Give it a whole number, like 3.
 gold: `gold` is a `bigInt`, so it can't hold the text "lots". Give it a whole number, like 3.
 gold: `gold` is a `bigInt`, and "12x" isn't a whole number written in digits. Give it one like "123456789012345678901".
-speed: `speed` is a `float`, and nan isn't a number Veer can hold. Give it an ordinary number, like 2.5.
+speed: `speed` is a `float`, and nan isn't a number Cas can hold. Give it an ordinary number, like 2.5.
 speed: `speed` is a `float`, so it can't hold `true`. Give it a number, like 2.5.
 angry: `angry` is a `bool`, so it can't hold 1, an `int`. Give it `true` or `false`.
 name: `name` is a `string`, so it can't hold 1, an `int`. Give it text.
 spot: `spot` is a `Vector2`, so it can't hold a `Vector3`. Give it a `Vector2`, like [1, 2].
-place: `place` is a `Vector3`, and inf isn't a number Veer can hold. Give it ordinary numbers, like [1, 2, 3].
+place: `place` is a `Vector3`, and inf isn't a number Cas can hold. Give it ordinary numbers, like [1, 2, 3].
 turn: `turn` is a `Rotation`, so it can't hold a `Vector3`. Give it a `Rotation`, in degrees, like [0, 90, 0].
 tint: A colour's numbers go from 0 to 1, and one of `tint`'s is 2.0. Keep each between 0 and 1, like [1, 0.5, 0, 1].
 tint: `tint` is a `Colour`, so it can't hold the text "#ff0000". Give it a `Colour`, like [1, 0.5, 0, 1].

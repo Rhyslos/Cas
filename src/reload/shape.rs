@@ -40,7 +40,7 @@ pub enum TopKind {
 pub struct Top {
     pub name: String,
     pub kind: TopKind,
-    /// A variable's type, as Veer writes it.
+    /// A variable's type, as Cas writes it.
     pub ty: String,
     /// A variable's statement as written, to tell when its starting value changed.
     pub text: String,

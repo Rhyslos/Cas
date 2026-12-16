@@ -1,19 +1,19 @@
-type_mistakes.vr, line 4: `-` works on numbers, and `name` is text. To read text as a number, write `name.int()` or `name.float()`.
-type_mistakes.vr, line 5: `+` adds numbers or joins text, and `alive` is a `bool`. To show it with text, put it in text: `"{alive}"`.
-type_mistakes.vr, line 6: `name` is text and `3` is a number, so `<` can't compare them. To compare how many letters it has, write `name.count() < 3`; to read the text as a number, `name.int()`.
-type_mistakes.vr, line 7: `hp` is an `int` and `name` is text, so they can never be the same. Compare it with an `int`, like `hp == 0`.
-type_mistakes.vr, line 8: `nothing` can't be used with `+`: it means no value at all. Use a number instead, like `0`.
-type_mistakes.vr, line 9: `nothing` can't be compared with `<`: it means no value at all. To ask whether a value is there, write `x != nothing`.
-type_mistakes.vr, line 10: A question needs a yes or no (`true` or `false`), but `hp` is an `int`. Compare it to make a question: `hp > 0`.
-type_mistakes.vr, line 11: `loop` repeats a whole number of times, but `2.5` is a `float`. Round it first: `loop 2.5.round() { … }`.
-type_mistakes.vr, line 12: `loop ( … )` repeats while a question says yes. To repeat a number of times, leave out the brackets: `loop hp { … }`.
-type_mistakes.vr, line 13: To repeat while a question says yes, put it in brackets: `loop (alive) { … }`.
-type_mistakes.vr, line 14: `either` picks one of two values of the same type, but `1` is an `int` and `"one"` is text. Give both the same type.
-type_mistakes.vr, line 15: `??` gives a fallback of the same type, but `hp` is an `int` and `"none"` is text. Give a fallback that's an `int`, like `hp ?? 0`.
-type_mistakes.vr, line 16: `not` turns round a yes or no, but `hp` is an `int`. Compare it to make a question: `hp > 0`.
-type_mistakes.vr, line 17: `&&` joins two questions, each a yes or no, but `1` is an `int`. Compare it to make a question: `1 > 0`.
-type_mistakes.vr, line 19: A `bigInt` and a `float` can't be mixed: `big` is a `bigInt` and `1.5` is a `float`. Round the `float` first, with `.round()`.
-type_mistakes.vr, line 20: Numbers can't be divided by 0. Divide by another number.
-type_mistakes.vr, line 21: Numbers can't be divided by 0. Divide by another number.
-type_mistakes.vr, line 22: `-` works on numbers, and `name` is text. To read text as a number, write `name.int()` or `name.float()`.
+type_mistakes.cas, line 4: `-` works on numbers, and `name` is text. To read text as a number, write `name.int()` or `name.float()`.
+type_mistakes.cas, line 5: `+` adds numbers or joins text, and `alive` is a `bool`. To show it with text, put it in text: `"{alive}"`.
+type_mistakes.cas, line 6: `name` is text and `3` is a number, so `<` can't compare them. To compare how many letters it has, write `name.count() < 3`; to read the text as a number, `name.int()`.
+type_mistakes.cas, line 7: `hp` is an `int` and `name` is text, so they can never be the same. Compare it with an `int`, like `hp == 0`.
+type_mistakes.cas, line 8: `nothing` can't be used with `+`: it means no value at all. Use a number instead, like `0`.
+type_mistakes.cas, line 9: `nothing` can't be compared with `<`: it means no value at all. To ask whether a value is there, write `x != nothing`.
+type_mistakes.cas, line 10: A question needs a yes or no (`true` or `false`), but `hp` is an `int`. Compare it to make a question: `hp > 0`.
+type_mistakes.cas, line 11: `loop` repeats a whole number of times, but `2.5` is a `float`. Round it first: `loop 2.5.round() { … }`.
+type_mistakes.cas, line 12: `loop ( … )` repeats while a question says yes. To repeat a number of times, leave out the brackets: `loop hp { … }`.
+type_mistakes.cas, line 13: To repeat while a question says yes, put it in brackets: `loop (alive) { … }`.
+type_mistakes.cas, line 14: `either` picks one of two values of the same type, but `1` is an `int` and `"one"` is text. Give both the same type.
+type_mistakes.cas, line 15: `??` gives a fallback of the same type, but `hp` is an `int` and `"none"` is text. Give a fallback that's an `int`, like `hp ?? 0`.
+type_mistakes.cas, line 16: `not` turns round a yes or no, but `hp` is an `int`. Compare it to make a question: `hp > 0`.
+type_mistakes.cas, line 17: `&&` joins two questions, each a yes or no, but `1` is an `int`. Compare it to make a question: `1 > 0`.
+type_mistakes.cas, line 19: A `bigInt` and a `float` can't be mixed: `big` is a `bigInt` and `1.5` is a `float`. Round the `float` first, with `.round()`.
+type_mistakes.cas, line 20: Numbers can't be divided by 0. Divide by another number.
+type_mistakes.cas, line 21: Numbers can't be divided by 0. Divide by another number.
+type_mistakes.cas, line 22: `-` works on numbers, and `name` is text. To read text as a number, write `name.int()` or `name.float()`.
 Nothing was run.

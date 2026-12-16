@@ -1,2 +1,2 @@
 3
-stops_nothing_in_maths.vr, line 5: lives is nothing, so 1 can't be taken from it. Give lives a value first, or ask before using it: `is lives != nothing? then { … }`.
+stops_nothing_in_maths.cas, line 5: lives is nothing, so 1 can't be taken from it. Give lives a value first, or ask before using it: `is lives != nothing? then { … }`.

@@ -4,7 +4,7 @@ use crate::mistake::Pos;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Kind {
-    /// A name or one of Veer's words: `print`, `end`, `lives`.
+    /// A name or one of Cas's words: `print`, `end`, `lives`.
     Word(String),
     /// A whole number, as its digits were written (`bigInt`s can be longer than any Rust number).
     Int(String),
@@ -57,7 +57,7 @@ impl Token {
     }
 }
 
-/// Every sign in Veer, longest first so `+:` is found before `+`.
+/// Every sign in Cas, longest first so `+:` is found before `+`.
 pub const SIGNS: &[&str] = &[
     "==", "!=", "<=", ">=", "&&", "||", "??", "=>", "+:", "-:", "*:", "/:", "..", "(", ")", "[",
     "]", "{", "}", ",", ";", ".", ":", "+", "-", "*", "/", "%", "<", ">", "=", "?", "|",

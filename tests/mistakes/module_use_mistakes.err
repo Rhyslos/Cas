@@ -1,31 +1,31 @@
-module_use_mistakes.vr, line 12: A `Dog` has no field or method called `nmae`. Its fields are `name`, `hp` and `legs`, and its methods are `age` and `bark`. To add one, write it in `module Dog`.
-module_use_mistakes.vr, line 13: A `Dog` has no field or method called `colour`. Its fields are `name`, `hp` and `legs`, and its methods are `age` and `bark`. To add one, write it in `module Dog`.
-module_use_mistakes.vr, line 14: A `Dog` has no method called `meow`. Its fields are `name`, `hp` and `legs`, and its methods are `age` and `bark`. To add one, write it in `module Dog`.
-module_use_mistakes.vr, line 15: `times` in pet.bark( … ) is an `int`, but `"loud"` is text. Give it an `int` instead, like `3`.
-module_use_mistakes.vr, line 16: `pet.bark` has no value called `count`: it takes `times`.
-module_use_mistakes.vr, line 17: `pet.hp` is a field, not a method, so it can't be called with `( )`. To use its value, write it without brackets: `pet.hp`.
-module_use_mistakes.vr, line 18: `pet.legs` is locked: it keeps the value it starts with. To change it, take `lock` off its field in `Dog` (line 4).
-module_use_mistakes.vr, line 19: `pet.age` is a method, so it can't be given a value. To keep a method in a module, give it a field that holds one: `method int(int n) rule: nothing;`.
-module_use_mistakes.vr, line 20: `pet.bark` gives nothing back, so it can't be used as a value. To have it give one, write the type after `method`: `method int bark( … )`, with a `return …;` inside.
-module_use_mistakes.vr, line 21: Veer doesn't know a module called `Dgo`. Make it, with its fields: `module Dgo { int hp: 10; }`.
-module_use_mistakes.vr, line 22: A `Dog` has no field called `nam`. Its fields are `name`, `hp` and `legs`, and its methods are `age` and `bark`. To add one, write it in `module Dog`.
-module_use_mistakes.vr, line 23: `name` is set twice in this `new Dog { … }`. Set each field once.
-module_use_mistakes.vr, line 24: `hp` is an `int`, but `"lots"` is text. Give it an `int` instead, like `3`.
-module_use_mistakes.vr, line 25: `cat` is a `Dog`, but `new Cat` is a `Cat`. Give it a `Dog`, or a module built on one with `like`, such as `new Dog`.
-module_use_mistakes.vr, line 26: `pet` is a `Dog` and `new Cat` is a `Cat`, so they can never be the same. Compare it with another `Dog`.
-module_use_mistakes.vr, line 27: `n` is an `int`, but `pet` is a `Dog`. Give it an `int` instead, like `3`.
-module_use_mistakes.vr, line 28: `+` adds numbers or joins text, and `pet` is a `Dog`. To show it with text, put it in text: `"{pet}"`.
-module_use_mistakes.vr, line 29: A question needs a yes or no (`true` or `false`), but `pet` is a `Dog`. To ask whether it's there, write `pet != nothing`.
-module_use_mistakes.vr, line 30: `<` compares numbers, or text alphabetically, and `pet` is a `Dog`. To ask whether two modules are the very same one, use `==`.
-module_use_mistakes.vr, line 31: `Mood` is a state, and `new` makes modules. A state's options are written with a `.`: `Mood.Calm`.
-module_use_mistakes.vr, line 33: `upper` is a tool, used with brackets: `.upper()`.
-module_use_mistakes.vr, line 34: `new Dog` makes a `Dog`, but doesn't keep it. To keep it, make a variable: `Dog kept: new Dog;`.
-module_use_mistakes.vr, line 35: `destroy` removes a module from the game, and `3` is an `int`. Name the module to remove, like `destroy goblin;`.
-module_use_mistakes.vr, line 36: `destroy` removes a module from the game, and `nothing` isn't one. Name the module to remove, like `destroy goblin;`.
-module_use_mistakes.vr, line 37: `pet` is a `Dog`, and a `Dog` can never be a `Cat`: neither is built on the other. Ask about a module built on `Dog`, or build `Cat` on it: `module Cat like Dog`.
-module_use_mistakes.vr, line 38: `Mood` is a state, and `like` asks about modules. To ask about an option, write `pet in Mood.Calm`.
-module_use_mistakes.vr, line 39: `like` asks what a module really is, and `3` is an `int`. Ask it about a module: `is hero like Dog? then { … }`.
-module_use_mistakes.vr, line 40: `Dog` is a module, not a method, so it isn't called with `( )`. To make one, write `new Dog`: `Dog dog: new Dog;`. To call one of its methods, name it after a `.`: `dog.bark();`.
-module_use_mistakes.vr, line 41: `Dog` is a template, since `new Dog` makes one (line 11), so it can't be used by its name. Make one and use that: `Dog dog: new Dog;`.
-module_use_mistakes.vr, line 42: `pet.hp` is an `int`, which has no `.size` to read. Fields are read from modules, like `pet.size`, and parts from vectors, like `at.x`.
+module_use_mistakes.cas, line 12: A `Dog` has no field or method called `nmae`. Its fields are `name`, `hp` and `legs`, and its methods are `age` and `bark`. To add one, write it in `module Dog`.
+module_use_mistakes.cas, line 13: A `Dog` has no field or method called `colour`. Its fields are `name`, `hp` and `legs`, and its methods are `age` and `bark`. To add one, write it in `module Dog`.
+module_use_mistakes.cas, line 14: A `Dog` has no method called `meow`. Its fields are `name`, `hp` and `legs`, and its methods are `age` and `bark`. To add one, write it in `module Dog`.
+module_use_mistakes.cas, line 15: `times` in pet.bark( … ) is an `int`, but `"loud"` is text. Give it an `int` instead, like `3`.
+module_use_mistakes.cas, line 16: `pet.bark` has no value called `count`: it takes `times`.
+module_use_mistakes.cas, line 17: `pet.hp` is a field, not a method, so it can't be called with `( )`. To use its value, write it without brackets: `pet.hp`.
+module_use_mistakes.cas, line 18: `pet.legs` is locked: it keeps the value it starts with. To change it, take `lock` off its field in `Dog` (line 4).
+module_use_mistakes.cas, line 19: `pet.age` is a method, so it can't be given a value. To keep a method in a module, give it a field that holds one: `method int(int n) rule: nothing;`.
+module_use_mistakes.cas, line 20: `pet.bark` gives nothing back, so it can't be used as a value. To have it give one, write the type after `method`: `method int bark( … )`, with a `return …;` inside.
+module_use_mistakes.cas, line 21: Cas doesn't know a module called `Dgo`. Make it, with its fields: `module Dgo { int hp: 10; }`.
+module_use_mistakes.cas, line 22: A `Dog` has no field called `nam`. Its fields are `name`, `hp` and `legs`, and its methods are `age` and `bark`. To add one, write it in `module Dog`.
+module_use_mistakes.cas, line 23: `name` is set twice in this `new Dog { … }`. Set each field once.
+module_use_mistakes.cas, line 24: `hp` is an `int`, but `"lots"` is text. Give it an `int` instead, like `3`.
+module_use_mistakes.cas, line 25: `cat` is a `Dog`, but `new Cat` is a `Cat`. Give it a `Dog`, or a module built on one with `like`, such as `new Dog`.
+module_use_mistakes.cas, line 26: `pet` is a `Dog` and `new Cat` is a `Cat`, so they can never be the same. Compare it with another `Dog`.
+module_use_mistakes.cas, line 27: `n` is an `int`, but `pet` is a `Dog`. Give it an `int` instead, like `3`.
+module_use_mistakes.cas, line 28: `+` adds numbers or joins text, and `pet` is a `Dog`. To show it with text, put it in text: `"{pet}"`.
+module_use_mistakes.cas, line 29: A question needs a yes or no (`true` or `false`), but `pet` is a `Dog`. To ask whether it's there, write `pet != nothing`.
+module_use_mistakes.cas, line 30: `<` compares numbers, or text alphabetically, and `pet` is a `Dog`. To ask whether two modules are the very same one, use `==`.
+module_use_mistakes.cas, line 31: `Mood` is a state, and `new` makes modules. A state's options are written with a `.`: `Mood.Calm`.
+module_use_mistakes.cas, line 33: `upper` is a tool, used with brackets: `.upper()`.
+module_use_mistakes.cas, line 34: `new Dog` makes a `Dog`, but doesn't keep it. To keep it, make a variable: `Dog kept: new Dog;`.
+module_use_mistakes.cas, line 35: `destroy` removes a module from the game, and `3` is an `int`. Name the module to remove, like `destroy goblin;`.
+module_use_mistakes.cas, line 36: `destroy` removes a module from the game, and `nothing` isn't one. Name the module to remove, like `destroy goblin;`.
+module_use_mistakes.cas, line 37: `pet` is a `Dog`, and a `Dog` can never be a `Cat`: neither is built on the other. Ask about a module built on `Dog`, or build `Cat` on it: `module Cat like Dog`.
+module_use_mistakes.cas, line 38: `Mood` is a state, and `like` asks about modules. To ask about an option, write `pet in Mood.Calm`.
+module_use_mistakes.cas, line 39: `like` asks what a module really is, and `3` is an `int`. Ask it about a module: `is hero like Dog? then { … }`.
+module_use_mistakes.cas, line 40: `Dog` is a module, not a method, so it isn't called with `( )`. To make one, write `new Dog`: `Dog dog: new Dog;`. To call one of its methods, name it after a `.`: `dog.bark();`.
+module_use_mistakes.cas, line 41: `Dog` is a template, since `new Dog` makes one (line 11), so it can't be used by its name. Make one and use that: `Dog dog: new Dog;`.
+module_use_mistakes.cas, line 42: `pet.hp` is an `int`, which has no `.size` to read. Fields are read from modules, like `pet.size`, and parts from vectors, like `at.x`.
 Nothing was run.

@@ -1,4 +1,4 @@
-//! A small JSON reader and writer, for the messages between the debugger and an editor. Veer
+//! A small JSON reader and writer, for the messages between the debugger and an editor. Cas
 //! has no other need for JSON, so it carries its own rather than a library.
 
 use std::collections::BTreeMap;
@@ -346,13 +346,13 @@ mod tests {
 
     #[test]
     fn reads_what_editors_send() {
-        let json = parse(r#" {"command": "setBreakpoints", "file": "a\"b.vr", "lines": [3, 12], "x": null, "y": true} "#)
+        let json = parse(r#" {"command": "setBreakpoints", "file": "a\"b.cas", "lines": [3, 12], "x": null, "y": true} "#)
             .unwrap();
         assert_eq!(
             json.get("command").and_then(Json::text),
             Some("setBreakpoints")
         );
-        assert_eq!(json.get("file").and_then(Json::text), Some("a\"b.vr"));
+        assert_eq!(json.get("file").and_then(Json::text), Some("a\"b.cas"));
         let lines: Vec<usize> = json
             .get("lines")
             .unwrap()

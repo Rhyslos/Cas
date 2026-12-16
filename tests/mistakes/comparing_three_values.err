@@ -1,3 +1,3 @@
-comparing_three_values.vr, line 3: Compare two values at a time, joined with `&&`: `1 < x && x < 5`.
-comparing_three_values.vr, line 4: Compare two values at a time, joined with `&&`: `low <= x && x <= 10`.
+comparing_three_values.cas, line 3: Compare two values at a time, joined with `&&`: `1 < x && x < 5`.
+comparing_three_values.cas, line 4: Compare two values at a time, joined with `&&`: `low <= x && x <= 10`.
 Nothing was run.

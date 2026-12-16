@@ -1,2 +1,2 @@
 before
-stops_data_nothing.vr, line 9: sprint is nothing, so its speed can't be read. Give sprint a value first, or ask before using it: `is sprint != nothing? then { … }`.
+stops_data_nothing.cas, line 9: sprint is nothing, so its speed can't be read. Give sprint a value first, or ask before using it: `is sprint != nothing? then { … }`.

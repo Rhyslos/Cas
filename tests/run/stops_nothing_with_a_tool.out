@@ -1,1 +1,1 @@
-stops_nothing_with_a_tool.vr, line 2: name is nothing, so upper() can't be used on it. Give name a value first, or ask before using it: `is name != nothing? then { … }`.
+stops_nothing_with_a_tool.cas, line 2: name is nothing, so upper() can't be used on it. Give name a value first, or ask before using it: `is name != nothing? then { … }`.

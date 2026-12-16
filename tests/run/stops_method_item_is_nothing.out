@@ -1,5 +1,5 @@
 hello
-stops_method_item_is_nothing.vr, line 13: greetings[2] is nothing, so it can't be called. Give it a method first, or ask before calling it: `is greetings[2] != nothing? then { … }`.
+stops_method_item_is_nothing.cas, line 13: greetings[2] is nothing, so it can't be called. Give it a method first, or ask before calling it: `is greetings[2] != nothing? then { … }`.
 a wave comes
-stops_method_item_is_nothing.vr, line 18: steps[1] is nothing, so it can't be called. Give it a method first, or ask before calling it: `is steps[1] != nothing? then { … }`.
+stops_method_item_is_nothing.cas, line 18: steps[1] is nothing, so it can't be called. Give it a method first, or ask before calling it: `is steps[1] != nothing? then { … }`.
 still going

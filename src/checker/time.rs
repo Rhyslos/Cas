@@ -450,7 +450,7 @@ impl Checker<'_> {
         }
     }
 
-    /// Whether a value is a call to a method Veer knows that doesn't wait (a call to one that
+    /// Whether a value is a call to a method Cas knows that doesn't wait (a call to one that
     /// does is run alongside).
     fn method_called(&self, e: &Expr) -> bool {
         match &e.kind {

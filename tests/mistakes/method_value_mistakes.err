@@ -1,21 +1,21 @@
-method_value_mistakes.vr, line 3: This block is wanted as `method int(int n)`, so it takes the same values: write `(int n) { … }`.
-method_value_mistakes.vr, line 4: This block gives back an `int`, but can reach its end without giving one: every way through it needs a `return …;`.
-method_value_mistakes.vr, line 5: What the block gives back is an `int`, but `"text"` is text. Give it an `int` instead, like `3`.
-method_value_mistakes.vr, line 6: A one-line block gives back a value, but `method(int n)` gives nothing back. Write the block in braces instead: `( … ) { … }`.
-method_value_mistakes.vr, line 7: `e` holds a method that's `method int(int n)`, but `greet` is `method()`. Give it a method that takes the same types of value and gives back the same type.
-method_value_mistakes.vr, line 8: `f` holds a method that's `method int(int n)`, but `3` is an `int`. Give it a method's name, or a block made on the spot, like `(int n) { … }`.
-method_value_mistakes.vr, line 9: `g` is an `int`, but `doubleIt` is a method. To use what it gives back, call it: `doubleIt( … )`.
-method_value_mistakes.vr, line 10: A block made on the spot goes where a method is wanted: in a variable or value that holds one, like `method int(int n) triple: int n => n * 3;`.
-method_value_mistakes.vr, line 11: A block made on the spot goes where a method is wanted: in a variable or value that holds one, like `method int(int n) triple: int n => n * 3;`.
-method_value_mistakes.vr, line 13: `h` holds a method, which is called with its values in order, without names: leave out `n:`.
-method_value_mistakes.vr, line 14: `h` holds a method that takes 1 value, but this call gives 2. Give it every value, in order: `h(n)`.
-method_value_mistakes.vr, line 15: `h` is a method, which can't be shown as text. To show what it gives back, call it: `h( … )`.
-method_value_mistakes.vr, line 16: `h` is a method, which can't be shown as text. To show what it gives back, call it: `h( … )`.
-method_value_mistakes.vr, line 17: A method kept as a value has no default values: it's called with every value. Leave out the `:` and what follows it.
-method_value_mistakes.vr, line 18: A block made on the spot has no default values: it's called with every value. Write `int n` without `:` and what follows it.
-method_value_mistakes.vr, line 19: A one-line block names its values before `=>`. A block with no values is written in braces: `() { return 3; }`.
-method_value_mistakes.vr, line 20: A one-line block has no brackets of its own: `int n => n * 3`. With brackets, the block goes in braces: `(int n) { return n * 3; }`.
-method_value_mistakes.vr, line 21: `m` holds a method that's `method float(int n)`, but `doubleIt` is `method int(int value)`. Give it a method that takes the same types of value and gives back the same type.
-method_value_mistakes.vr, line 22: `h` is a method, which has no `.size` to read. To use what it gives back, call it: `h( … )`.
-method_value_mistakes.vr, line 23: `+` adds numbers or joins text, and `h` is a method (`method int(int n)`). Call it to use what it gives back: `h( … )`.
+method_value_mistakes.cas, line 3: This block is wanted as `method int(int n)`, so it takes the same values: write `(int n) { … }`.
+method_value_mistakes.cas, line 4: This block gives back an `int`, but can reach its end without giving one: every way through it needs a `return …;`.
+method_value_mistakes.cas, line 5: What the block gives back is an `int`, but `"text"` is text. Give it an `int` instead, like `3`.
+method_value_mistakes.cas, line 6: A one-line block gives back a value, but `method(int n)` gives nothing back. Write the block in braces instead: `( … ) { … }`.
+method_value_mistakes.cas, line 7: `e` holds a method that's `method int(int n)`, but `greet` is `method()`. Give it a method that takes the same types of value and gives back the same type.
+method_value_mistakes.cas, line 8: `f` holds a method that's `method int(int n)`, but `3` is an `int`. Give it a method's name, or a block made on the spot, like `(int n) { … }`.
+method_value_mistakes.cas, line 9: `g` is an `int`, but `doubleIt` is a method. To use what it gives back, call it: `doubleIt( … )`.
+method_value_mistakes.cas, line 10: A block made on the spot goes where a method is wanted: in a variable or value that holds one, like `method int(int n) triple: int n => n * 3;`.
+method_value_mistakes.cas, line 11: A block made on the spot goes where a method is wanted: in a variable or value that holds one, like `method int(int n) triple: int n => n * 3;`.
+method_value_mistakes.cas, line 13: `h` holds a method, which is called with its values in order, without names: leave out `n:`.
+method_value_mistakes.cas, line 14: `h` holds a method that takes 1 value, but this call gives 2. Give it every value, in order: `h(n)`.
+method_value_mistakes.cas, line 15: `h` is a method, which can't be shown as text. To show what it gives back, call it: `h( … )`.
+method_value_mistakes.cas, line 16: `h` is a method, which can't be shown as text. To show what it gives back, call it: `h( … )`.
+method_value_mistakes.cas, line 17: A method kept as a value has no default values: it's called with every value. Leave out the `:` and what follows it.
+method_value_mistakes.cas, line 18: A block made on the spot has no default values: it's called with every value. Write `int n` without `:` and what follows it.
+method_value_mistakes.cas, line 19: A one-line block names its values before `=>`. A block with no values is written in braces: `() { return 3; }`.
+method_value_mistakes.cas, line 20: A one-line block has no brackets of its own: `int n => n * 3`. With brackets, the block goes in braces: `(int n) { return n * 3; }`.
+method_value_mistakes.cas, line 21: `m` holds a method that's `method float(int n)`, but `doubleIt` is `method int(int value)`. Give it a method that takes the same types of value and gives back the same type.
+method_value_mistakes.cas, line 22: `h` is a method, which has no `.size` to read. To use what it gives back, call it: `h( … )`.
+method_value_mistakes.cas, line 23: `+` adds numbers or joins text, and `h` is a method (`method int(int n)`). Call it to use what it gives back: `h( … )`.
 Nothing was run.

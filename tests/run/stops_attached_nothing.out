@@ -1,2 +1,2 @@
 6.5
-stops_attached_nothing.vr, line 16: pose is nothing, so it has no speed: only an option has attached values. Give pose a value first, or ask before using it: `is pose != nothing? then { … }`.
+stops_attached_nothing.cas, line 16: pose is nothing, so it has no speed: only an option has attached values. Give pose a value first, or ask before using it: `is pose != nothing? then { … }`.

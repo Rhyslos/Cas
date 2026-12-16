@@ -1,5 +1,5 @@
 //! Reloading: putting new code into a program while it runs, keeping its values
-//! (`veer run --reload` and `veer run --debug`, docs/reload-json.md).
+//! (`cas run --reload` and `cas run --debug`, docs/reload-json.md).
 //!
 //! The program is translated for an editor's session ([`crate::luau::Editing`]), so its top of
 //! the file's names live in one table the runtime keeps. When the editor asks for a reload, the

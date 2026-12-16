@@ -67,7 +67,7 @@ impl Checker<'_> {
 }
 
 /// The name `self` is narrowed under, in the lists of variables that count as another module
-/// for now: never a variable's name, since `self` is one of Veer's words.
+/// for now: never a variable's name, since `self` is one of Cas's words.
 pub(super) const SELF: &str = "self";
 
 /// The name a question's value is narrowed under: a variable's, or `self`.

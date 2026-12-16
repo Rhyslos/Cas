@@ -1,4 +1,4 @@
-too_many_values.vr, line 2: This method takes more than 100 values, more than Veer can hand over at once. Keep values that belong together in a data block, and give it that: `data Stats { int hp; int speed; }`, then `(Stats stats)`.
-too_many_values.vr, line 3: This event takes more than 100 values, more than Veer can hand over at once. Keep values that belong together in a data block, and give it that: `data Stats { int hp; int speed; }`, then `(Stats stats)`.
-too_many_values.vr, line 4: This block takes more than 100 values, more than Veer can hand over at once. Keep values that belong together in a data block, and give it that: `data Stats { int hp; int speed; }`, then `(Stats stats)`.
+too_many_values.cas, line 2: This method takes more than 100 values, more than Cas can hand over at once. Keep values that belong together in a data block, and give it that: `data Stats { int hp; int speed; }`, then `(Stats stats)`.
+too_many_values.cas, line 3: This event takes more than 100 values, more than Cas can hand over at once. Keep values that belong together in a data block, and give it that: `data Stats { int hp; int speed; }`, then `(Stats stats)`.
+too_many_values.cas, line 4: This block takes more than 100 values, more than Cas can hand over at once. Keep values that belong together in a data block, and give it that: `data Stats { int hp; int speed; }`, then `(Stats stats)`.
 Nothing was run.

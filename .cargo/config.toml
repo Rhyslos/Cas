@@ -1,7 +1,7 @@
 # Luau's C++ is built by the `luau0-src` crate, which since mlua 0.12 no longer turns off Luau's
 # own self-checks (its asserts) in release builds. They made every program about 1.4 to 1.5 times as
 # slow, so turn them off here. Debug builds (`cargo test`) keep them: Luau's build turns them back
-# on there. A host building Veer into its own program needs the same line in its own
+# on there. A host building Cas into its own program needs the same line in its own
 # .cargo/config.toml (docs/host-api.md).
 [env]
 LUAU_CXXFLAGS = "-DNDEBUG"

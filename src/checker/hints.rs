@@ -1,5 +1,5 @@
 //! A field's hints for a Properties panel: `float speed: 5 (0..10, "How fast it walks");`
-//! (decision 163). Veer only checks them before running; they never clamp a value.
+//! (decision 163). Cas only checks them before running; they never clamp a value.
 
 use super::{Checker, INT_MAX};
 use crate::ast::{Expr, ExprKind, FieldDef, Type};

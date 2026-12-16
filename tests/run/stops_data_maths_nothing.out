@@ -1,2 +1,2 @@
 Move { speed: nothing }
-stops_data_maths_nothing.vr, line 8: m.speed is nothing, so 1 can't be added to it. Give m.speed a value first, or ask before using it: `is m.speed != nothing? then { … }`.
+stops_data_maths_nothing.cas, line 8: m.speed is nothing, so 1 can't be added to it. Give m.speed a value first, or ask before using it: `is m.speed != nothing? then { … }`.

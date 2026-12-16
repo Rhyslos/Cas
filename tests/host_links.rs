@@ -7,11 +7,11 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use veer::host::{Hosted, LinkId, Module, Options, Reload, Value};
-use veer::luau::Editing;
-use veer::mlua::{Function, Lua, Table};
-use veer::project::{translate_hosted_for_editor, Built, Host, InMemory};
-use veer::run::Stop;
+use cas::host::{Hosted, LinkId, Module, Options, Reload, Value};
+use cas::luau::Editing;
+use cas::mlua::{Function, Lua, Table};
+use cas::project::{translate_hosted_for_editor, Built, Host, InMemory};
+use cas::run::Stop;
 
 /// The host's library: an entity whose events the host sends.
 const LIBRARY: &str = "\
@@ -112,7 +112,7 @@ fn host() -> Host {
 fn build(game: &str, editing: &Editing) -> Built {
     let mut files = InMemory::default();
     files.files.insert("game".to_string(), LIBRARY.to_string());
-    translate_hosted_for_editor("main.vr", "main", game, &mut files, &host(), editing)
+    translate_hosted_for_editor("main.cas", "main", game, &mut files, &host(), editing)
 }
 
 fn start() -> Game {
@@ -157,7 +157,7 @@ fn text(s: &str) -> Value {
 }
 
 /// A host's link works as one written in the receiver's code: heard each time the event is
-/// sent (by the host or by Veer's own `send`), until it's unlinked.
+/// sent (by the host or by Cas's own `send`), until it's unlinked.
 #[test]
 fn a_hosts_link_is_heard_until_its_unlinked() {
     let mut game = start();
@@ -171,7 +171,7 @@ fn a_hosts_link_is_heard_until_its_unlinked() {
         .send(door.table(), "Opened", &[text("Ada")])
         .unwrap();
     assert_eq!(game.take_printed(), "ring for Ada\n");
-    // Veer's own `send`, from the door's code.
+    // Cas's own `send`, from the door's code.
     let shut: Function = door.table().get("v_shut").unwrap();
     shut.call::<()>(door.table()).unwrap();
     assert_eq!(game.take_printed(), "ring for the wind\n");
@@ -184,7 +184,7 @@ fn a_hosts_link_is_heard_until_its_unlinked() {
     assert!(game.hosted.take_problems().is_empty());
 }
 
-/// Linking the same two again links them once, as in Veer; a link the code made is the code's,
+/// Linking the same two again links them once, as in Cas; a link the code made is the code's,
 /// so the host's id for it cuts nothing.
 #[test]
 fn linking_what_is_linked_already_changes_nothing() {
@@ -283,7 +283,7 @@ fn a_link_that_cant_be_is_refused_plainly() {
     assert_eq!(
         game.refused(&plain, "Opened", bell.table(), "ring"),
         "A link joins two of the game's things, and the one sending the event was a table: \
-         give it a module Veer made, or a host's stand-in for a module of its library."
+         give it a module Cas made, or a host's stand-in for a module of its library."
     );
     game.destroy(bell.table());
     assert_eq!(

@@ -1,0 +1,43 @@
+-- Words other languages use as keywords are fine as Cas names (but not `self`, which is
+-- Cas's own since 0.21).
+int match: 3;
+match +: 1;
+print(match);
+Array(int) var: [1, 2];
+var[0]: 5;
+print(var[0]);
+string object: "ball";
+print(object);
+int case: 1;
+case: 2;
+print(case);
+
+module Pet {
+    int me: 1;
+    string this: "a pet";
+
+    method switch(int n) {
+        print(this + " switched " + n);
+    }
+}
+
+Pet me: new Pet;
+me.switch(2);
+print(me.me);
+
+method int len(string text) {
+    return text.count();
+}
+print(len("four"));
+
+module struct {
+    int hp: 7;
+}
+struct record: new struct;
+print(record.hp);
+
+method switch(int n) {
+    print("top " + n);
+}
+switch(3);
+end

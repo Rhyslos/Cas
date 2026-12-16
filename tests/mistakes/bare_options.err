@@ -1,17 +1,17 @@
-bare_options.vr, line 6: `Mood` has no option called `Bussy`: did you mean `Busy`? Its options are `Calm`, `Busy`, `Angry` and `Awake`.
-bare_options.vr, line 7: `Mood` has no option called `Sleepy`. Its options are `Calm`, `Busy`, `Angry` and `Awake`.
-bare_options.vr, line 8: `Wary` is inside `Awake`, so it's written with the options it's inside: `Awake.Wary` (or `Mood.Awake.Wary` in full).
-bare_options.vr, line 9: `Awake` (in `Mood`) has no option called `Sleepy`. The options inside it are `Awake.Wary` and `Awake.Alert`.
-bare_options.vr, line 10: `Awake` has options inside it, so it's a group, never a value of its own: something is always in one of the options inside it. Pick one of those: `Awake.Wary` or `Awake.Alert`. To ask whether a value is anywhere in the group, use `in`: `is now in Awake?`.
-bare_options.vr, line 11: `Idle` isn't one of `Mood`'s options: it's `Work.Idle`, which can't go where a `Mood` goes. Its options are `Calm`, `Busy`, `Angry` and `Awake`.
-bare_options.vr, line 12: `Calm` is one of `Mood`'s options, but nothing here says which state it's from, so write the state's name in front: `Mood.Calm`. Without it, an option works only where Veer knows the state, like `Mood now: Calm;`.
-bare_options.vr, line 13: `Awake.Wary` is one of `Mood`'s options, but nothing here says which state it's from, so write the state's name in front: `Mood.Awake.Wary`. Without it, an option works only where Veer knows the state, like `Mood now: Awake.Wary;`.
-bare_options.vr, line 14: `Calm` is one of `Mood`'s options, but nothing here says which state it's from, so write the state's name in front: `Mood.Calm`. Without it, an option works only where Veer knows the state, like `Mood now: Calm;`.
-bare_options.vr, line 15: `Busy` is an option of more than one state, and nothing here says which: write the state's name in front, `Mood.Busy` or `Work.Busy`.
-bare_options.vr, line 17: `Calm` is one of `Mood`'s options, but nothing here says which state it's from, so write the state's name in front: `Mood.Calm`. Without it, an option works only where Veer knows the state, like `Mood now: Calm;`.
-bare_options.vr, line 18: `Awake` has options inside it, so it's a group: nothing is ever exactly `Awake`, only one of the options inside it, and `==` would always say no. To ask whether `mood` is anywhere in the group, write `mood in Awake`.
-bare_options.vr, line 21: `Awake` has options inside it, so it's a group: nothing is ever exactly `Awake`, only one of the options inside it, and `!=` would always say yes. To ask whether `mood` is anywhere in the group, write `not (mood in Awake)`.
-bare_options.vr, line 27: `Angry` could mean the variable `Angry` (line 26) or `Mood.Angry`, one of `Mood`'s options, and both fit here. Write the option in full, `Mood.Angry`, or give `Angry` another name.
-bare_options.vr, line 30: A module's own state is set up here, straight in the module, so the state's name goes in front of the option: `state: Mood.Calm;`. That's how Veer knows which state it is; then, inside the module's methods, `state: Calm;` is enough.
-bare_options.vr, line 38: `Busy` could mean the field `Busy` (line 34) or `Mood.Busy`, one of `Mood`'s options, and both fit here. Write the option in full, `Mood.Busy`, or give `Busy` another name.
+bare_options.cas, line 6: `Mood` has no option called `Bussy`: did you mean `Busy`? Its options are `Calm`, `Busy`, `Angry` and `Awake`.
+bare_options.cas, line 7: `Mood` has no option called `Sleepy`. Its options are `Calm`, `Busy`, `Angry` and `Awake`.
+bare_options.cas, line 8: `Wary` is inside `Awake`, so it's written with the options it's inside: `Awake.Wary` (or `Mood.Awake.Wary` in full).
+bare_options.cas, line 9: `Awake` (in `Mood`) has no option called `Sleepy`. The options inside it are `Awake.Wary` and `Awake.Alert`.
+bare_options.cas, line 10: `Awake` has options inside it, so it's a group, never a value of its own: something is always in one of the options inside it. Pick one of those: `Awake.Wary` or `Awake.Alert`. To ask whether a value is anywhere in the group, use `in`: `is now in Awake?`.
+bare_options.cas, line 11: `Idle` isn't one of `Mood`'s options: it's `Work.Idle`, which can't go where a `Mood` goes. Its options are `Calm`, `Busy`, `Angry` and `Awake`.
+bare_options.cas, line 12: `Calm` is one of `Mood`'s options, but nothing here says which state it's from, so write the state's name in front: `Mood.Calm`. Without it, an option works only where Cas knows the state, like `Mood now: Calm;`.
+bare_options.cas, line 13: `Awake.Wary` is one of `Mood`'s options, but nothing here says which state it's from, so write the state's name in front: `Mood.Awake.Wary`. Without it, an option works only where Cas knows the state, like `Mood now: Awake.Wary;`.
+bare_options.cas, line 14: `Calm` is one of `Mood`'s options, but nothing here says which state it's from, so write the state's name in front: `Mood.Calm`. Without it, an option works only where Cas knows the state, like `Mood now: Calm;`.
+bare_options.cas, line 15: `Busy` is an option of more than one state, and nothing here says which: write the state's name in front, `Mood.Busy` or `Work.Busy`.
+bare_options.cas, line 17: `Calm` is one of `Mood`'s options, but nothing here says which state it's from, so write the state's name in front: `Mood.Calm`. Without it, an option works only where Cas knows the state, like `Mood now: Calm;`.
+bare_options.cas, line 18: `Awake` has options inside it, so it's a group: nothing is ever exactly `Awake`, only one of the options inside it, and `==` would always say no. To ask whether `mood` is anywhere in the group, write `mood in Awake`.
+bare_options.cas, line 21: `Awake` has options inside it, so it's a group: nothing is ever exactly `Awake`, only one of the options inside it, and `!=` would always say yes. To ask whether `mood` is anywhere in the group, write `not (mood in Awake)`.
+bare_options.cas, line 27: `Angry` could mean the variable `Angry` (line 26) or `Mood.Angry`, one of `Mood`'s options, and both fit here. Write the option in full, `Mood.Angry`, or give `Angry` another name.
+bare_options.cas, line 30: A module's own state is set up here, straight in the module, so the state's name goes in front of the option: `state: Mood.Calm;`. That's how Cas knows which state it is; then, inside the module's methods, `state: Calm;` is enough.
+bare_options.cas, line 38: `Busy` could mean the field `Busy` (line 34) or `Mood.Busy`, one of `Mood`'s options, and both fit here. Write the option in full, `Mood.Busy`, or give `Busy` another name.
 Nothing was run.

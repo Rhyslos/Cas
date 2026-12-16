@@ -35,7 +35,7 @@ pub fn unexpected(t: &Token) -> Option<String> {
     })
 }
 
-/// Veer's ready-made tool boxes, used with a `.` after them: `Maths.sqrt(16)`.
+/// Cas's ready-made tool boxes, used with a `.` after them: `Maths.sqrt(16)`.
 pub const LIBRARIES: &[&str] = &[
     "Maths", "Random", "Vector2", "Vector3", "Rotation", "Grid", "Colour", "Color", "Save",
 ];
@@ -206,10 +206,10 @@ impl<'t> Parser<'t, '_> {
                     t.pos.line == before.last.line && t.pos.column == before.last.column + 1;
                 if t.is_sign("=") && touching && (sign == "==" || sign == "!=") {
                     let right = if sign == "==" {
-                        "Veer has no `===`: `==` already asks whether two values are exactly the \
+                        "Cas has no `===`: `==` already asks whether two values are exactly the \
                          same: `is lives == 0? then { … }`."
                     } else {
-                        "Veer has no `!==`: `!=` already asks whether two values are different: \
+                        "Cas has no `!==`: `!=` already asks whether two values are different: \
                          `is lives != 0? then { … }`."
                     };
                     return self.fail(before.pos, right);
@@ -1001,7 +1001,7 @@ impl<'t> Parser<'t, '_> {
             return self.fail(
                 pos,
                 format!(
-                    "`{written}` asks for thousands split with `,`, which Veer's patterns don't \
+                    "`{written}` asks for thousands split with `,`, which Cas's patterns don't \
                      do yet. {forms}"
                 ),
             );

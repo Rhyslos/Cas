@@ -1,20 +1,20 @@
-check_value_mistakes.vr, line 7: `check lives` has no `or`: a `check` on a value needs an `or => …` last, for every value its `when`s don't answer. Add one before the `}`, like `or => { }` when nothing needs doing.
-check_value_mistakes.vr, line 12: `4` is answered already by the `when` on line 11 (`1..5`): each value runs one `when`, so it's answered once. Take it out of one of them.
-check_value_mistakes.vr, line 16: Each `when` in `check lives` takes values written out (a number, text, `true` or `false`, or a range like `3..9`), and `most` is worked out while running. To ask about it, ask questions: `check { when lives == most => …; or => …; }`.
-check_value_mistakes.vr, line 20: `lives` is an `int`, so each `when` answers to whole numbers, and `"x"` is text: `when 0 => …`.
-check_value_mistakes.vr, line 23: `speed` is a `float`, and a `check` on a value takes a whole number, text or `true` or `false`: numbers with a fraction are seldom exactly one value. Ask questions instead: `check { when speed < 1.0 => …; or => …; }`.
-check_value_mistakes.vr, line 28: Each `when` in a `check` with questions asks a question, a yes or no, and `lives` is an `int`. Ask something about it, like `when lives == … => …`, or check its value: `check lives { when … => …; or => …; }`.
-check_value_mistakes.vr, line 31: A `check` with questions needs an `or => …` last, for when no question says yes. Add one before the `}`, like `or => { }` when nothing needs doing.
-check_value_mistakes.vr, line 34: A `check` gives values of one type, but `3` (for `when lives > 2`) is an `int` and the value for `when lives > 1` is text. Make them the same type.
-check_value_mistakes.vr, line 37: `mood` is a `Mood`. A `check` on a state has no `or`: every option gets its own `when`, so a new option of `Mood` is pointed out wherever it needs one. Take the `or` out and give each option left a `when`.
-check_value_mistakes.vr, line 40: In a `check` on a value, each `when` goes on with `=>`, then one statement or a block: `when 0 => { … }`.
-check_value_mistakes.vr, line 46: This `or` never runs: `true` and `false` each have a `when`. Take it out.
-check_value_mistakes.vr, line 49: A `when`'s range is written from its smaller end: `3..9`.
-check_value_mistakes.vr, line 52: This `check` has nothing after it and no questions in it. Give it the value it checks, `check lives { when 0 => …; or => …; }`, or questions, `check { when hp <= 0 => …; or => …; }`.
-check_value_mistakes.vr, line 55: Each `when` in `check lives` takes values written out (a number, text, `true` or `false`, or a range like `3..9`), with an `or => …` last for every other value, and `most` isn't one. To ask about a value worked out while running, ask questions: `check { when lives == most => …; or => …; }`.
-check_value_mistakes.vr, line 57: `mood` is a `Mood`. For a value for each option, write a one-line check: `mood is? Calm: … | Angry: …`.
-check_value_mistakes.vr, line 59: A `when`'s range answers to every whole number from one end to the other, so it takes no step: write `1..5`.
-check_value_mistakes.vr, line 64: `0..1` is answered already by the `when` on line 63 (`1`): each value runs one `when`, so it's answered once. Take it out of one of them.
-check_value_mistakes.vr, line 67: `check lives` has no `when`: give it one for each value that does something, like `when 0 => …`, and an `or => …` last for the rest.
-check_value_mistakes.vr, line 69: `check lives` has no `or`: a `check` on a value needs an `or => …` last, for every value its `when`s don't answer. Add one before the `}`, like `or => 0;`.
+check_value_mistakes.cas, line 7: `check lives` has no `or`: a `check` on a value needs an `or => …` last, for every value its `when`s don't answer. Add one before the `}`, like `or => { }` when nothing needs doing.
+check_value_mistakes.cas, line 12: `4` is answered already by the `when` on line 11 (`1..5`): each value runs one `when`, so it's answered once. Take it out of one of them.
+check_value_mistakes.cas, line 16: Each `when` in `check lives` takes values written out (a number, text, `true` or `false`, or a range like `3..9`), and `most` is worked out while running. To ask about it, ask questions: `check { when lives == most => …; or => …; }`.
+check_value_mistakes.cas, line 20: `lives` is an `int`, so each `when` answers to whole numbers, and `"x"` is text: `when 0 => …`.
+check_value_mistakes.cas, line 23: `speed` is a `float`, and a `check` on a value takes a whole number, text or `true` or `false`: numbers with a fraction are seldom exactly one value. Ask questions instead: `check { when speed < 1.0 => …; or => …; }`.
+check_value_mistakes.cas, line 28: Each `when` in a `check` with questions asks a question, a yes or no, and `lives` is an `int`. Ask something about it, like `when lives == … => …`, or check its value: `check lives { when … => …; or => …; }`.
+check_value_mistakes.cas, line 31: A `check` with questions needs an `or => …` last, for when no question says yes. Add one before the `}`, like `or => { }` when nothing needs doing.
+check_value_mistakes.cas, line 34: A `check` gives values of one type, but `3` (for `when lives > 2`) is an `int` and the value for `when lives > 1` is text. Make them the same type.
+check_value_mistakes.cas, line 37: `mood` is a `Mood`. A `check` on a state has no `or`: every option gets its own `when`, so a new option of `Mood` is pointed out wherever it needs one. Take the `or` out and give each option left a `when`.
+check_value_mistakes.cas, line 40: In a `check` on a value, each `when` goes on with `=>`, then one statement or a block: `when 0 => { … }`.
+check_value_mistakes.cas, line 46: This `or` never runs: `true` and `false` each have a `when`. Take it out.
+check_value_mistakes.cas, line 49: A `when`'s range is written from its smaller end: `3..9`.
+check_value_mistakes.cas, line 52: This `check` has nothing after it and no questions in it. Give it the value it checks, `check lives { when 0 => …; or => …; }`, or questions, `check { when hp <= 0 => …; or => …; }`.
+check_value_mistakes.cas, line 55: Each `when` in `check lives` takes values written out (a number, text, `true` or `false`, or a range like `3..9`), with an `or => …` last for every other value, and `most` isn't one. To ask about a value worked out while running, ask questions: `check { when lives == most => …; or => …; }`.
+check_value_mistakes.cas, line 57: `mood` is a `Mood`. For a value for each option, write a one-line check: `mood is? Calm: … | Angry: …`.
+check_value_mistakes.cas, line 59: A `when`'s range answers to every whole number from one end to the other, so it takes no step: write `1..5`.
+check_value_mistakes.cas, line 64: `0..1` is answered already by the `when` on line 63 (`1`): each value runs one `when`, so it's answered once. Take it out of one of them.
+check_value_mistakes.cas, line 67: `check lives` has no `when`: give it one for each value that does something, like `when 0 => …`, and an `or => …` last for the rest.
+check_value_mistakes.cas, line 69: `check lives` has no `or`: a `check` on a value needs an `or => …` last, for every value its `when`s don't answer. Add one before the `}`, like `or => 0;`.
 Nothing was run.

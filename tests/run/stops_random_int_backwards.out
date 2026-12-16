@@ -1,1 +1,1 @@
-stops_random_int_backwards.vr, line 2: Random.int picks a whole number from a low to a high, and its low (6) is above its high (1). Give the lower one first: `Random.int(1, 6)`.
+stops_random_int_backwards.cas, line 2: Random.int picks a whole number from a low to a high, and its low (6) is above its high (1). Give the lower one first: `Random.int(1, 6)`.

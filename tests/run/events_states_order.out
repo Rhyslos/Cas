@@ -9,13 +9,13 @@ busy() goes on
 after Busy
 counter heard 3
 bell heard 3 now 6
-events_states_order.vr, line 19: broken is nothing, so 1 can't be added to it. Give broken a value first, or ask before using it: `is broken != nothing? then { … }`.
+events_states_order.cas, line 19: broken is nothing, so 1 can't be added to it. Give broken a value first, or ask before using it: `is broken != nothing? then { … }`.
 update Busy 6
-events_states_order.vr, line 50: none is nothing, so 1 can't be taken from it. Give none a value first, or ask before using it: `is none != nothing? then { … }`.
+events_states_order.cas, line 50: none is nothing, so 1 can't be taken from it. Give none a value first, or ask before using it: `is none != nothing? then { … }`.
 update Busy 6
 Busy timer
 exit Busy after 0.0
-events_states_order.vr, line 35: none is nothing, so it can't be multiplied by 2. Give none a value first, or ask before using it: `is none != nothing? then { … }`.
+events_states_order.cas, line 35: none is nothing, so it can't be multiplied by 2. Give none a value first, or ask before using it: `is none != nothing? then { … }`.
 enter Done, waiting
 every 3
 counter heard 1
@@ -26,7 +26,7 @@ every 4
 counter heard 1
 bell heard 1 now 8
 every 5
-events_states_order.vr, line 78: none is nothing, so 2 can't be added to it. Give none a value first, or ask before using it: `is none != nothing? then { … }`.
+events_states_order.cas, line 78: none is nothing, so 2 can't be added to it. Give none a value first, or ask before using it: `is none != nothing? then { … }`.
 every 5
 exit Done
 counter heard 9

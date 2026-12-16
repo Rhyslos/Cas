@@ -1,10 +1,10 @@
-//! Random and broken programs must never crash the translator: whatever comes in, Veer either
+//! Random and broken programs must never crash the translator: whatever comes in, Cas either
 //! lists mistakes or writes Luau, and Luau it writes always runs.
 //!
 //! The random numbers come from a fixed seed, so a failure happens again on every run.
 
 /// Frames of a quarter of a second, and never more than a few hundred, so every run ends.
-const CLOCK: veer::run::Clock = veer::run::Clock {
+const CLOCK: cas::run::Clock = cas::run::Clock {
     step: Some(0.25),
     frames: Some(400),
 };
@@ -28,7 +28,7 @@ impl Random {
     }
 }
 
-/// Pieces that look like Veer, and pieces that are meant to break it.
+/// Pieces that look like Cas, and pieces that are meant to break it.
 const PIECES: &[&str] = &[
     "print",
     "end",
@@ -510,11 +510,11 @@ const PIECES: &[&str] = &[
     "init { print(hp); }",
 ];
 
-/// Whether a translated program ran, or stopped with one of Veer's own plain messages. A
-/// message from inside Luau ("attempt to call a nil value") means Veer wrote something wrong.
+/// Whether a translated program ran, or stopped with one of Cas's own plain messages. A
+/// message from inside Luau ("attempt to call a nil value") means Cas wrote something wrong.
 fn ran_or_stopped_plainly(source: &str, luau: &str) {
     let mut out = Vec::new();
-    let program = veer::project::Translated {
+    let program = cas::project::Translated {
         chunks: vec![luau.to_string()],
         several: false,
         order: vec![0],
@@ -526,18 +526,18 @@ fn ran_or_stopped_plainly(source: &str, luau: &str) {
     };
     // Problems shown while the game carried on must be plain too.
     let mut shown = Vec::new();
-    let result = veer::run::run_translated(
+    let result = cas::run::run_translated(
         &program,
         &mut out,
         &mut |stop| shown.push(stop),
         CLOCK,
-        &veer::run::Saves::Memory,
+        &cas::run::Saves::Memory,
     );
     for stop in &shown {
-        let veer::run::Stop::Problem { message, .. } = stop else {
+        let cas::run::Stop::Problem { message, .. } = stop else {
             panic!("{source:?}: {stop:?}");
         };
-        for inside in ["attempt to", "bug in Veer", "nil", "invalid"] {
+        for inside in ["attempt to", "bug in Cas", "nil", "invalid"] {
             assert!(
                 !message.contains(inside),
                 "{source:?} showed Luau's own message: {message}\n{luau}"
@@ -546,8 +546,8 @@ fn ran_or_stopped_plainly(source: &str, luau: &str) {
     }
     match result {
         Ok(()) => {}
-        Err(veer::run::Stop::Problem { message, .. }) => {
-            for inside in ["attempt to", "bug in Veer", "nil", "invalid"] {
+        Err(cas::run::Stop::Problem { message, .. }) => {
+            for inside in ["attempt to", "bug in Cas", "nil", "invalid"] {
                 assert!(
                     !message.contains(inside),
                     "{source:?} stopped with Luau's own message: {message}\n{luau}"
@@ -559,8 +559,8 @@ fn ran_or_stopped_plainly(source: &str, luau: &str) {
 }
 
 fn check_never_panics(source: &str) {
-    let mistakes = veer::check(source);
-    match veer::translate(source) {
+    let mistakes = cas::check(source);
+    match cas::translate(source) {
         Ok(luau) => {
             assert!(mistakes.is_empty());
             // A loop with no way out would run forever, so programs with loops aren't run.
@@ -654,7 +654,7 @@ fn random_letters_never_crash() {
 }
 
 /// Types followed by `?` in every place a type is written, each followed by whatever comes
-/// next: Veer has no `?` after a type, and saying so must never crash.
+/// next: Cas has no `?` after a type, and saying so must never crash.
 #[test]
 fn random_question_marks_after_types_never_crash() {
     const TYPES: &[&str] = &[
@@ -711,7 +711,7 @@ fn broken_test_programs_never_crash() {
     for folder in ["run", "mistakes"] {
         for entry in fs::read_dir(tests.join(folder)).unwrap() {
             let path = entry.unwrap().path();
-            if path.extension().is_none_or(|e| e != "vr") {
+            if path.extension().is_none_or(|e| e != "cas") {
                 continue;
             }
             let original: Vec<char> = fs::read_to_string(&path).unwrap().chars().collect();
@@ -740,7 +740,7 @@ fn broken_test_programs_never_crash() {
     }
 }
 
-/// Random values built from Veer's own pieces, right or wrong, so the checker and the Luau
+/// Random values built from Cas's own pieces, right or wrong, so the checker and the Luau
 /// writer see every mix of types and signs.
 fn random_value(random: &mut Random, depth: usize) -> String {
     const SINGLE: &[&str] = &[
@@ -900,7 +900,7 @@ fn random_values_never_crash() {
              Array(Move) ms: [w, { speed: 3, clip: \"z\" }];\n",
         );
         // The start on its own must be right, so the random lines are what's tested.
-        let start = veer::check(&format!("{source}end\n"));
+        let start = cas::check(&format!("{source}end\n"));
         assert!(start.is_empty(), "{source}\n{start:?}");
         for _ in 0..1 + random.below(3) {
             let value = random_value(&mut random, 3);
@@ -942,7 +942,7 @@ fn random_values_never_crash() {
 /// Random calls of methods kept in arrays, right or wrong: called straight from an item
 /// (`steps[0]()`), awaited or not, kept or shown, with the right values or the wrong ones, and
 /// items that are `nothing`. Each must be a mistake found before running, or run, or stop
-/// with one of Veer's own plain messages.
+/// with one of Cas's own plain messages.
 #[test]
 fn random_method_items_never_crash() {
     const HOLDERS: &[&str] = &[
@@ -973,7 +973,7 @@ fn random_method_items_never_crash() {
                  method method int(int n) pick() { return rules[\"triple\"]; }\n\
                  module C { Array(async method()) parts: [wave]; }\n\
                  C c: new C;\n";
-    assert!(veer::check(&format!("{start}end\n")).is_empty());
+    assert!(cas::check(&format!("{start}end\n")).is_empty());
     let mut random = Random(0x3e7a_0d5e_17e5_0003);
     for _ in 0..1500 {
         let mut source = start.to_string();
@@ -1045,7 +1045,7 @@ fn random_states_pick_the_most_precise_when() {
             expected.push_str(&format!("{best}\n{best}\n"));
         }
         let mut out = Vec::new();
-        if let Err(stop) = veer::run::run(&source, &mut out, CLOCK) {
+        if let Err(stop) = cas::run::run(&source, &mut out, CLOCK) {
             panic!("{source}\n{stop:?}");
         }
         assert_eq!(String::from_utf8(out).unwrap(), expected, "{source}");
@@ -1132,7 +1132,7 @@ fn random_like_trees_answer_like_rightly() {
         }
         source.push_str("end\n");
         let mut out = Vec::new();
-        if let Err(stop) = veer::run::run(&source, &mut out, CLOCK) {
+        if let Err(stop) = cas::run::run(&source, &mut out, CLOCK) {
             panic!("{source}\n{stop:?}");
         }
         assert_eq!(String::from_utf8(out).unwrap(), expected, "{source}");
@@ -1203,7 +1203,7 @@ fn random_base_chains_run_every_version_in_order() {
         }
         source.push_str("end\n");
         let mut out = Vec::new();
-        if let Err(stop) = veer::run::run(&source, &mut out, CLOCK) {
+        if let Err(stop) = cas::run::run(&source, &mut out, CLOCK) {
             panic!("{source}\n{stop:?}");
         }
         assert_eq!(String::from_utf8(out).unwrap(), expected, "{source}");
@@ -1286,7 +1286,7 @@ fn random_abilities_answer_can_rightly() {
         }
         if let Some(i) = left_out {
             source.push_str("end\n");
-            let mistakes = veer::check(&source);
+            let mistakes = cas::check(&source);
             let wanted = format!("`M{i}` can `A");
             assert!(
                 mistakes.iter().any(|m| m.message.starts_with(&wanted)
@@ -1335,7 +1335,7 @@ fn random_abilities_answer_can_rightly() {
         }
         source.push_str("end\n");
         let mut out = Vec::new();
-        if let Err(stop) = veer::run::run(&source, &mut out, CLOCK) {
+        if let Err(stop) = cas::run::run(&source, &mut out, CLOCK) {
             panic!("{source}\n{stop:?}");
         }
         assert_eq!(String::from_utf8(out).unwrap(), expected, "{source}");
@@ -1402,14 +1402,14 @@ fn random_assemblies_destroy_every_part() {
         }
         source.push_str("end\n");
         let mut out = Vec::new();
-        if let Err(stop) = veer::run::run(&source, &mut out, CLOCK) {
+        if let Err(stop) = cas::run::run(&source, &mut out, CLOCK) {
             panic!("{source}\n{stop:?}");
         }
         assert_eq!(String::from_utf8(out).unwrap(), expected, "{source}");
     }
 }
 
-/// A data block as the Rust model of Veer's rules sees it: copied whenever it's handed over.
+/// A data block as the Rust model of Cas's rules sees it: copied whenever it's handed over.
 #[derive(Clone)]
 struct Pair {
     x: i64,
@@ -1417,7 +1417,7 @@ struct Pair {
 }
 
 /// Random mixes of handing data blocks over (to variables, an array, a module's field and a
-/// method) and changing their values, inside and out: what Veer prints must match a model in
+/// method) and changing their values, inside and out: what Cas prints must match a model in
 /// Rust where every hand-over is a copy, so no change ever reaches another place.
 #[test]
 fn random_data_copies_never_share() {
@@ -1503,7 +1503,7 @@ fn random_data_copies_never_share() {
             shown(&field)
         ));
         let mut out = Vec::new();
-        if let Err(stop) = veer::run::run(&source, &mut out, CLOCK) {
+        if let Err(stop) = cas::run::run(&source, &mut out, CLOCK) {
             panic!("{source}\n{stop:?}");
         }
         assert_eq!(String::from_utf8(out).unwrap(), expected, "{source}");
@@ -1559,14 +1559,14 @@ fn random_attach_gives_inner_options_the_nearest_values() {
         expected.push_str(&expected.clone());
         source.push_str("end\n");
         let mut out = Vec::new();
-        if let Err(stop) = veer::run::run(&source, &mut out, CLOCK) {
+        if let Err(stop) = cas::run::run(&source, &mut out, CLOCK) {
             panic!("{source}\n{stop:?}");
         }
         assert_eq!(String::from_utf8(out).unwrap(), expected, "{source}");
     }
 }
 
-/// A time as Veer shows a `float`: `1.0`, `0.25`.
+/// A time as Cas shows a `float`: `1.0`, `0.25`.
 fn shown_seconds(t: f64) -> String {
     if t.fract() == 0.0 {
         format!("{t:.1}")
@@ -1627,7 +1627,7 @@ fn random_timers_run_on_the_right_frame() {
             expected.push_str(&format!("{} {what}\n", shown_seconds(frame as f64 * 0.25)));
         }
         let mut out = Vec::new();
-        if let Err(stop) = veer::run::run(&source, &mut out, CLOCK) {
+        if let Err(stop) = cas::run::run(&source, &mut out, CLOCK) {
             panic!("{source}\n{stop:?}");
         }
         assert_eq!(String::from_utf8(out).unwrap(), expected, "{source}");
@@ -1688,7 +1688,7 @@ fn random_state_changes_enter_and_exit_in_order() {
         }
         source.push_str("end\n");
         let mut out = Vec::new();
-        if let Err(stop) = veer::run::run(&source, &mut out, CLOCK) {
+        if let Err(stop) = cas::run::run(&source, &mut out, CLOCK) {
             panic!("{source}\n{stop:?}");
         }
         assert_eq!(String::from_utf8(out).unwrap(), expected, "{source}");
@@ -1754,7 +1754,7 @@ fn random_waits_go_on_in_order() {
             }
         }
         let mut out = Vec::new();
-        if let Err(stop) = veer::run::run(&source, &mut out, CLOCK) {
+        if let Err(stop) = cas::run::run(&source, &mut out, CLOCK) {
             panic!("{source}\n{stop:?}");
         }
         assert_eq!(String::from_utf8(out).unwrap(), expected, "{source}");
@@ -1800,7 +1800,7 @@ fn random_projects_never_crash() {
     let mut random = Random(0x0f11_e5ab_0000_0008);
     for _ in 0..600 {
         let count = 1 + random.below(4);
-        let mut files = veer::project::InMemory::default();
+        let mut files = cas::project::InMemory::default();
         let mut texts = Vec::new();
         for n in 0..count {
             let lines = random.below(8);
@@ -1812,31 +1812,31 @@ fn random_projects_never_crash() {
             files.files.insert(format!("f{n}"), text.clone());
             texts.push(text);
         }
-        let built = veer::project::translate("f0.vr", "f0", &texts[0], &mut files, false);
+        let built = cas::project::translate("f0.cas", "f0", &texts[0], &mut files, false);
         match built.result {
             Ok(program) => {
                 let mut out = Vec::new();
                 let mut shown = Vec::new();
-                let result = veer::run::run_translated(
+                let result = cas::run::run_translated(
                     &program,
                     &mut out,
                     &mut |stop| shown.push(stop),
                     CLOCK,
-                    &veer::run::Saves::Memory,
+                    &cas::run::Saves::Memory,
                 );
                 // Problems shown while the game carried on must be plain too.
                 for stop in &shown {
-                    let veer::run::Stop::Problem { message, .. } = stop else {
+                    let cas::run::Stop::Problem { message, .. } = stop else {
                         panic!("{texts:?}: {stop:?}");
                     };
-                    for inside in ["attempt to", "bug in Veer", "nil", "invalid", "__"] {
+                    for inside in ["attempt to", "bug in Cas", "nil", "invalid", "__"] {
                         assert!(!message.contains(inside), "{texts:?} showed: {message}");
                     }
                 }
                 match result {
                     Ok(()) => {}
-                    Err(veer::run::Stop::Problem { message, .. }) => {
-                        for inside in ["attempt to", "bug in Veer", "nil", "invalid", "__"] {
+                    Err(cas::run::Stop::Problem { message, .. }) => {
+                        for inside in ["attempt to", "bug in Cas", "nil", "invalid", "__"] {
                             assert!(
                                 !message.contains(inside),
                                 "{texts:?} stopped with: {message}"
@@ -1885,7 +1885,7 @@ fn random_saves_come_back_the_same() {
              end\n"
         );
         let mut out = Vec::new();
-        let result = veer::run::run(&source, &mut out, CLOCK);
+        let result = cas::run::run(&source, &mut out, CLOCK);
         assert!(result.is_ok(), "{source}\n{result:?}");
         assert_eq!(
             String::from_utf8(out).unwrap(),
@@ -1926,21 +1926,21 @@ fn random_semicolons_after_blocks_change_nothing() {
     let mut files: Vec<_> = fs::read_dir(folder)
         .unwrap()
         .map(|e| e.unwrap().path())
-        .filter(|p| p.extension().is_some_and(|e| e == "vr"))
+        .filter(|p| p.extension().is_some_and(|e| e == "cas"))
         .collect();
     files.sort();
     let printed = |source: &str| {
         // Only programs on the test clock: a quarter of a second each frame.
-        let clock = veer::run::Clock::fixed(0.25, Some(2000));
+        let clock = cas::run::Clock::fixed(0.25, Some(2000));
         let mut out = Vec::new();
-        let result = veer::run::run(source, &mut out, clock);
+        let result = cas::run::run(source, &mut out, clock);
         (String::from_utf8(out).unwrap(), format!("{result:?}"))
     };
     let mut changed = 0;
     for path in files {
         let source = fs::read_to_string(&path).unwrap();
         // Programs with clocks of their own, or that run in real time, are left out.
-        if source.starts_with("-- veer run") || source.contains("quit") {
+        if source.starts_with("-- cas run") || source.contains("quit") {
             continue;
         }
         let lines: Vec<&str> = source.lines().collect();
@@ -2007,9 +2007,9 @@ fn deep_value(random: &mut Random, depth: usize) -> String {
 
 #[test]
 fn random_deep_nesting_never_crashes() {
-    // Around the most Veer allows, under and over: each must run, or be a plain mistake.
+    // Around the most Cas allows, under and over: each must run, or be a plain mistake.
     let mut random = Random(0x5eed_dee9_0000_0001);
-    let most = veer::parser::MOST_NESTED;
+    let most = cas::parser::MOST_NESTED;
     for _ in 0..60 {
         let depth = random.below(most + 40) / 2 + random.below(most / 2);
         let value = deep_value(&mut random, depth);
@@ -2070,7 +2070,7 @@ fn random_state_changes_keep_state_time_and_origin() {
         }
         source.push_str("end\n");
         let mut out = Vec::new();
-        if let Err(stop) = veer::run::run(&source, &mut out, CLOCK) {
+        if let Err(stop) = cas::run::run(&source, &mut out, CLOCK) {
             panic!("{source}\n{stop:?}");
         }
         assert_eq!(String::from_utf8(out).unwrap(), expected, "{source}");
@@ -2118,7 +2118,7 @@ fn random_noise_stays_in_range_smooth_and_repeatable() {
         }
         source.push_str("end\n");
         let mut out = Vec::new();
-        if let Err(stop) = veer::run::run(&source, &mut out, CLOCK) {
+        if let Err(stop) = cas::run::run(&source, &mut out, CLOCK) {
             panic!("{source}\n{stop:?}");
         }
         let out = String::from_utf8(out).unwrap();
@@ -2174,11 +2174,11 @@ fn random_field_hints_are_checked_as_a_model_says() {
             || number(low) > number(high)
             || number(&start) < number(low)
             || number(&start) > number(high);
-        let mistakes = veer::check(&source);
+        let mistakes = cas::check(&source);
         assert_eq!(!mistakes.is_empty(), wrong, "{source}{mistakes:?}");
         if !wrong {
             let mut out = Vec::new();
-            veer::run::run(&source, &mut out, CLOCK).unwrap_or_else(|e| panic!("{source}{e:?}"));
+            cas::run::run(&source, &mut out, CLOCK).unwrap_or_else(|e| panic!("{source}{e:?}"));
         }
     }
 }
@@ -2234,8 +2234,8 @@ fn random_missing_keys_stop_or_get_as_a_model_says() {
         source.push_str("end\n");
         let mut out = Vec::new();
         let mut shown = Vec::new();
-        let luau = veer::translate(&source).unwrap_or_else(|m| panic!("{source}{m:?}"));
-        let program = veer::project::Translated {
+        let luau = cas::translate(&source).unwrap_or_else(|m| panic!("{source}{m:?}"));
+        let program = cas::project::Translated {
             chunks: vec![luau],
             several: false,
             order: vec![0],
@@ -2245,12 +2245,12 @@ fn random_missing_keys_stop_or_get_as_a_model_says() {
             shape: None,
             host_modules: None,
         };
-        veer::run::run_translated(
+        cas::run::run_translated(
             &program,
             &mut out,
             &mut |stop| shown.push(stop),
             CLOCK,
-            &veer::run::Saves::Memory,
+            &cas::run::Saves::Memory,
         )
         .unwrap_or_else(|e| panic!("{source}{e:?}"));
         // Problems are shown apart from what's printed: put each back in its place by order.
@@ -2260,7 +2260,7 @@ fn random_missing_keys_stop_or_get_as_a_model_says() {
         let mut lines = printed.lines();
         for want in expected.lines() {
             if want.starts_with("line X: ") {
-                let Some(veer::run::Stop::Problem { message, .. }) = problems.next() else {
+                let Some(cas::run::Stop::Problem { message, .. }) = problems.next() else {
                     panic!("{source}: a problem was due");
                 };
                 got.push_str(&format!("line X: {message}\n"));
@@ -2319,7 +2319,7 @@ fn random_value_checks_pick_as_a_model_says() {
             source.push_str("        or => print(\"or\");\n");
         }
         source.push_str("    }\n}\nend\n");
-        let mistakes = veer::check(&source);
+        let mistakes = cas::check(&source);
         if overlap || !or {
             assert!(!mistakes.is_empty(), "{source}");
             continue;
@@ -2336,7 +2336,7 @@ fn random_value_checks_pick_as_a_model_says() {
             }
         }
         let mut out = Vec::new();
-        if let Err(stop) = veer::run::run(&source, &mut out, CLOCK) {
+        if let Err(stop) = cas::run::run(&source, &mut out, CLOCK) {
             panic!("{source}\n{stop:?}");
         }
         assert_eq!(String::from_utf8(out).unwrap(), expected, "{source}");
@@ -2388,7 +2388,7 @@ fn random_module_keys_leave_with_their_module() {
         }
         expected.push_str(&format!("{}\n", model.len()));
         let mut out = Vec::new();
-        if let Err(stop) = veer::run::run(&source, &mut out, CLOCK) {
+        if let Err(stop) = cas::run::run(&source, &mut out, CLOCK) {
             panic!("{source}\n{stop:?}");
         }
         assert_eq!(String::from_utf8(out).unwrap(), expected, "{source}");
@@ -2430,7 +2430,7 @@ fn random_saved_modules_come_back_the_same() {
             shown.join(", ")
         );
         let mut out = Vec::new();
-        if let Err(stop) = veer::run::run(&source, &mut out, CLOCK) {
+        if let Err(stop) = cas::run::run(&source, &mut out, CLOCK) {
             panic!("{source}\n{stop:?}");
         }
         let printed = String::from_utf8(out).unwrap();
@@ -2503,7 +2503,7 @@ fn random_last_events_are_heard_before_destroy() {
         }
         source.push_str("end\n");
         let mut out = Vec::new();
-        if let Err(stop) = veer::run::run(&source, &mut out, CLOCK) {
+        if let Err(stop) = cas::run::run(&source, &mut out, CLOCK) {
             panic!("{source}\n{stop:?}");
         }
         assert_eq!(String::from_utf8(out).unwrap(), expected, "{source}");
@@ -2560,7 +2560,7 @@ fn random_blueprints_make_modules_with_their_nearest_starting_values() {
         // One variable per pick: wrap each in a block of its own.
         let source = fix_blocks(&source.replace("M0 m: new", "loop 1 {\nM0 m: new"));
         let mut out = Vec::new();
-        if let Err(stop) = veer::run::run(&source, &mut out, CLOCK) {
+        if let Err(stop) = cas::run::run(&source, &mut out, CLOCK) {
             panic!("{source}\n{stop:?}");
         }
         assert_eq!(String::from_utf8(out).unwrap(), expected, "{source}");
@@ -2656,9 +2656,9 @@ fn random_number_patterns_show_as_a_model_says() {
             want.push_str(&format!("[{shown}]\n"));
         }
         source.push_str("end\n");
-        let luau = veer::translate(&source).unwrap_or_else(|m| panic!("{source}\n{m:?}"));
+        let luau = cas::translate(&source).unwrap_or_else(|m| panic!("{source}\n{m:?}"));
         let mut out = Vec::new();
-        let program = veer::project::Translated {
+        let program = cas::project::Translated {
             chunks: vec![luau],
             several: false,
             order: vec![0],
@@ -2668,12 +2668,12 @@ fn random_number_patterns_show_as_a_model_says() {
             shape: None,
             host_modules: None,
         };
-        veer::run::run_translated(
+        cas::run::run_translated(
             &program,
             &mut out,
             &mut |_| {},
             CLOCK,
-            &veer::run::Saves::Memory,
+            &cas::run::Saves::Memory,
         )
         .unwrap();
         assert_eq!(String::from_utf8(out).unwrap(), want, "{source}");
@@ -2743,7 +2743,7 @@ fn random_typed_modules_never_crash() {
 }
 
 /// Random games with random libraries (some using each other, some missing, some without
-/// `main.vr`, some clashing with a file) never crash, and every mistake names a file that's
+/// `main.cas`, some clashing with a file) never crash, and every mistake names a file that's
 /// there.
 #[test]
 fn random_libraries_never_crash() {
@@ -2766,7 +2766,7 @@ fn random_libraries_never_crash() {
     ];
     let mut random = Random(0x11b2_a21e_0025_0003);
     for _ in 0..300 {
-        let mut files = veer::project::InMemory::default();
+        let mut files = cas::project::InMemory::default();
         let text_of = |random: &mut Random| {
             let lines = random.below(5);
             let mut text: String = (0..lines)
@@ -2790,7 +2790,7 @@ fn random_libraries_never_crash() {
                 files.files.insert(name.to_string(), text_of(&mut random));
             }
         }
-        let host = veer::project::Host {
+        let host = cas::project::Host {
             library: if random.below(2) == 0 {
                 "game".into()
             } else {
@@ -2799,7 +2799,7 @@ fn random_libraries_never_crash() {
             fields: Vec::new(),
         };
         let built =
-            veer::project::translate_hosted("main.vr", "main", &main, &mut files, false, &host);
+            cas::project::translate_hosted("main.cas", "main", &main, &mut files, false, &host);
         if let Err(mistakes) = built.result {
             assert!(!mistakes.is_empty());
             for m in &mistakes {
@@ -2814,7 +2814,7 @@ fn random_libraries_never_crash() {
 /// Runs a program that must run, and gives back the numbers it printed, line by line.
 fn printed_numbers(source: &str) -> Vec<Vec<f64>> {
     let mut out = Vec::new();
-    if let Err(stop) = veer::run::run(source, &mut out, CLOCK) {
+    if let Err(stop) = cas::run::run(source, &mut out, CLOCK) {
         panic!("{source}\n{stop:?}");
     }
     String::from_utf8(out)
@@ -2919,7 +2919,7 @@ fn random_own_generators_repeat_and_stand_apart() {
              print(alike);\nend\n"
         ));
         let mut out = Vec::new();
-        if let Err(stop) = veer::run::run(&source, &mut out, CLOCK) {
+        if let Err(stop) = cas::run::run(&source, &mut out, CLOCK) {
             panic!("{source}\n{stop:?}");
         }
         let out = String::from_utf8(out).unwrap();
@@ -2936,7 +2936,7 @@ fn random_own_generators_repeat_and_stand_apart() {
 }
 
 /// Options written without their state's name (0.27): random states, and random uses of
-/// their options in every place Veer knows the state, each written short or in full at
+/// their options in every place Cas knows the state, each written short or in full at
 /// random. Every mix must print exactly what the program written all in full prints. Random
 /// broken uses (options the state doesn't have, groups, places that can't tell the state)
 /// must be plain mistakes, never a crash.
@@ -3004,13 +3004,13 @@ fn random_bare_options_mean_the_full_ones() {
         };
         let full = program(&|_| false);
         let mut expected = Vec::new();
-        if let Err(stop) = veer::run::run(&full, &mut expected, CLOCK) {
+        if let Err(stop) = cas::run::run(&full, &mut expected, CLOCK) {
             panic!("{full}\n{stop:?}");
         }
         let coin: Vec<bool> = (0..1003).map(|_| random.below(2) == 0).collect();
         let mixed = program(&|i| coin[i]);
         let mut out = Vec::new();
-        if let Err(stop) = veer::run::run(&mixed, &mut out, CLOCK) {
+        if let Err(stop) = cas::run::run(&mixed, &mut out, CLOCK) {
             panic!("{mixed}\n{stop:?}");
         }
         assert_eq!(
@@ -3036,7 +3036,7 @@ fn random_bare_options_mean_the_full_ones() {
         }
         let pick = &broken[random.below(broken.len())];
         let source = mixed.replace("end\n", &format!("{pick}\nend\n"));
-        let found = veer::check(&source);
+        let found = cas::check(&source);
         assert!(!found.is_empty(), "{source}");
         check_never_panics(&source);
     }
@@ -3114,7 +3114,7 @@ fn random_fields_anywhere_in_a_module_start_as_a_model_says() {
         }
         source.push_str("end\n");
         let mut out = Vec::new();
-        if let Err(stop) = veer::run::run(&source, &mut out, CLOCK) {
+        if let Err(stop) = cas::run::run(&source, &mut out, CLOCK) {
             panic!("{source}\n{stop:?}");
         }
         assert_eq!(String::from_utf8(out).unwrap(), expected, "{source}");
@@ -3130,7 +3130,7 @@ fn random_fields_anywhere_in_a_module_start_as_a_model_says() {
         let at = random.below(lines.len() + 1);
         lines.insert(at, format!("    {wrong}"));
         let broken = format!("module M {{\n{}\n}}\nM m: new M;\nend\n", lines.join("\n"));
-        let found = veer::check(&broken);
+        let found = cas::check(&broken);
         assert_eq!(found.len(), 1, "{broken}\n{found:?}");
         assert!(found[0].message.contains(says), "{broken}\n{found:?}");
         assert_eq!(found[0].pos.line, at + 2, "{broken}\n{found:?}");
@@ -3141,7 +3141,7 @@ fn random_fields_anywhere_in_a_module_start_as_a_model_says() {
 /// `--[[ … ]]` put between some of the tokens on a line, some `--` comments written as
 /// `--[[ … ]]` (two in a row as one over both lines), and some texts in double quotes
 /// written in single quotes. Each must print exactly what it printed before, problems and
-/// their lines too. And random pieces of comments and quotes put anywhere never crash Veer.
+/// their lines too. And random pieces of comments and quotes put anywhere never crash Cas.
 #[test]
 fn random_block_comments_and_single_quotes_change_nothing() {
     let mut random = Random(0x0029_c033_e475_0029);
@@ -3149,16 +3149,16 @@ fn random_block_comments_and_single_quotes_change_nothing() {
     let mut files: Vec<_> = fs::read_dir(folder)
         .unwrap()
         .map(|e| e.unwrap().path())
-        .filter(|p| p.extension().is_some_and(|e| e == "vr"))
+        .filter(|p| p.extension().is_some_and(|e| e == "cas"))
         .collect();
     files.sort();
     let printed = |source: &str| {
-        let clock = veer::run::Clock::fixed(0.25, Some(2000));
+        let clock = cas::run::Clock::fixed(0.25, Some(2000));
         let mut out = Vec::new();
-        let result = veer::run::run(source, &mut out, clock);
+        let result = cas::run::run(source, &mut out, clock);
         let stop = match result {
             Ok(()) => String::new(),
-            Err(stop) => veer::run::report("program.vr", &stop),
+            Err(stop) => cas::run::report("program.cas", &stop),
         };
         (String::from_utf8(out).unwrap(), stop)
     };
@@ -3166,11 +3166,11 @@ fn random_block_comments_and_single_quotes_change_nothing() {
     for path in files {
         let source = fs::read_to_string(&path).unwrap();
         // Programs with clocks of their own, or that run in real time, are left out.
-        if source.starts_with("-- veer run") || source.contains("quit") {
+        if source.starts_with("-- cas run") || source.contains("quit") {
             continue;
         }
-        let mut mistakes = veer::mistake::Mistakes::default();
-        let (tokens, comments) = veer::lexer::lex_with_comments(&source, 0, &mut mistakes);
+        let mut mistakes = cas::mistake::Mistakes::default();
+        let (tokens, comments) = cas::lexer::lex_with_comments(&source, 0, &mut mistakes);
         let lines: Vec<Vec<char>> = source.lines().map(|l| l.chars().collect()).collect();
         // What goes in at each place (line, column), and what's swapped for what.
         let mut inserts: Vec<(usize, usize, String)> = Vec::new();
@@ -3187,7 +3187,7 @@ fn random_block_comments_and_single_quotes_change_nothing() {
                 && !written.contains(&'\'')
                 && matches!(
                     t.kind,
-                    veer::token::Kind::Text(_) | veer::token::Kind::Template(_)
+                    cas::token::Kind::Text(_) | cas::token::Kind::Template(_)
                 );
             if plain && random.below(2) == 0 {
                 swaps.push((t.pos.line, t.pos.column - 1, '\''));
@@ -3277,13 +3277,13 @@ fn random_block_comments_and_single_quotes_change_nothing() {
         for _ in 0..random.below(30) {
             source.push_str(pieces[random.below(pieces.len())]);
         }
-        let _ = veer::check(&source);
-        let _ = veer::format::format(&source);
+        let _ = cas::check(&source);
+        let _ = cas::format::format(&source);
     }
 }
 
 /// Random maths on vectors with `nothing` in a part (`at.y: maybe;`), each in a method of its
-/// own (0.32): every one stops with Veer's own message naming the part, never Luau's own
+/// own (0.32): every one stops with Cas's own message naming the part, never Luau's own
 /// ("attempt to perform arithmetic on nil"), and the vectors without one still work.
 #[test]
 fn random_vector_maths_with_nothing_parts_stop_plainly() {
@@ -3361,7 +3361,7 @@ fn random_vector_maths_with_nothing_parts_stop_plainly() {
             source.push_str(&format!("m{m}();\n"));
         }
         source.push_str("print(\"the end\");\nend\n");
-        let luau = match veer::translate(&source) {
+        let luau = match cas::translate(&source) {
             Ok(luau) => luau,
             // A shape that doesn't fit its vectors (a Vector3 tool on a Vector2) is a mistake
             // found before running, and fine.

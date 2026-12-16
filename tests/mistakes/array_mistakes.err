@@ -1,37 +1,37 @@
-array_mistakes.vr, line 2: Each item is an `int`, but `"twenty"` is text. Give it an `int` instead, like `3`.
-array_mistakes.vr, line 3: This array gives keys to some items and not others. Give every item a key (`[0: 10, "sword": 5]`), or none (`[10, 5]`).
-array_mistakes.vr, line 4: The key `"a"` is in this array twice (line 4). Give each item its own key.
-array_mistakes.vr, line 6: An empty `[]` needs to know what it will hold: make a variable with its type first, like `Array(int) scores: [];`.
-array_mistakes.vr, line 7: A key is a whole number, text, a state's option or a module, and `1.5` is a `float`. Round it first: `1.5.round()`.
-array_mistakes.vr, line 8: A key is a whole number, text, a state's option or a module, and `true` is a `bool`. Use one of those instead, like `0` or `"sword"`.
-array_mistakes.vr, line 9: An array's item is read with one key: `scores[0]`.
-array_mistakes.vr, line 10: The value in `.add()` is an `int`, but `"forty"` is text. Give it an `int` instead, like `3`.
-array_mistakes.vr, line 11: `.add()` changes `scores` and gives nothing back, so it can't be used as a value. Call it on its own line: `scores.add(…);`.
-array_mistakes.vr, line 12: `scores.sort()` gives back a new list, but doesn't change `scores`. To keep it, put it in a variable: `Array(int) sorted: scores.sort();`, or give it back to `scores`: `scores: scores.sort();`.
-array_mistakes.vr, line 13: This block is wanted as `method bool(int item)`, so it takes the same values: write `(int item) { … }`.
-array_mistakes.vr, line 14: What the block gives back is a `bool`, but `s + 1` is an `int`. Give it a `bool` instead, like `true`.
-array_mistakes.vr, line 15: Veer has no tool called `.flip()` for arrays. Their tools: `add`, `remove`, `count`, `has`, `get`, `clear`, `find`, `first`, `any`, `all`, `sort`, `sortBy`, `sum`, `min`, `max`, `last` and `shuffle`.
-array_mistakes.vr, line 16: `.get()` takes a key, and a fallback if you like: `scores.get("pear")` or `scores.get("pear", …)`.
-array_mistakes.vr, line 17: `.sum()` adds up numbers, and `names` holds text. To count the items a rule says yes to, write `names.count(string x => …)`.
-array_mistakes.vr, line 19: `.sort()` goes from smallest to largest, or A to Z, so it works on numbers and text, and `stuff` holds values of any type. A plain `Array` could hold anything: use an `Array(int)`, `Array(float)` or `Array(string)` instead.
-array_mistakes.vr, line 20: `+` adds numbers or joins text, and `stuff[0]` is a value from a plain `Array`, which could be of any type. Take it out into a number first: `int n: stuff[0];`.
-array_mistakes.vr, line 21: `floats` is an `Array(float)`, but `scores` is an `Array(int)`. Arrays are shared, not copied, so one can't stand in for another kind: make the types the same.
-array_mistakes.vr, line 22: `plain` is an `Array`, but `scores` is an `Array(int)`. Arrays are shared, not copied, so one can't stand in for another kind: make the types the same.
-array_mistakes.vr, line 23: `count` is an `int`, but `scores` is an `Array(int)`. Give it an `int` instead, like `3`.
-array_mistakes.vr, line 24: `count` is a tool, used with brackets: `.count()`.
-array_mistakes.vr, line 25: `5` is an `int`, and only arrays and grids have items to read with `[ ]`. Make an array to hold items, like `Array(int) scores: [10, 20];`.
-array_mistakes.vr, line 26: `scores` holds `int`s, so the loop's variable is an `int`: `loop (int s in scores)`.
-array_mistakes.vr, line 27: An array's keys can be text, options, whole numbers or modules, so the key's variable is a `key`: `loop (key k, int s in scores)`. When every key is a module, it can be that module: `loop (Goblin g, int s in scores)`.
-array_mistakes.vr, line 28: A loop through an array has a variable for each item (`loop (int item in scores)`), or a key and an item (`loop (key k, int item in scores)`).
-array_mistakes.vr, line 29: `in` asks about a range (`hp in 1..5`) or a state's option (`now in GameState.ActiveGame`). To ask whether an array holds a value, write `scores.has(value: scores)`; for a key, `scores.has(key: scores)`.
-array_mistakes.vr, line 30: A question needs a yes or no (`true` or `false`), but `scores` is an `Array(int)`. To ask whether it has items, write `scores.count() > 0`.
-array_mistakes.vr, line 31: Put a `,` between the items in `[ … ]`, and close it with `]`.
-array_mistakes.vr, line 32: A key is given its item with `:`, not `=`: `["sword": 10]`.
-array_mistakes.vr, line 33: Write the type of the items between the brackets, like `Array(int)`, or leave out the brackets for an `Array` that holds anything.
-array_mistakes.vr, line 35: A plain `Array` can't hold methods, since what they take can't be checked as they come out. Keep them in an array of their own type, like `Array(method int(int n)) rules: [ … ];`.
-array_mistakes.vr, line 36: `.count()` takes no values or a rule: `scores.count()`, or with a rule.
-array_mistakes.vr, line 37: `stuff[0]` is a value from a plain `Array`, which could be of any type, so its tools aren't known until it's taken out into a variable of its own type, like `string text: stuff[0];`, then `text.upper()`.
-array_mistakes.vr, line 39: A key can't be `nothing`: every item has a key. Use a whole number, text, a state's option or a module, like `0` or `"sword"`.
-array_mistakes.vr, line 40: `Random.int(…)` works out a value but does nothing with it. To show it, write `print(Random.int(1, 6));`.
-array_mistakes.vr, line 41: `scores.first()` works out a value but does nothing with it. To show it, write `print(scores.first());`.
+array_mistakes.cas, line 2: Each item is an `int`, but `"twenty"` is text. Give it an `int` instead, like `3`.
+array_mistakes.cas, line 3: This array gives keys to some items and not others. Give every item a key (`[0: 10, "sword": 5]`), or none (`[10, 5]`).
+array_mistakes.cas, line 4: The key `"a"` is in this array twice (line 4). Give each item its own key.
+array_mistakes.cas, line 6: An empty `[]` needs to know what it will hold: make a variable with its type first, like `Array(int) scores: [];`.
+array_mistakes.cas, line 7: A key is a whole number, text, a state's option or a module, and `1.5` is a `float`. Round it first: `1.5.round()`.
+array_mistakes.cas, line 8: A key is a whole number, text, a state's option or a module, and `true` is a `bool`. Use one of those instead, like `0` or `"sword"`.
+array_mistakes.cas, line 9: An array's item is read with one key: `scores[0]`.
+array_mistakes.cas, line 10: The value in `.add()` is an `int`, but `"forty"` is text. Give it an `int` instead, like `3`.
+array_mistakes.cas, line 11: `.add()` changes `scores` and gives nothing back, so it can't be used as a value. Call it on its own line: `scores.add(…);`.
+array_mistakes.cas, line 12: `scores.sort()` gives back a new list, but doesn't change `scores`. To keep it, put it in a variable: `Array(int) sorted: scores.sort();`, or give it back to `scores`: `scores: scores.sort();`.
+array_mistakes.cas, line 13: This block is wanted as `method bool(int item)`, so it takes the same values: write `(int item) { … }`.
+array_mistakes.cas, line 14: What the block gives back is a `bool`, but `s + 1` is an `int`. Give it a `bool` instead, like `true`.
+array_mistakes.cas, line 15: Cas has no tool called `.flip()` for arrays. Their tools: `add`, `remove`, `count`, `has`, `get`, `clear`, `find`, `first`, `any`, `all`, `sort`, `sortBy`, `sum`, `min`, `max`, `last` and `shuffle`.
+array_mistakes.cas, line 16: `.get()` takes a key, and a fallback if you like: `scores.get("pear")` or `scores.get("pear", …)`.
+array_mistakes.cas, line 17: `.sum()` adds up numbers, and `names` holds text. To count the items a rule says yes to, write `names.count(string x => …)`.
+array_mistakes.cas, line 19: `.sort()` goes from smallest to largest, or A to Z, so it works on numbers and text, and `stuff` holds values of any type. A plain `Array` could hold anything: use an `Array(int)`, `Array(float)` or `Array(string)` instead.
+array_mistakes.cas, line 20: `+` adds numbers or joins text, and `stuff[0]` is a value from a plain `Array`, which could be of any type. Take it out into a number first: `int n: stuff[0];`.
+array_mistakes.cas, line 21: `floats` is an `Array(float)`, but `scores` is an `Array(int)`. Arrays are shared, not copied, so one can't stand in for another kind: make the types the same.
+array_mistakes.cas, line 22: `plain` is an `Array`, but `scores` is an `Array(int)`. Arrays are shared, not copied, so one can't stand in for another kind: make the types the same.
+array_mistakes.cas, line 23: `count` is an `int`, but `scores` is an `Array(int)`. Give it an `int` instead, like `3`.
+array_mistakes.cas, line 24: `count` is a tool, used with brackets: `.count()`.
+array_mistakes.cas, line 25: `5` is an `int`, and only arrays and grids have items to read with `[ ]`. Make an array to hold items, like `Array(int) scores: [10, 20];`.
+array_mistakes.cas, line 26: `scores` holds `int`s, so the loop's variable is an `int`: `loop (int s in scores)`.
+array_mistakes.cas, line 27: An array's keys can be text, options, whole numbers or modules, so the key's variable is a `key`: `loop (key k, int s in scores)`. When every key is a module, it can be that module: `loop (Goblin g, int s in scores)`.
+array_mistakes.cas, line 28: A loop through an array has a variable for each item (`loop (int item in scores)`), or a key and an item (`loop (key k, int item in scores)`).
+array_mistakes.cas, line 29: `in` asks about a range (`hp in 1..5`) or a state's option (`now in GameState.ActiveGame`). To ask whether an array holds a value, write `scores.has(value: scores)`; for a key, `scores.has(key: scores)`.
+array_mistakes.cas, line 30: A question needs a yes or no (`true` or `false`), but `scores` is an `Array(int)`. To ask whether it has items, write `scores.count() > 0`.
+array_mistakes.cas, line 31: Put a `,` between the items in `[ … ]`, and close it with `]`.
+array_mistakes.cas, line 32: A key is given its item with `:`, not `=`: `["sword": 10]`.
+array_mistakes.cas, line 33: Write the type of the items between the brackets, like `Array(int)`, or leave out the brackets for an `Array` that holds anything.
+array_mistakes.cas, line 35: A plain `Array` can't hold methods, since what they take can't be checked as they come out. Keep them in an array of their own type, like `Array(method int(int n)) rules: [ … ];`.
+array_mistakes.cas, line 36: `.count()` takes no values or a rule: `scores.count()`, or with a rule.
+array_mistakes.cas, line 37: `stuff[0]` is a value from a plain `Array`, which could be of any type, so its tools aren't known until it's taken out into a variable of its own type, like `string text: stuff[0];`, then `text.upper()`.
+array_mistakes.cas, line 39: A key can't be `nothing`: every item has a key. Use a whole number, text, a state's option or a module, like `0` or `"sword"`.
+array_mistakes.cas, line 40: `Random.int(…)` works out a value but does nothing with it. To show it, write `print(Random.int(1, 6));`.
+array_mistakes.cas, line 41: `scores.first()` works out a value but does nothing with it. To show it, write `print(scores.first());`.
 Nothing was run.

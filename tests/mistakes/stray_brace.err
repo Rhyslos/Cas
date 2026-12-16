@@ -1,2 +1,2 @@
-stray_brace.vr, line 2: This `}` has no `{` before it that it closes. Take it out, or add the `{` it belongs to.
+stray_brace.cas, line 2: This `}` has no `{` before it that it closes. Take it out, or add the `{` it belongs to.
 Nothing was run.

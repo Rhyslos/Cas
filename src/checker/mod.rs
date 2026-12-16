@@ -14,7 +14,7 @@
 //! `hints.rs` checks a field's hints for a Properties panel (`(0..10, "How fast")`);
 //! `blueprints.rs` checks `Blueprint`, a module's name as a value, and the `K` a method's head makes of
 //! one; `host.rs` gives every module the fields a host gives modules (section 18); `kept.rs` has
-//! the mistakes for `stateTime` and `stateOrigin`, which Veer keeps for a module's state;
+//! the mistakes for `stateTime` and `stateOrigin`, which Cas keeps for a module's state;
 //! `written.rs` finds a statement as it was written, for fixes built from the programmer's own line.
 
 mod abilities;
@@ -133,27 +133,27 @@ impl<'m> Checker<'m> {
 }
 
 impl Checker<'_> {
-    /// `strict;`: only at the very top of `main.vr`, once. Sets `program.strict`.
+    /// `strict;`: only at the very top of `main.cas`, once. Sets `program.strict`.
     fn strict_statements(&mut self, program: &mut Program) {
         for s in &program.statements {
             let Statement::Strict(pos) = s else { continue };
             if program.library_files.contains(&pos.file) {
                 self.mistakes.hint(
                     *pos,
-                    "`strict;` in a library has no effect: only the game's own `main.vr` decides \
+                    "`strict;` in a library has no effect: only the game's own `main.cas` decides \
                      whether problems stop the whole game. It can be left in, or taken out.",
                 );
                 continue;
             }
             let message = if !program.strict_allowed {
-                "`strict;` goes only at the top of `main.vr`, the file a game starts from, and \
+                "`strict;` goes only at the top of `main.cas`, the file a game starts from, and \
                  counts for the whole game. Take it out here, and write it on the first line of \
-                 `main.vr` instead."
+                 `main.cas` instead."
             } else if pos.file != 0 {
-                "`strict;` goes only at the top of `main.vr`, and counts for the whole game. Take \
-                 it out of this file, and write it on the first line of `main.vr` instead."
+                "`strict;` goes only at the top of `main.cas`, and counts for the whole game. Take \
+                 it out of this file, and write it on the first line of `main.cas` instead."
             } else if program.strict {
-                "`strict;` is written once, at the top of `main.vr`. Take this one out."
+                "`strict;` is written once, at the top of `main.cas`. Take this one out."
             } else {
                 program.strict = true;
                 continue;
@@ -516,11 +516,11 @@ impl Checker<'_> {
         Found::Unknown
     }
 
-    /// The mistake for a name Veer doesn't know, with a hint when one helps.
+    /// The mistake for a name Cas doesn't know, with a hint when one helps.
     fn unknown_name(&self, name: &str, as_method: bool) -> String {
-        if let Some(right) = crate::words::capitals_of_veer_word(name) {
+        if let Some(right) = crate::words::capitals_of_cas_word(name) {
             return format!(
-                "Veer doesn't know `{name}`. Capitals matter in names: write `{right}`."
+                "Cas doesn't know `{name}`. Capitals matter in names: write `{right}`."
             );
         }
         if let Some(hint) = crate::words::other_languages_word(name) {
@@ -529,7 +529,7 @@ impl Checker<'_> {
         if name == "all" || name == "first" {
             let what = if name == "all" { "all" } else { "the first" };
             return format!(
-                "Veer doesn't know `{name}`. To wait for {what} of several tasks, name them in \
+                "Cas doesn't know `{name}`. To wait for {what} of several tasks, name them in \
                  brackets after `await`: `await {name}(openA, openB);`. As a name, `{name}` is \
                  made with its type first, as in `int {name}: 0;`."
             );
@@ -546,18 +546,18 @@ impl Checker<'_> {
         for known in visible {
             if known.eq_ignore_ascii_case(name) {
                 return format!(
-                    "Veer doesn't know `{name}`. Capitals matter in names: did you mean `{known}`?"
+                    "Cas doesn't know `{name}`. Capitals matter in names: did you mean `{known}`?"
                 );
             }
         }
         if as_method {
             format!(
-                "Veer doesn't know a method called `{name}`. Check its spelling, or write the \
+                "Cas doesn't know a method called `{name}`. Check its spelling, or write the \
                  method: `method {name}() {{ … }}`."
             )
         } else {
             format!(
-                "Veer doesn't know `{name}`. A variable is made with its type first, as in \
+                "Cas doesn't know `{name}`. A variable is made with its type first, as in \
                  `int {name}: 0;`."
             )
         }

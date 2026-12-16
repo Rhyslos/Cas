@@ -1,2 +1,2 @@
-nested_too_deep.vr, line 3: This is nested more than 200 deep: values inside values (brackets inside brackets, `.` after `.`) or blocks inside blocks, that far down, are too many to follow. Split it into smaller methods or variables: `int part: (a + b) * c;`, then use `part`.
+nested_too_deep.cas, line 3: This is nested more than 200 deep: values inside values (brackets inside brackets, `.` after `.`) or blocks inside blocks, that far down, are too many to follow. Split it into smaller methods or variables: `int part: (a + b) * c;`, then use `part`.
 Nothing was run.

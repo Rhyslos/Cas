@@ -1,3 +1,3 @@
 1
 2
-stops_plain_array_loop_wrong_type.vr, line 2: An item of `stuff` is text, but the loop's `n` is an `int`. Keep only `int`s in `stuff` (an `Array(int)` makes sure of that), or loop with the type it holds.
+stops_plain_array_loop_wrong_type.cas, line 2: An item of `stuff` is text, but the loop's `n` is an `int`. Keep only `int`s in `stuff` (an `Array(int)` makes sure of that), or loop with the type it holds.

@@ -1,0 +1,67 @@
+-- cas run --step 0.25
+-- Problems the new tools can only meet while running: each stops its own piece of code, and
+-- the program carries on.
+
+method backwardsRange() {
+    float low: 5;
+    print(Random.range(low, 1));
+}
+
+method ownBackwards() {
+    Random dice: 3;
+    int high: 1;
+    print(dice.int(6, high));
+    print(dice.range(9, high));
+}
+
+method seeThrough() {
+    Colour c: [1, 0, 0];
+    float a: 1.5;
+    print(c.withAlpha(a));
+}
+
+method strongerThanFull() {
+    float s: 2;
+    print(Colour.fromHSV(30, s, 1));
+}
+
+method noSeed() {
+    int seed: nothing;
+    Random dice: seed;
+    print("never shown");
+}
+
+method noGenerator() {
+    Random dice: nothing;
+    print(dice.int(1, 6));
+}
+
+method noSpring() {
+    Spring s: nothing;
+    print(s.follow(1, 2, 0.1));
+}
+
+float x: 0;
+
+method neverRepeats() {
+    int times: 0;
+    tween x: 1 over 1 repeat times;
+}
+
+async method waitsForever() {
+    Tween t: tween x: 1 over 1 forever;
+    await t;
+}
+
+backwardsRange();
+ownBackwards();
+seeThrough();
+strongerThanFull();
+noSeed();
+noGenerator();
+noSpring();
+neverRepeats();
+await waitsForever();
+print("the program carried on");
+quit;
+end

@@ -1,4 +1,4 @@
-statement_starts.vr, line 1: A statement can't start with text. To show it, write print("…");
-statement_starts.vr, line 2: A statement can't start with a number. To show it, write print(…);
-statement_starts.vr, line 3: A statement can't start with `)`. Take it out, or look for what's missing before it, such as a `(` or `{`.
+statement_starts.cas, line 1: A statement can't start with text. To show it, write print("…");
+statement_starts.cas, line 2: A statement can't start with a number. To show it, write print(…);
+statement_starts.cas, line 3: A statement can't start with `)`. Take it out, or look for what's missing before it, such as a `(` or `{`.
 Nothing was run.

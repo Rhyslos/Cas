@@ -6,11 +6,11 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use veer::host::{Hosted, Module, Options};
-use veer::luau::Editing;
-use veer::mlua::{Function, Lua};
-use veer::project::{translate_hosted_for_editor, Built, Host, InMemory};
-use veer::run::Stop;
+use cas::host::{Hosted, Module, Options};
+use cas::luau::Editing;
+use cas::mlua::{Function, Lua};
+use cas::project::{translate_hosted_for_editor, Built, Host, InMemory};
+use cas::run::Stop;
 
 const LIBRARY: &str = "\
 export module Entity {
@@ -101,7 +101,7 @@ fn start() -> Game {
     let mut files = InMemory::default();
     files.files.insert("game".to_string(), LIBRARY.to_string());
     let built: Built = translate_hosted_for_editor(
-        "main.vr",
+        "main.cas",
         "main",
         GAME,
         &mut files,

@@ -1,0 +1,43 @@
+-- cas run --step 0.5
+-- Timers run their block later, on the frame their time comes; `every` again and again.
+-- Each frame is half a second.
+
+module Clock {
+    float seconds: 0;
+    update { seconds +: delta; }
+}
+
+Clock clock: new Clock;
+int ticks: 0;
+
+Timer spawning: every 1 {
+    ticks +: 1;
+    print(clock.seconds, "spawn", ticks);
+    is ticks == 3? then {
+        spawning.stop();
+    }
+};
+print("first spawn in", spawning.left());
+
+after 2 {
+    print(clock.seconds, "after 2");
+}
+
+Timer late: after 10 { print("never"); };
+after 1.5 {
+    print(clock.seconds, "late is stopped with", late.left(), "left");
+    late.stop();
+    print(late.left());
+}
+
+-- `after 0` runs on the next frame, not straight away.
+after 0 { print(clock.seconds, "after 0"); }
+print(clock.seconds, "top done");
+
+-- A frame longer than a timer's time runs it once for each time it was due.
+Timer quick: every 0.2 { print(clock.seconds, "quick"); };
+after 0.6 { quick.stop(); }
+
+-- Once the clock is gone, nothing is left and the run ends.
+after 4 { destroy clock; }
+end

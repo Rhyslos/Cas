@@ -1,8 +1,8 @@
-print_brackets.vr, line 1: `print` needs brackets around what it shows: print("Hello");
-print_brackets.vr, line 2: The `(` of print( on line 2 isn't closed: it needs a `)`.
-print_brackets.vr, line 3: The `(` of print( on line 3 isn't closed: it needs a `)`.
-print_brackets.vr, line 4: There's a `,` with nothing after it. Take it out, or write the value that's missing after it.
-print_brackets.vr, line 5: Put a `,` between the values in print( … ).
-print_brackets.vr, line 6: The `(` of print( on line 6 isn't closed: it needs a `)`.
-print_brackets.vr, line 7: `print` needs brackets around what it shows: print("Hello");
+print_brackets.cas, line 1: `print` needs brackets around what it shows: print("Hello");
+print_brackets.cas, line 2: The `(` of print( on line 2 isn't closed: it needs a `)`.
+print_brackets.cas, line 3: The `(` of print( on line 3 isn't closed: it needs a `)`.
+print_brackets.cas, line 4: There's a `,` with nothing after it. Take it out, or write the value that's missing after it.
+print_brackets.cas, line 5: Put a `,` between the values in print( … ).
+print_brackets.cas, line 6: The `(` of print( on line 6 isn't closed: it needs a `)`.
+print_brackets.cas, line 7: `print` needs brackets around what it shows: print("Hello");
 Nothing was run.

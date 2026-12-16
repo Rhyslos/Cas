@@ -1,3 +1,3 @@
-ability_loops.vr, line 1: `A` is built on itself: A can B can A. An ability can't be built on itself; take out one of these `can`s.
-ability_loops.vr, line 10: `A` is an ability, a list of methods, so it can't be a part: there's nothing to make. Give `door` a value to point at a module that can it: `A door: nothing;`, or make the part a module that can `A`.
+ability_loops.cas, line 1: `A` is built on itself: A can B can A. An ability can't be built on itself; take out one of these `can`s.
+ability_loops.cas, line 10: `A` is an ability, a list of methods, so it can't be a part: there's nothing to make. Give `door` a value to point at a module that can it: `A door: nothing;`, or make the part a module that can `A`.
 Nothing was run.

@@ -1,10 +1,10 @@
-names_from_other_languages.vr, line 5: Veer writes `this` as `self`: inside a module's own code, `self` is the module whose code is running, as in `self.hp -: 1;` or `World.foes.add(self);`. Its own fields and methods can also be used by name alone: `hp -: 1;`.
-names_from_other_languages.vr, line 6: Veer writes `this` as `self`: inside a module's own code, `self` is the module whose code is running, as in `self.hp -: 1;` or `World.foes.add(self);`. Its own fields and methods can also be used by name alone: `hp -: 1;`.
-names_from_other_languages.vr, line 10: Veer has no `void`: a method that gives nothing back has no type in front of its name: `method greet() { … }`.
-names_from_other_languages.vr, line 11: A module is made with `new Dog`, without brackets. To give its fields values, add them in braces: `new Dog { hp: 5 }`.
-names_from_other_languages.vr, line 12: Veer shows values with `print`: `print("Hello");`.
-names_from_other_languages.vr, line 13: Veer shows values with `print`: `print("Hello");`.
-names_from_other_languages.vr, line 14: Veer counts with the tool `.count()`: `name.count()`, `scores.count()`.
-names_from_other_languages.vr, line 15: Veer has no `List`: one type, `Array`, is both a list and a map, with the items' type in brackets: `Array(int) scores: [10, 20];`.
-names_from_other_languages.vr, line 16: Veer writes "no value" as `nothing`: `Enemy target: nothing;`.
+names_from_other_languages.cas, line 5: Cas writes `this` as `self`: inside a module's own code, `self` is the module whose code is running, as in `self.hp -: 1;` or `World.foes.add(self);`. Its own fields and methods can also be used by name alone: `hp -: 1;`.
+names_from_other_languages.cas, line 6: Cas writes `this` as `self`: inside a module's own code, `self` is the module whose code is running, as in `self.hp -: 1;` or `World.foes.add(self);`. Its own fields and methods can also be used by name alone: `hp -: 1;`.
+names_from_other_languages.cas, line 10: Cas has no `void`: a method that gives nothing back has no type in front of its name: `method greet() { … }`.
+names_from_other_languages.cas, line 11: A module is made with `new Dog`, without brackets. To give its fields values, add them in braces: `new Dog { hp: 5 }`.
+names_from_other_languages.cas, line 12: Cas shows values with `print`: `print("Hello");`.
+names_from_other_languages.cas, line 13: Cas shows values with `print`: `print("Hello");`.
+names_from_other_languages.cas, line 14: Cas counts with the tool `.count()`: `name.count()`, `scores.count()`.
+names_from_other_languages.cas, line 15: Cas has no `List`: one type, `Array`, is both a list and a map, with the items' type in brackets: `Array(int) scores: [10, 20];`.
+names_from_other_languages.cas, line 16: Cas writes "no value" as `nothing`: `Enemy target: nothing;`.
 Nothing was run.

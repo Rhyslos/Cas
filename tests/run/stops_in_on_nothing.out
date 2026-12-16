@@ -1,2 +1,2 @@
 false
-stops_in_on_nothing.vr, line 4: now is nothing, so it isn't any option, and can't be inside GameState.ActiveGame. Ask first: `is now != nothing && now in GameState.ActiveGame?`.
+stops_in_on_nothing.cas, line 4: now is nothing, so it isn't any option, and can't be inside GameState.ActiveGame. Ask first: `is now != nothing && now in GameState.ActiveGame?`.

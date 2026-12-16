@@ -1,6 +1,6 @@
-numbers_written_with_e.vr, line 1: Veer writes numbers out in full, without `e`: write `1e3` as `1000`.
-numbers_written_with_e.vr, line 2: Veer writes numbers out in full, without `e`: write `2.5e-3` as `0.0025`.
-numbers_written_with_e.vr, line 3: Veer writes numbers out in full, without `e`: write `1.5e+2` as `150.0`.
-numbers_written_with_e.vr, line 4: Veer writes numbers out in full, without `e`, and `1e400` is far too big for any number. Use a smaller one, written out in full, like `1000000`.
-numbers_written_with_e.vr, line 5: Veer writes numbers out in full, without `e`: write `1e3` as `1000`.
+numbers_written_with_e.cas, line 1: Cas writes numbers out in full, without `e`: write `1e3` as `1000`.
+numbers_written_with_e.cas, line 2: Cas writes numbers out in full, without `e`: write `2.5e-3` as `0.0025`.
+numbers_written_with_e.cas, line 3: Cas writes numbers out in full, without `e`: write `1.5e+2` as `150.0`.
+numbers_written_with_e.cas, line 4: Cas writes numbers out in full, without `e`, and `1e400` is far too big for any number. Use a smaller one, written out in full, like `1000000`.
+numbers_written_with_e.cas, line 5: Cas writes numbers out in full, without `e`: write `1e3` as `1000`.
 Nothing was run.

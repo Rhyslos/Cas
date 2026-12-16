@@ -12,4 +12,4 @@ nothing nothing nothing
 10
 true
 false
-stops_saves.vr, line 80: A save's name is at most 64 letters a to z, digits, `_` and `-`, so it works as a file's name on every computer, and "no spaces" isn't. Use a name like "slot1".
+stops_saves.cas, line 80: A save's name is at most 64 letters a to z, digits, `_` and `-`, so it works as a file's name on every computer, and "no spaces" isn't. Use a name like "slot1".

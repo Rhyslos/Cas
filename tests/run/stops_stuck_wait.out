@@ -1,4 +1,4 @@
 waiting for the door
 (didn't run to its end)
-stops_stuck_wait.vr, line 10: This waits for `door.open`, but nothing is left that could change it: no `update`, timer, tween or other waiting code is running. Make sure something changes it, or give the wait a time limit: `wait { … } or after 5;`.
+stops_stuck_wait.cas, line 10: This waits for `door.open`, but nothing is left that could change it: no `update`, timer, tween or other waiting code is running. Make sure something changes it, or give the wait a time limit: `wait { … } or after 5;`.
 The program stopped.

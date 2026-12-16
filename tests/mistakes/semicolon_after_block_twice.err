@@ -1,5 +1,5 @@
-semicolon_after_block_twice.vr, line 6: There's a `;` with no statement before it. Take it out: one `;` ends each statement.
-semicolon_after_block_twice.vr, line 8: There's a `;` with no statement before it. Take it out: one `;` ends each statement.
-semicolon_after_block_twice.vr, line 11: There's a `;` with no statement before it. Take it out: one `;` ends each statement.
-semicolon_after_block_twice.vr, line 12: There's a `;` with no statement before it. Take it out: one `;` ends each statement.
+semicolon_after_block_twice.cas, line 6: There's a `;` with no statement before it. Take it out: one `;` ends each statement.
+semicolon_after_block_twice.cas, line 8: There's a `;` with no statement before it. Take it out: one `;` ends each statement.
+semicolon_after_block_twice.cas, line 11: There's a `;` with no statement before it. Take it out: one `;` ends each statement.
+semicolon_after_block_twice.cas, line 12: There's a `;` with no statement before it. Take it out: one `;` ends each statement.
 Nothing was run.

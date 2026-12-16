@@ -1,1 +1,1 @@
-stops_vector_divided_by_zero.vr, line 3: zero is 0, and vectors can't be divided by 0. Ask first: `is zero != 0? then { … }`.
+stops_vector_divided_by_zero.cas, line 3: zero is 0, and vectors can't be divided by 0. Ask first: `is zero != 0? then { … }`.

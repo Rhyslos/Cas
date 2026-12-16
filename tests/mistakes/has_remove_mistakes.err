@@ -1,22 +1,22 @@
-has_remove_mistakes.vr, line 4: `has` on an array could mean a key or a value. Say which: `scores.has(key: 2)` or `scores.has(value: 2)`.
-has_remove_mistakes.vr, line 5: `remove` on an array could mean a key or a value. Say which: `scores.remove(key: 1)` or `scores.remove(value: 1)`.
-has_remove_mistakes.vr, line 6: `has` on an array could mean a key or a value. Say which: `stuff.has(key: "x")` or `stuff.has(value: "x")`.
-has_remove_mistakes.vr, line 7: `.has()` asks about a key or a value, not both at once: write `scores.has(key: 2)` or `scores.has(value: 20)`.
-has_remove_mistakes.vr, line 8: `.remove()` asks about a key or a value, not both at once: write `scores.remove(key: 1)` or `scores.remove(value: 20)`.
-has_remove_mistakes.vr, line 9: `.has()` on an array names a `key` or a `value`, not `item`: write `scores.has(key: 2)` or `scores.has(value: 2)`.
-has_remove_mistakes.vr, line 10: `.remove()` on an array names a `key` or a `value`, not `at`: write `scores.remove(key: 1)` or `scores.remove(value: 1)`.
-has_remove_mistakes.vr, line 11: `.has()` takes one value, named `key` or `value`: `scores.has(key: 0)` or `scores.has(value: …)`.
-has_remove_mistakes.vr, line 12: `.remove()` takes one value, named `key` or `value`: `scores.remove(key: 0)` or `scores.remove(value: …)`.
-has_remove_mistakes.vr, line 13: `.has()` takes one value, named `key` or `value`: `scores.has(key: 1)` or `scores.has(value: 1)`.
-has_remove_mistakes.vr, line 14: Arrays ask with `has`: write `scores.has(value: 20)`.
-has_remove_mistakes.vr, line 15: Arrays ask with `has`: write `stuff.has(value: nothing)`.
-has_remove_mistakes.vr, line 16: Arrays ask with `has`: write `scores.has(value: …)`.
-has_remove_mistakes.vr, line 17: Arrays ask with `has`: write `scores.has(value: 20)`.
-has_remove_mistakes.vr, line 18: The value in `.has()` is an `int`, but `"twenty"` is text. Give it an `int` instead, like `3`.
-has_remove_mistakes.vr, line 19: A key is a whole number, text, a state's option or a module, and `1.5` is a `float`. Round it first: `1.5.round()`.
-has_remove_mistakes.vr, line 20: A key can't be `nothing`: every item has a key. Use a whole number, text, a state's option or a module, like `0` or `"sword"`.
-has_remove_mistakes.vr, line 21: `.remove()` changes `scores` and gives nothing back, so it can't be used as a value. Call it on its own line: `scores.remove(value: …);`.
-has_remove_mistakes.vr, line 22: `.remove()` changes `scores` and gives nothing back, so it can't be used as a value. Call it on its own line: `scores.remove(key: …);`.
-has_remove_mistakes.vr, line 23: `in` asks about a range (`hp in 1..5`) or a state's option (`now in GameState.ActiveGame`). To ask whether an array holds a value, write `scores.has(value: scores)`; for a key, `scores.has(key: scores)`.
-has_remove_mistakes.vr, line 24: Veer has no tool called `.has()` for text. Its tools: `count`, `upper`, `lower`, `contains`, `split`, `trim`, `int` and `float`.
+has_remove_mistakes.cas, line 4: `has` on an array could mean a key or a value. Say which: `scores.has(key: 2)` or `scores.has(value: 2)`.
+has_remove_mistakes.cas, line 5: `remove` on an array could mean a key or a value. Say which: `scores.remove(key: 1)` or `scores.remove(value: 1)`.
+has_remove_mistakes.cas, line 6: `has` on an array could mean a key or a value. Say which: `stuff.has(key: "x")` or `stuff.has(value: "x")`.
+has_remove_mistakes.cas, line 7: `.has()` asks about a key or a value, not both at once: write `scores.has(key: 2)` or `scores.has(value: 20)`.
+has_remove_mistakes.cas, line 8: `.remove()` asks about a key or a value, not both at once: write `scores.remove(key: 1)` or `scores.remove(value: 20)`.
+has_remove_mistakes.cas, line 9: `.has()` on an array names a `key` or a `value`, not `item`: write `scores.has(key: 2)` or `scores.has(value: 2)`.
+has_remove_mistakes.cas, line 10: `.remove()` on an array names a `key` or a `value`, not `at`: write `scores.remove(key: 1)` or `scores.remove(value: 1)`.
+has_remove_mistakes.cas, line 11: `.has()` takes one value, named `key` or `value`: `scores.has(key: 0)` or `scores.has(value: …)`.
+has_remove_mistakes.cas, line 12: `.remove()` takes one value, named `key` or `value`: `scores.remove(key: 0)` or `scores.remove(value: …)`.
+has_remove_mistakes.cas, line 13: `.has()` takes one value, named `key` or `value`: `scores.has(key: 1)` or `scores.has(value: 1)`.
+has_remove_mistakes.cas, line 14: Arrays ask with `has`: write `scores.has(value: 20)`.
+has_remove_mistakes.cas, line 15: Arrays ask with `has`: write `stuff.has(value: nothing)`.
+has_remove_mistakes.cas, line 16: Arrays ask with `has`: write `scores.has(value: …)`.
+has_remove_mistakes.cas, line 17: Arrays ask with `has`: write `scores.has(value: 20)`.
+has_remove_mistakes.cas, line 18: The value in `.has()` is an `int`, but `"twenty"` is text. Give it an `int` instead, like `3`.
+has_remove_mistakes.cas, line 19: A key is a whole number, text, a state's option or a module, and `1.5` is a `float`. Round it first: `1.5.round()`.
+has_remove_mistakes.cas, line 20: A key can't be `nothing`: every item has a key. Use a whole number, text, a state's option or a module, like `0` or `"sword"`.
+has_remove_mistakes.cas, line 21: `.remove()` changes `scores` and gives nothing back, so it can't be used as a value. Call it on its own line: `scores.remove(value: …);`.
+has_remove_mistakes.cas, line 22: `.remove()` changes `scores` and gives nothing back, so it can't be used as a value. Call it on its own line: `scores.remove(key: …);`.
+has_remove_mistakes.cas, line 23: `in` asks about a range (`hp in 1..5`) or a state's option (`now in GameState.ActiveGame`). To ask whether an array holds a value, write `scores.has(value: scores)`; for a key, `scores.has(key: scores)`.
+has_remove_mistakes.cas, line 24: Cas has no tool called `.has()` for text. Its tools: `count`, `upper`, `lower`, `contains`, `split`, `trim`, `int` and `float`.
 Nothing was run.

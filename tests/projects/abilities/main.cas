@@ -1,0 +1,33 @@
+import Hittable, Burnable, Crate, markOf from "things";
+
+-- An ability of the same name as one kept inside things.cas: each file has its own.
+ability Marked {
+    method int number();
+}
+
+module Hay can Burnable, Marked {
+    method hit(int damage: 1) {
+        print("hay hit", damage);
+    }
+
+    method burn() {
+        print("hay burns");
+    }
+
+    method int number() {
+        return 7;
+    }
+}
+
+Array(Hittable) things: [new Crate, new Hay];
+loop (Hittable t in things) {
+    t.hit();
+    markOf(t);
+    is t can Burnable? then {
+        t.burn();
+    }
+    is t can Marked? then {
+        print("number", t.number());
+    }
+}
+end

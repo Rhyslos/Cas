@@ -19,14 +19,14 @@ pub struct Level {
     pub depth: i32,
     pub file: usize,
     pub line: usize,
-    /// Its `_veer`, when it's the start of a piece of Veer code: which piece and which call.
-    pub veer: Option<u64>,
+    /// Its `_cas`, when it's the start of a piece of Cas code: which piece and which call.
+    pub cas: Option<u64>,
 }
 
 impl Level {
     /// The piece of code, by its number in the notes.
     pub fn piece(&self) -> Option<usize> {
-        self.veer.map(|v| (v % PIECES) as usize)
+        self.cas.map(|v| (v % PIECES) as usize)
     }
 }
 
@@ -59,17 +59,17 @@ pub fn levels(lua: &Lua) -> Vec<Level> {
                     CStr::from_ptr(ar.source).to_string_lossy().into_owned()
                 };
                 if let Some(file) = file_of(&source) {
-                    let mut veer = None;
+                    let mut cas = None;
                     let mut n = 1;
                     loop {
                         let name = ffi::lua_getlocal(state, level, n);
                         if name.is_null() {
                             break;
                         }
-                        if CStr::from_ptr(name).to_bytes() == b"_veer" {
+                        if CStr::from_ptr(name).to_bytes() == b"_cas" {
                             let number = ffi::lua_tonumber(state, -1);
                             if number > 0.0 {
-                                veer = Some(number as u64);
+                                cas = Some(number as u64);
                             }
                         }
                         ffi::lua_pop(state, 1);
@@ -80,7 +80,7 @@ pub fn levels(lua: &Lua) -> Vec<Level> {
                         depth: depth - level,
                         file,
                         line: ar.currentline.max(0) as usize,
-                        veer,
+                        cas,
                     });
                 }
                 level += 1;

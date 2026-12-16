@@ -1,1 +1,1 @@
-stops_wrap_by_zero.vr, line 2: Maths.wrap counts round in a circle of 0, and a circle needs 1 or more. Give it a count like `Maths.wrap(i, 5)`.
+stops_wrap_by_zero.cas, line 2: Maths.wrap counts round in a circle of 0, and a circle needs 1 or more. Give it a count like `Maths.wrap(i, 5)`.

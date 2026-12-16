@@ -1,4 +1,4 @@
-hint_broken.vr, line 2: A `;` is missing at the end of this field. Every field ends with `;`: `int hp: 10;`.
-hint_broken.vr, line 4: A `;` is missing at the end of this statement. Every statement ends with `;`.
-hint_broken.vr, line 5: A field's hints go in brackets straight after its value: `int jumps: … (0..10, "…");`. Take out what's between them.
+hint_broken.cas, line 2: A `;` is missing at the end of this field. Every field ends with `;`: `int hp: 10;`.
+hint_broken.cas, line 4: A `;` is missing at the end of this statement. Every statement ends with `;`.
+hint_broken.cas, line 5: A field's hints go in brackets straight after its value: `int jumps: … (0..10, "…");`. Take out what's between them.
 Nothing was run.

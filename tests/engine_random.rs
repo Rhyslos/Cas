@@ -2,15 +2,15 @@
 //! Every random number a program asks for must then come from the engine's, and the runtime
 //! must never reach for Luau's own, or the computer's clock.
 
+use cas::mlua::{Lua, Table, Value};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
-use veer::mlua::{Lua, Table, Value};
 
 /// Runs `source` the way an engine would: Luau without the clock or its own random numbers,
 /// and the engine's random numbers given as `chance`. Gives what it printed and the seeds it
 /// was given.
 fn run_in_engine(source: &str, start: u64) -> (String, Vec<f64>) {
-    let program = veer::translate(source).expect("the program has no mistakes");
+    let program = cas::translate(source).expect("the program has no mistakes");
     let lua = Lua::new();
     let globals = lua.globals();
     globals.set("os", Value::Nil).unwrap();
@@ -62,7 +62,7 @@ fn run_in_engine(source: &str, start: u64) -> (String, Vec<f64>) {
     }
     let store = lua.create_table().unwrap();
     let helpers: Table = lua
-        .load(veer::luau::RUNTIME)
+        .load(cas::luau::RUNTIME)
         .call((write, store, Value::Nil, chance))
         .expect("the runtime loads without the clock or Luau's random numbers");
     lua.load(&program)
@@ -96,7 +96,7 @@ fn every_random_number_comes_from_the_engine() {
     assert_eq!(seeds, vec![42.0], "Random.seed reaches the engine");
 }
 
-/// A game's own generators (`Random dice: 42;`, 0.26) are Veer's own: they never ask the
+/// A game's own generators (`Random dice: 42;`, 0.26) are Cas's own: they never ask the
 /// engine for a number, so they give the same numbers whatever the engine's are, and the
 /// engine's own numbers go on as if they weren't there.
 #[test]

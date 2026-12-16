@@ -12,7 +12,7 @@ impl Checker<'_> {
         let source = self.sources.get(pos.file)?;
         let line = source.lines().nth(pos.line.checked_sub(1)?)?;
         let rest: String = line.chars().skip(pos.column.checked_sub(1)?).collect();
-        // Lexing the rest of the line finds its `;` the way Veer does: not one inside text,
+        // Lexing the rest of the line finds its `;` the way Cas does: not one inside text,
         // a comment, or a block's braces.
         let tokens = crate::lexer::lex(&rest, &mut Mistakes::default());
         let mut depth = 0i32;

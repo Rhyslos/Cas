@@ -2,7 +2,7 @@
 -- Saving and loading: Save.write, Save.read, Save.has and Save.delete.
 --
 -- A save is kept as JSON text, by its name, in a store the runtime is given when it starts:
--- `veer run` keeps each in a file in the project's saves folder, `veer test` keeps them in
+-- `cas run` keeps each in a file in the project's saves folder, `cas test` keeps them in
 -- memory, and an engine can give its own. The store has read, write, has and delete, each
 -- taking a save's name in small letters (so "Slot1" and "slot1" are one save on every
 -- computer).
@@ -12,7 +12,7 @@
 -- { array = kind, tag = … } or { grid = kind, tag = … }. Reading checks every value against
 -- its kind, and gives nothing if anything doesn't fit: never half a value.
 --
--- The file: {"veer": 1, "value": …}. Ints are numbers, floats numbers with a point, bigInts
+-- The file: {"cas": 1, "value": …}. Ints are numbers, floats numbers with a point, bigInts
 -- text, options their path ("ActiveGame.Combat"), vectors and rotations lists of numbers
 -- (rotations in degrees), colours [r, g, b, a], a game's own generator the whole number it's
 -- got to, data blocks objects by their values' names,
@@ -221,7 +221,7 @@ do
 			end
 			table.insert(out, "]}")
 		else
-			stop("Veer doesn't know how to save this value, which is a bug in Veer.")
+			stop("Cas doesn't know how to save this value, which is a bug in Cas.")
 		end
 	end
 
@@ -818,7 +818,7 @@ do
 
 	function V.save_write(name: string, value, kind)
 		local file = check_name(name)
-		local out = { '{"veer": 1, "value": ' }
+		local out = { '{"cas": 1, "value": ' }
 		encode(value, kind, out)
 		table.insert(out, "}\n")
 		local problem = the_store().write(file, table.concat(out))
@@ -827,7 +827,7 @@ do
 		end
 	end
 
-	-- What a save holds, read, or nil when there's none, or it isn't a Veer save.
+	-- What a save holds, read, or nil when there's none, or it isn't a Cas save.
 	local function saved_value(name: string)
 		local file = check_name(name)
 		local text = the_store().read(file)
@@ -836,7 +836,7 @@ do
 		end
 		-- A broken file (even one nested too deep to read) is no save at all.
 		local read, j = pcall(parse, text)
-		if not read or getmetatable(j) ~= OBJECT or j.map.veer ~= 1 or j.map.value == nil then
+		if not read or getmetatable(j) ~= OBJECT or j.map.cas ~= 1 or j.map.value == nil then
 			return nil
 		end
 		return j.map.value

@@ -1,10 +1,10 @@
-a_or_an.vr, line 5: `o` is an `Owl`, but `new Eagle` is an `Eagle`. Give it an `Owl`, or a module built on one with `like`, such as `new Owl`.
-a_or_an.vr, line 6: `e` is an `Eagle`, but `new Unicorn` is a `Unicorn`. Give it an `Eagle`, or a module built on one with `like`, such as `new Eagle`.
-a_or_an.vr, line 7: `new Owl` makes an `Owl`, but doesn't keep it. To keep it, make a variable: `Owl kept: new Owl;`.
-a_or_an.vr, line 8: Veer has no `extends`: an assembly builds on another with `like`: `assembly Island like Owl { … }`.
-a_or_an.vr, line 11: `i` is an `Item`, a data block, which holds values and has no methods or tools, so `.count()` can't be used on it. Its values are read without brackets: `i.count`.
-a_or_an.vr, line 14: `update` runs every frame, so it can't wait: an `await` here would pile up a paused copy each frame. Wait in an `async` method and call it from here (`async method attack() { … await … }`), or in `enter`.
-a_or_an.vr, line 16: An `Item` has no value called `size`. Its value is `count`. To add one, write it in `data Item`.
-a_or_an.vr, line 17: An `Item` has no value called `Count`. Capitals matter in names: did you mean `count`?
-a_or_an.vr, line 20: An `Archer` has no events. To give it one, declare it in `module Archer`: `event Fired();`, and `send Fired();` in a method.
+a_or_an.cas, line 5: `o` is an `Owl`, but `new Eagle` is an `Eagle`. Give it an `Owl`, or a module built on one with `like`, such as `new Owl`.
+a_or_an.cas, line 6: `e` is an `Eagle`, but `new Unicorn` is a `Unicorn`. Give it an `Eagle`, or a module built on one with `like`, such as `new Eagle`.
+a_or_an.cas, line 7: `new Owl` makes an `Owl`, but doesn't keep it. To keep it, make a variable: `Owl kept: new Owl;`.
+a_or_an.cas, line 8: Cas has no `extends`: an assembly builds on another with `like`: `assembly Island like Owl { … }`.
+a_or_an.cas, line 11: `i` is an `Item`, a data block, which holds values and has no methods or tools, so `.count()` can't be used on it. Its values are read without brackets: `i.count`.
+a_or_an.cas, line 14: `update` runs every frame, so it can't wait: an `await` here would pile up a paused copy each frame. Wait in an `async` method and call it from here (`async method attack() { … await … }`), or in `enter`.
+a_or_an.cas, line 16: An `Item` has no value called `size`. Its value is `count`. To add one, write it in `data Item`.
+a_or_an.cas, line 17: An `Item` has no value called `Count`. Capitals matter in names: did you mean `count`?
+a_or_an.cas, line 20: An `Archer` has no events. To give it one, declare it in `module Archer`: `event Fired();`, and `send Fired();` in a method.
 Nothing was run.

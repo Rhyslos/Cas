@@ -1,13 +1,13 @@
-one_line_check_mistakes.vr, line 5: This one-line check has no value for `Angry` of `Mood`. Every option needs one: add `| Angry: …`.
-one_line_check_mistakes.vr, line 6: This one-line check has no value for `ActiveGame.Exploration` of `GameState`. Every option needs one: add `| ActiveGame.Exploration: …`.
-one_line_check_mistakes.vr, line 7: A one-line check gives values of one type, but `2` (for `Busy`) is an `int` and the value for `Calm` is text. Make them the same type.
-one_line_check_mistakes.vr, line 8: A one-line check goes through a state's options, but `"I feel " + mood` is text. After a sign, a one-line check goes in brackets: `"You feel " + (mood is? Calm: "fine" | Angry: "cross")`.
-one_line_check_mistakes.vr, line 9: In a one-line check, each option is followed by `:` and its value: `Calm: "…"`.
-one_line_check_mistakes.vr, line 10: This one-line check names `Calm` twice. Give each option one value.
-one_line_check_mistakes.vr, line 11: A question starts with `is`: `is mood == Mood.Calm? then { … }`. A one-line check is written with `is?` after the value: `mood is? Calm: "relaxed" | Angry: "furious"`.
-one_line_check_mistakes.vr, line 12: A one-line check goes through a state's options, but `3` is an `int`. For other values, pick with `either`: `either hp > 5? "fine" or "hurt"`.
-one_line_check_mistakes.vr, line 13: Write the option without its state's name: `Calm`. The one-line check already knows it's a `Mood`.
-one_line_check_mistakes.vr, line 14: `j` is an `int`, but `mood is? …` is a `float`. Round it first: `.round()`, `.floor()` or `.ceil()`.
-one_line_check_mistakes.vr, line 15: A one-line check inside another goes in brackets: `Calm: (pet is? Cat: 1 | Dog: 2)`.
-one_line_check_mistakes.vr, line 16: In a one-line check, options are split by one `|`: `mood is? Calm: "relaxed" | Busy: "busy"`.
+one_line_check_mistakes.cas, line 5: This one-line check has no value for `Angry` of `Mood`. Every option needs one: add `| Angry: …`.
+one_line_check_mistakes.cas, line 6: This one-line check has no value for `ActiveGame.Exploration` of `GameState`. Every option needs one: add `| ActiveGame.Exploration: …`.
+one_line_check_mistakes.cas, line 7: A one-line check gives values of one type, but `2` (for `Busy`) is an `int` and the value for `Calm` is text. Make them the same type.
+one_line_check_mistakes.cas, line 8: A one-line check goes through a state's options, but `"I feel " + mood` is text. After a sign, a one-line check goes in brackets: `"You feel " + (mood is? Calm: "fine" | Angry: "cross")`.
+one_line_check_mistakes.cas, line 9: In a one-line check, each option is followed by `:` and its value: `Calm: "…"`.
+one_line_check_mistakes.cas, line 10: This one-line check names `Calm` twice. Give each option one value.
+one_line_check_mistakes.cas, line 11: A question starts with `is`: `is mood == Mood.Calm? then { … }`. A one-line check is written with `is?` after the value: `mood is? Calm: "relaxed" | Angry: "furious"`.
+one_line_check_mistakes.cas, line 12: A one-line check goes through a state's options, but `3` is an `int`. For other values, pick with `either`: `either hp > 5? "fine" or "hurt"`.
+one_line_check_mistakes.cas, line 13: Write the option without its state's name: `Calm`. The one-line check already knows it's a `Mood`.
+one_line_check_mistakes.cas, line 14: `j` is an `int`, but `mood is? …` is a `float`. Round it first: `.round()`, `.floor()` or `.ceil()`.
+one_line_check_mistakes.cas, line 15: A one-line check inside another goes in brackets: `Calm: (pet is? Cat: 1 | Dog: 2)`.
+one_line_check_mistakes.cas, line 16: In a one-line check, options are split by one `|`: `mood is? Calm: "relaxed" | Busy: "busy"`.
 Nothing was run.

@@ -31,7 +31,7 @@ V.fresh_tasks = false
 -- before 0.31 (events.luau).
 V.copy_heard_links = false
 
--- What only Veer's extras (reloading's side, `reload.luau`) use from inside the runtime, kept
+-- What only Cas's extras (reloading's side, `reload.luau`) use from inside the runtime, kept
 -- apart from W so the frame loop's own table stays as it is.
 local INSIDE = {}
 
@@ -56,7 +56,7 @@ do
 		return W.seq
 	end
 
-	-- The Veer line the program is on now, for messages given later.
+	-- The Cas line the program is on now, for messages given later.
 	function W.line(): number?
 		local level = 2
 		while true do

@@ -1,0 +1,13 @@
+-- cas run --step 0.5 --frames 3
+-- `update { }` runs every frame for ever, so this test runs three frames only.
+
+module Spinner {
+    float turned: 0;
+    update {
+        turned +: 90 * delta;
+        print("turned", turned);
+    }
+}
+
+Spinner spinner: new Spinner;
+end

@@ -23,7 +23,7 @@ pub enum Stop {
     /// Mistakes found before running: nothing was run.
     Mistakes(Vec<Mistake>),
     /// A problem while running, in file number `file` (0 for the first, or only, file), with
-    /// the Veer line it happened on when that's known.
+    /// the Cas line it happened on when that's known.
     Problem {
         file: usize,
         line: Option<usize>,
@@ -35,14 +35,14 @@ pub enum Stop {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Clock {
     /// Each frame's `delta` in seconds, the same every frame, so a run can be repeated exactly
-    /// (`veer run --step 0.016`); or `None` for real time, at about 60 frames a second.
+    /// (`cas run --step 0.016`); or `None` for real time, at about 60 frames a second.
     pub step: Option<f64>,
     /// The most frames to run; `None` runs until nothing is left to happen.
     pub frames: Option<u64>,
 }
 
 impl Clock {
-    /// Real time, until nothing is left to happen: what `veer run` does on its own.
+    /// Real time, until nothing is left to happen: what `cas run` does on its own.
     pub fn real() -> Clock {
         Clock {
             step: None,
@@ -62,7 +62,7 @@ impl Clock {
 /// Where `Save` keeps saves.
 #[derive(Clone, Debug)]
 pub enum Saves {
-    /// Each save a file in this folder, `<name>.json`: what `veer run` does, with the
+    /// Each save a file in this folder, `<name>.json`: what `cas run` does, with the
     /// project's `saves` folder.
     Folder(PathBuf),
     /// In memory, gone when the program ends: for tests, and anything that shouldn't touch
@@ -75,7 +75,7 @@ const FRAMES_A_SECOND: f64 = 60.0;
 
 /// Runs a program of one file, sending what it prints to `out`. Saves are kept in memory.
 /// A problem shown while the game carries on (a program without `strict;`) is written to `out`
-/// too, as `program.vr, line 3: …`, where it happened among what was printed.
+/// too, as `program.cas, line 3: …`, where it happened among what was printed.
 pub fn run(source: &str, out: &mut dyn Write, clock: Clock) -> Result<(), Stop> {
     let luau = crate::translate(source).map_err(Stop::Mistakes)?;
     run_luau(&luau, out, clock)
@@ -95,7 +95,7 @@ pub fn run_luau(luau: &str, out: &mut dyn Write, clock: Clock) -> Result<(), Sto
         host_modules: None,
     };
     let out = std::cell::RefCell::new(out);
-    let names = ["program.vr".to_string()];
+    let names = ["program.cas".to_string()];
     run_translated(
         &translated,
         &mut Shared(&out),
@@ -122,7 +122,7 @@ impl Write for Shared<'_, '_> {
     }
 }
 
-/// A problem shown while the game carries on, as one line: `hero.vr, line 3: …`.
+/// A problem shown while the game carries on, as one line: `hero.cas, line 3: …`.
 pub fn shown_line(names: &[String], stop: &Stop) -> String {
     match stop {
         Stop::Problem {
@@ -199,14 +199,14 @@ pub(crate) fn runtime(
     Ok(helpers)
 }
 
-/// Veer's runtime, turned into Luau's bytecode once, when Veer was built (build.rs), at
+/// Cas's runtime, turned into Luau's bytecode once, when Cas was built (build.rs), at
 /// optimisation level 2.
 const RUNTIME_BYTECODE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/runtime.luauc"));
 
-/// Loads Veer's runtime into `lua` and runs it with `values`, giving back what it gives (0.32,
-/// decision 199). It's loaded ready-made, as the bytecode made when Veer was built, and with
+/// Loads Cas's runtime into `lua` and runs it with `values`, giving back what it gives (0.32,
+/// decision 199). It's loaded ready-made, as the bytecode made when Cas was built, and with
 /// `native`, its busiest helpers, marked `@native` in it, are made native code as it's loaded:
-/// only those, since making all of it native would add about 86 ms to every start. `veer test`
+/// only those, since making all of it native would add about 86 ms to every start. `cas test`
 /// leaves that out, as each test starts the runtime afresh and runs only briefly. When debugging, it's
 /// read from its text instead, with the `Lua`'s own compiler (optimisation level 0, which the
 /// debugger sets) and nothing made native, as the debugger reads each piece of code's place on
@@ -234,7 +234,7 @@ pub(crate) fn load_runtime<R: mlua::FromLuaMulti>(
 
 /// Lets Luau take its own tools (`math.sqrt`, `setmetatable`, `table.insert` …) as fixed
 /// (0.31): it then finds each once, as the code is loaded, and runs the simplest ones in place
-/// rather than calling them. Only for a Luau that Veer made itself, whose globals nothing
+/// rather than calling them. Only for a Luau that Cas made itself, whose globals nothing
 /// changes after loading: a host's Luau is left as it is (docs/host-api.md), and so is a
 /// debugger's, so stepping sees every call as before.
 pub(crate) fn fast_builtins(lua: &Lua) {
@@ -286,13 +286,13 @@ pub(crate) fn load(lua: &Lua, helpers: &Table, program: &Translated) -> mlua::Re
         if !program.several {
             return compile(&program.chunks[0], "=program".to_string())?.call::<()>(helpers);
         }
-        let shared: Table = compile(&program.chunks[0], "=veer".to_string())?.call(helpers)?;
+        let shared: Table = compile(&program.chunks[0], "=cas".to_string())?.call(helpers)?;
         for (i, file) in program.order.iter().enumerate() {
             compile(&program.chunks[i + 1], format!("=program{file}"))?
                 .call::<()>((helpers, &shared))?;
         }
         let last = program.chunks.last().expect("a program has an end");
-        compile(last, "=veer".to_string())?.call::<()>((helpers, &shared))
+        compile(last, "=cas".to_string())?.call::<()>((helpers, &shared))
     })();
     if keep {
         lua.set_app_data(now);
@@ -562,7 +562,7 @@ pub struct TestResult {
 pub const MOST_TEST_SECONDS: f64 = 600.0;
 
 /// Runs each of a program's tests, each in a fresh copy of the program: the top of every file
-/// runs first, as `veer run` would (frames don't run yet), then the test, frame after frame
+/// runs first, as `cas run` would (frames don't run yet), then the test, frame after frame
 /// with every frame `step` seconds long, until it ends. Saves are kept in memory, starting
 /// with none for each test.
 pub fn run_tests(program: &Translated, step: f64) -> Vec<TestResult> {
@@ -609,7 +609,7 @@ fn run_test(
         })?;
         let helpers: Table =
             load_runtime(&lua, false, false, (show, store(&lua, &Saves::Memory)?))?;
-        // The program is native code, as for `veer run`.
+        // The program is native code, as for `cas run`.
         lua.enable_jit(true);
         // Tests run as strict, so a problem fails the test: none is shown on the way.
         load(&lua, &helpers, program)?;
@@ -661,12 +661,12 @@ fn run_test(
     result.map_err(|e| problem(e, renamed))?
 }
 
-/// What `veer run` shows when a program of one file doesn't run to its end.
+/// What `cas run` shows when a program of one file doesn't run to its end.
 pub fn report(file: &str, stop: &Stop) -> String {
     report_in(&[file.to_string()], stop)
 }
 
-/// What `veer run` shows when a program doesn't run to its end, with each file's name by its
+/// What `cas run` shows when a program doesn't run to its end, with each file's name by its
 /// number.
 pub fn report_in(names: &[String], stop: &Stop) -> String {
     match stop {
@@ -704,11 +704,11 @@ pub(crate) fn problem(error: mlua::Error, renamed: &[(String, String)]) -> Stop 
         mlua::Error::RuntimeError(text) => text.clone(),
         mlua::Error::CallbackError { cause, .. } => cause.to_string(),
         mlua::Error::SyntaxError { message, .. } => {
-            format!("Veer wrote Luau that Luau couldn't read, which is a bug in Veer: {message}")
+            format!("Cas wrote Luau that Luau couldn't read, which is a bug in Cas: {message}")
         }
         other => other.to_string(),
     };
-    // Luau adds where in its own workings it was; only the message matters to a Veer user.
+    // Luau adds where in its own workings it was; only the message matters to a Cas user.
     let text = text.split("\nstack traceback:").next().unwrap_or_default();
     let (file, line, message) = split_line(text);
     let message = if message.contains("stack overflow") {
@@ -882,7 +882,7 @@ mod tests {
     }
 
     #[test]
-    fn a_problem_while_running_names_the_veer_line() {
+    fn a_problem_while_running_names_the_cas_line() {
         let mut out = Vec::new();
         let stop = run_luau(
             "local V = ...;\n\nerror(\"boom\")\n",
@@ -899,8 +899,8 @@ mod tests {
             }
         );
         assert_eq!(
-            report("a.vr", &stop),
-            "a.vr, line 3: boom\nThe program stopped.\n"
+            report("a.cas", &stop),
+            "a.cas, line 3: boom\nThe program stopped.\n"
         );
     }
 
@@ -909,6 +909,6 @@ mod tests {
         assert_eq!(split_line("program:3: boom"), (0, Some(3), "boom"));
         assert_eq!(split_line("program2:14: boom"), (2, Some(14), "boom"));
         assert_eq!(split_line("programme"), (0, None, "programme"));
-        assert_eq!(split_line("veer:1: x"), (0, None, "veer:1: x"));
+        assert_eq!(split_line("cas:1: x"), (0, None, "cas:1: x"));
     }
 }

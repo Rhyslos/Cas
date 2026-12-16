@@ -1,17 +1,17 @@
-self_mistakes.vr, line 4: `most` is static: one value shared by every goblin, so its starting value can't use `self`, which is one goblin. Start it with a value of its own, or with another static one.
-self_mistakes.vr, line 7: `spawnWave` is static: it belongs to Goblin, not to one goblin, so it has no `self`. Give it a Goblin to work on: `static method spawnWave(Goblin goblin)`, then use `goblin`.
-self_mistakes.vr, line 14: `count` is static: one value shared by every goblin, not kept in each one, so it's used with the module's name, `Goblin.count`, or by its name alone in Goblin's own code: `count`, not through `self`.
-self_mistakes.vr, line 15: `make` is static: one method shared by every goblin, not one of each goblin's own, so it's used with the module's name, `Goblin.make( … )`, or by its name alone in Goblin's own code: `make( … )`, not through `self`.
-self_mistakes.vr, line 16: `self` is the module whose code is running, so it can't be given another value. To change one of its fields, write the field after `self.`, like `self.hp: 3;`.
-self_mistakes.vr, line 17: `self` is the module whose code is running, so it can't be given another value. To change one of its fields, write the field after `self.`, like `self.hp: 3;`.
-self_mistakes.vr, line 18: There's already a field called `hp` (line 2). A name means one thing at a time, so give this one another name.
-self_mistakes.vr, line 19: There's already a field called `hp` (line 2). A name means one thing at a time, so give this one another name.
-self_mistakes.vr, line 22: A module only sends its own events, so `send` names the event alone, without `self.`: `send Hurt( … );`.
-self_mistakes.vr, line 23: `destroy` removes a module from the game, and `self.hp` is an `int`. To empty `self.hp`, give it `nothing`: `self.hp: nothing;`.
-self_mistakes.vr, line 27: `self` only means something inside a module's own code (its methods, `init`, `update`, `enter` and `exit`), where it's the module whose code is running. Out here, use a variable that holds the module you mean, like `goblin.hp` rather than `self.hp`.
-self_mistakes.vr, line 28: `self` only means something inside a module's own code (its methods, `init`, `update`, `enter` and `exit`), where it's the module whose code is running. Out here, use a variable that holds the module you mean, like `goblin.hp` rather than `self.hp`.
-self_mistakes.vr, line 31: `self` only means something inside a module's own code (its methods, `init`, `update`, `enter` and `exit`), where it's the module whose code is running. Out here, use a variable that holds the module you mean, like `goblin.hp` rather than `self.hp`.
-self_mistakes.vr, line 35: `self` only means something inside a module's own code (its methods, `init`, `update`, `enter` and `exit`), where it's the module whose code is running. Out here, use a variable that holds the module you mean, like `goblin.hp` rather than `self.hp`.
-self_mistakes.vr, line 38: `self` is one of Veer's own words, so it can't be used as a name. Give it another name, like `mySelf`.
-self_mistakes.vr, line 39: Veer writes `this` as `self`: inside a module's own code, `self` is the module whose code is running, as in `self.hp -: 1;` or `World.foes.add(self);`. Its own fields and methods can also be used by name alone: `hp -: 1;`.
+self_mistakes.cas, line 4: `most` is static: one value shared by every goblin, so its starting value can't use `self`, which is one goblin. Start it with a value of its own, or with another static one.
+self_mistakes.cas, line 7: `spawnWave` is static: it belongs to Goblin, not to one goblin, so it has no `self`. Give it a Goblin to work on: `static method spawnWave(Goblin goblin)`, then use `goblin`.
+self_mistakes.cas, line 14: `count` is static: one value shared by every goblin, not kept in each one, so it's used with the module's name, `Goblin.count`, or by its name alone in Goblin's own code: `count`, not through `self`.
+self_mistakes.cas, line 15: `make` is static: one method shared by every goblin, not one of each goblin's own, so it's used with the module's name, `Goblin.make( … )`, or by its name alone in Goblin's own code: `make( … )`, not through `self`.
+self_mistakes.cas, line 16: `self` is the module whose code is running, so it can't be given another value. To change one of its fields, write the field after `self.`, like `self.hp: 3;`.
+self_mistakes.cas, line 17: `self` is the module whose code is running, so it can't be given another value. To change one of its fields, write the field after `self.`, like `self.hp: 3;`.
+self_mistakes.cas, line 18: There's already a field called `hp` (line 2). A name means one thing at a time, so give this one another name.
+self_mistakes.cas, line 19: There's already a field called `hp` (line 2). A name means one thing at a time, so give this one another name.
+self_mistakes.cas, line 22: A module only sends its own events, so `send` names the event alone, without `self.`: `send Hurt( … );`.
+self_mistakes.cas, line 23: `destroy` removes a module from the game, and `self.hp` is an `int`. To empty `self.hp`, give it `nothing`: `self.hp: nothing;`.
+self_mistakes.cas, line 27: `self` only means something inside a module's own code (its methods, `init`, `update`, `enter` and `exit`), where it's the module whose code is running. Out here, use a variable that holds the module you mean, like `goblin.hp` rather than `self.hp`.
+self_mistakes.cas, line 28: `self` only means something inside a module's own code (its methods, `init`, `update`, `enter` and `exit`), where it's the module whose code is running. Out here, use a variable that holds the module you mean, like `goblin.hp` rather than `self.hp`.
+self_mistakes.cas, line 31: `self` only means something inside a module's own code (its methods, `init`, `update`, `enter` and `exit`), where it's the module whose code is running. Out here, use a variable that holds the module you mean, like `goblin.hp` rather than `self.hp`.
+self_mistakes.cas, line 35: `self` only means something inside a module's own code (its methods, `init`, `update`, `enter` and `exit`), where it's the module whose code is running. Out here, use a variable that holds the module you mean, like `goblin.hp` rather than `self.hp`.
+self_mistakes.cas, line 38: `self` is one of Cas's own words, so it can't be used as a name. Give it another name, like `mySelf`.
+self_mistakes.cas, line 39: Cas writes `this` as `self`: inside a module's own code, `self` is the module whose code is running, as in `self.hp -: 1;` or `World.foes.add(self);`. Its own fields and methods can also be used by name alone: `hp -: 1;`.
 Nothing was run.

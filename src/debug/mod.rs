@@ -1,4 +1,4 @@
-//! The debugger: `veer run --debug`, which runs a program while an editor watches and steers
+//! The debugger: `cas run --debug`, which runs a program while an editor watches and steers
 //! it over standard input and output, one JSON message to a line (docs/debug-json.md).
 //!
 //! The program is translated with a mark before each statement (`src/luau/notes.rs`). A mark
@@ -9,7 +9,7 @@
 //! goes on when told. Between frames it listens too, so a program that's only waiting can be
 //! paused, stopped or given breakpoints.
 //!
-//! Stepping, with each piece of code's call told apart by its `_veer`:
+//! Stepping, with each piece of code's call told apart by its `_cas`:
 //!
 //! - **into:** pauses on the next line run, anywhere.
 //! - **over:** pauses on the next line of the same call, or once that call has ended, on the
@@ -20,7 +20,7 @@
 //! `await` or a `wait` lets the game run on until that code goes on, and the editor is told
 //! it's waiting. If that code ends, the next line run anywhere pauses.
 //!
-//! The same session runs `veer run --reload` too: the program is translated without the
+//! The same session runs `cas run --reload` too: the program is translated without the
 //! debugger's marks, so it runs at full speed, and only `reload` and `stop` steer it. Both
 //! take `reload` (see [`crate::reload`]): the new code is translated at once, and put in at
 //! the next frame boundary, never in the middle of a frame.
@@ -56,8 +56,8 @@ pub type Rebuild = Box<dyn FnMut(&[(String, String)], &Editing) -> Result<Built,
 
 /// What kind of session the editor started.
 pub struct Session {
-    /// `veer run --debug`: the debugger's marks are in, and every command works. Otherwise
-    /// `veer run --reload`: only `start`, `reload` and `stop`.
+    /// `cas run --debug`: the debugger's marks are in, and every command works. Otherwise
+    /// `cas run --reload`: only `start`, `reload` and `stop`.
     pub debugging: bool,
     /// How to translate the program again for `reload`; without it, `reload` isn't possible.
     pub rebuild: Option<Rebuild>,
@@ -69,7 +69,7 @@ pub const FORMAT: u32 = 1;
 /// How many items `expand` gives when it isn't told.
 const ITEMS: usize = 100;
 
-/// Real time aims for this many frames a second, as in `veer run`.
+/// Real time aims for this many frames a second, as in `cas run`.
 const FRAMES_A_SECOND: f64 = 60.0;
 
 /// Runs a program translated for debugging ([`crate::project::translate_for_debugging`]),
@@ -114,7 +114,7 @@ pub fn session_run(
     let ready = Object::new()
         .text("event", "ready")
         .number("format", FORMAT)
-        .text("veer", crate::VERSION)
+        .text("cas", crate::VERSION)
         .text("mode", if session.debugging { "debug" } else { "reload" })
         .raw(
             "files",
@@ -148,7 +148,7 @@ pub fn session_run(
                 .text("event", "error")
                 .text(
                     "message",
-                    "This program wasn't translated for debugging, which is a bug in Veer.",
+                    "This program wasn't translated for debugging, which is a bug in Cas.",
                 )
                 .done(),
         );
@@ -192,7 +192,7 @@ pub fn session_run(
     };
     let lua = Lua::new();
     if program.debug.is_none() {
-        // A `--reload` session: the Luau is Veer's own, as for `veer run`.
+        // A `--reload` session: the Luau is Cas's own, as for `cas run`.
         crate::run::fast_builtins(&lua);
     }
     let mut hosted = Hosted::new(lua, program, &built.names, options);
@@ -295,7 +295,7 @@ impl Talk {
                 self.complain(
                     None,
                     &format!(
-                        "Veer couldn't read that message as JSON ({why}). Send one JSON object to \
+                        "Cas couldn't read that message as JSON ({why}). Send one JSON object to \
                          a line, like {{\"command\": \"continue\"}}."
                     ),
                 );
@@ -326,7 +326,7 @@ impl Talk {
                 self.complain(
                     id,
                     &format!(
-                        "\"{name}\" works only with the debugger: start Veer with `veer run --debug` \
+                        "\"{name}\" works only with the debugger: start Cas with `cas run --debug` \
                          instead of `--reload`. Reloading works with both."
                     ),
                 );
@@ -372,7 +372,7 @@ impl Talk {
                     self.complain(
                         id,
                         "\"setBreakpoints\" needs the \"file\" and its \"lines\": {\"command\": \
-                         \"setBreakpoints\", \"file\": \"hero.vr\", \"lines\": [12]}.",
+                         \"setBreakpoints\", \"file\": \"hero.cas\", \"lines\": [12]}.",
                     );
                     return Flow::Stay;
                 };
@@ -498,7 +498,7 @@ impl Talk {
                 self.complain(
                     id,
                     &format!(
-                        "Veer doesn't know the command \"{other}\". The commands are start, \
+                        "Cas doesn't know the command \"{other}\". The commands are start, \
                          setBreakpoints, continue, pause, stepOver, stepInto, stepOut, values, \
                          expand, reload and stop."
                     ),
@@ -536,7 +536,7 @@ impl Talk {
                             id,
                             &format!(
                                 "Each of \"files\" is a file's text, as a string: \"{name}\" \
-                                 isn't one. Like {{\"files\": {{\"hero.vr\": \"…\"}}}}."
+                                 isn't one. Like {{\"files\": {{\"hero.cas\": \"…\"}}}}."
                             ),
                         );
                         return;
@@ -549,7 +549,7 @@ impl Talk {
                 self.complain(
                     id,
                     "\"files\" holds the files not saved yet, each name with its text: \
-                     {\"files\": {\"hero.vr\": \"…\"}}. Leave it out to read every file \
+                     {\"files\": {\"hero.cas\": \"…\"}}. Leave it out to read every file \
                      from the disk.",
                 );
                 return;
@@ -884,10 +884,7 @@ fn breakpoints_json(placed: &Breakpoints, id: Option<&Json>) -> String {
         .collect();
     with_id(Object::new().text("event", "breakpoints"), id)
         .text("file", &placed.file)
-        .maybe_text(
-            "veerFile",
-            placed.veer_file.as_ref().map(|(_, n)| n.as_str()),
-        )
+        .maybe_text("casFile", placed.cas_file.as_ref().map(|(_, n)| n.as_str()))
         .raw("lines", &json::list(&lines))
         .done()
 }

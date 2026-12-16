@@ -1,8 +1,8 @@
-freed_word_mistakes.vr, line 1: `group "…";` names a heading for the fields after it, so it goes inside a module, above them: `module Hero { group "Movement"; float speed: 5; }`.
-freed_word_mistakes.vr, line 2: `when` goes inside a `check`, one for each option: `check mood { when Calm { … } when Angry { … } }`.
-freed_word_mistakes.vr, line 3: `error` goes straight after a `try` block: `try { … } error (string message) { … }`.
-freed_word_mistakes.vr, line 4: `error` goes straight after a `try` block: `try { … } error (string message) { … }`.
-freed_word_mistakes.vr, line 6: `lock` is one of Veer's own words, so it can't be used as a name. Give it another name, like `myLock`.
-freed_word_mistakes.vr, line 7: Veer doesn't know `all`. To wait for all of several tasks, name them in brackets after `await`: `await all(openA, openB);`. As a name, `all` is made with its type first, as in `int all: 0;`.
-freed_word_mistakes.vr, line 8: Veer doesn't know `first`. To wait for the first of several tasks, name them in brackets after `await`: `await first(openA, openB);`. As a name, `first` is made with its type first, as in `int first: 0;`.
+freed_word_mistakes.cas, line 1: `group "…";` names a heading for the fields after it, so it goes inside a module, above them: `module Hero { group "Movement"; float speed: 5; }`.
+freed_word_mistakes.cas, line 2: `when` goes inside a `check`, one for each option: `check mood { when Calm { … } when Angry { … } }`.
+freed_word_mistakes.cas, line 3: `error` goes straight after a `try` block: `try { … } error (string message) { … }`.
+freed_word_mistakes.cas, line 4: `error` goes straight after a `try` block: `try { … } error (string message) { … }`.
+freed_word_mistakes.cas, line 6: `lock` is one of Cas's own words, so it can't be used as a name. Give it another name, like `myLock`.
+freed_word_mistakes.cas, line 7: Cas doesn't know `all`. To wait for all of several tasks, name them in brackets after `await`: `await all(openA, openB);`. As a name, `all` is made with its type first, as in `int all: 0;`.
+freed_word_mistakes.cas, line 8: Cas doesn't know `first`. To wait for the first of several tasks, name them in brackets after `await`: `await first(openA, openB);`. As a name, `first` is made with its type first, as in `int first: 0;`.
 Nothing was run.

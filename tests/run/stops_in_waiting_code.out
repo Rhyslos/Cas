@@ -1,3 +1,3 @@
 called
 opening
-stops_in_waiting_code.vr, line 9: opened is nothing, so 1 can't be added to it. Give opened a value first, or ask before using it: `is opened != nothing? then { … }`.
+stops_in_waiting_code.cas, line 9: opened is nothing, so 1 can't be added to it. Give opened a value first, or ask before using it: `is opened != nothing? then { … }`.

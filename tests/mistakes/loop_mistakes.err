@@ -1,13 +1,13 @@
-loop_mistakes.vr, line 1: A range counts with whole numbers, so its counter is an `int`: `loop (int x in …)`.
-loop_mistakes.vr, line 2: A range counts with whole numbers (`int`s), but `0.5` is a `float`. Round it first: `0.5.round()`.
-loop_mistakes.vr, line 3: A range's step can't be 0: it would never get anywhere. Step by another number, like `by 1` or `by -1`.
-loop_mistakes.vr, line 4: `i` is set by the loop each round, so it can't be changed inside the loop. To work with a changed value, make a new variable from it: `int next: i;`.
-loop_mistakes.vr, line 5: A range like `1..6` only goes in a loop (`loop (int i in 1..6)`) or after `in` (`is hp in 1..5?`).
-loop_mistakes.vr, line 6: A range like `1..6` only goes in a loop (`loop (int i in 1..6)`) or after `in` (`is hp in 1..5?`).
-loop_mistakes.vr, line 8: A range holds whole numbers, and `hp` is a `float`. Round it first (`hp.round() in …`), or compare: `hp >= 1 && hp <= 5`.
-loop_mistakes.vr, line 9: A range holds whole numbers, and `"a"` is text. Ask about an `int` instead, as in `hp in 1..5`.
-loop_mistakes.vr, line 10: Counting has three parts split by `;`: `loop (int i: 0; i < 10; i +: 1) { … }`.
-loop_mistakes.vr, line 11: A question needs a yes or no (`true` or `false`), but `i` is an `int`. Compare it to make a question: `i > 0`.
-loop_mistakes.vr, line 12: A loop's block goes in braces: `loop 3 { … }`.
-loop_mistakes.vr, line 13: The `(` of the loop on line 13 isn't closed: it needs a `)`.
+loop_mistakes.cas, line 1: A range counts with whole numbers, so its counter is an `int`: `loop (int x in …)`.
+loop_mistakes.cas, line 2: A range counts with whole numbers (`int`s), but `0.5` is a `float`. Round it first: `0.5.round()`.
+loop_mistakes.cas, line 3: A range's step can't be 0: it would never get anywhere. Step by another number, like `by 1` or `by -1`.
+loop_mistakes.cas, line 4: `i` is set by the loop each round, so it can't be changed inside the loop. To work with a changed value, make a new variable from it: `int next: i;`.
+loop_mistakes.cas, line 5: A range like `1..6` only goes in a loop (`loop (int i in 1..6)`) or after `in` (`is hp in 1..5?`).
+loop_mistakes.cas, line 6: A range like `1..6` only goes in a loop (`loop (int i in 1..6)`) or after `in` (`is hp in 1..5?`).
+loop_mistakes.cas, line 8: A range holds whole numbers, and `hp` is a `float`. Round it first (`hp.round() in …`), or compare: `hp >= 1 && hp <= 5`.
+loop_mistakes.cas, line 9: A range holds whole numbers, and `"a"` is text. Ask about an `int` instead, as in `hp in 1..5`.
+loop_mistakes.cas, line 10: Counting has three parts split by `;`: `loop (int i: 0; i < 10; i +: 1) { … }`.
+loop_mistakes.cas, line 11: A question needs a yes or no (`true` or `false`), but `i` is an `int`. Compare it to make a question: `i > 0`.
+loop_mistakes.cas, line 12: A loop's block goes in braces: `loop 3 { … }`.
+loop_mistakes.cas, line 13: The `(` of the loop on line 13 isn't closed: it needs a `)`.
 Nothing was run.

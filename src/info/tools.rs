@@ -1,4 +1,4 @@
-//! Veer's ready-made tools, by the type they're used on, for an editor's suggestions after a
+//! Cas's ready-made tools, by the type they're used on, for an editor's suggestions after a
 //! `.`: `scores.` offers the array tools, `Maths.` the maths tools. `T` stands for the type of
 //! an array's or grid's items, and `V` for the vector's own type.
 

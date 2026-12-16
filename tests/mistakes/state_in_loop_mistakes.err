@@ -1,11 +1,11 @@
-state_in_loop_mistakes.vr, line 5: The loop goes through `Mood`'s options, so its variable is a `Mood`: `loop (Mood m in Mood)`.
-state_in_loop_mistakes.vr, line 6: A loop goes through all of a state's options, so `in` is followed by the state's name: `loop (Mood m in Mood)`.
-state_in_loop_mistakes.vr, line 7: The loop goes through `Mood`'s options, so its variable is a `Mood`: `loop (Mood m in Mood)`.
-state_in_loop_mistakes.vr, line 8: `m` is set by the loop each round, so it can't be changed inside the loop. To work with a changed value, make a new variable from it: `Mood next: m;`.
-state_in_loop_mistakes.vr, line 9: A loop with `in` goes through a range (`loop (int i in 0..9)`), a state's options (`loop (Mood m in Mood)`), an array (`loop (int s in scores)`) or a grid, but `"abc"` is text.
-state_in_loop_mistakes.vr, line 10: `mood` is a `Mood` and `GameState.ActiveGame` is a `GameState`, so one can never be inside the other. Compare it with one of `Mood`'s options: `mood in Mood.Calm`.
-state_in_loop_mistakes.vr, line 11: `3` is an `int`, so it can't be inside `GameState.ActiveGame`, one of `GameState`'s options. Ask about a `GameState` instead: `GameState now: GameState.MainMenu;` then `now in GameState.ActiveGame`.
-state_in_loop_mistakes.vr, line 12: `in` asks about a range (`hp in 1..5`) or a state's option (`now in GameState.ActiveGame`), but `"ActiveGame"` is text. To ask about an option, write `now in GameState.MainMenu`.
-state_in_loop_mistakes.vr, line 13: `in` asks whether an option is inside another, and `nothing` is no option at all. To ask about `nothing`, write `is x == nothing?`.
-state_in_loop_mistakes.vr, line 14: `mood` is a `Mood` and `GameState.MainMenu` is a `GameState`, so they can never be the same. Compare it with a `Mood`, like `mood == Mood.Calm`.
+state_in_loop_mistakes.cas, line 5: The loop goes through `Mood`'s options, so its variable is a `Mood`: `loop (Mood m in Mood)`.
+state_in_loop_mistakes.cas, line 6: A loop goes through all of a state's options, so `in` is followed by the state's name: `loop (Mood m in Mood)`.
+state_in_loop_mistakes.cas, line 7: The loop goes through `Mood`'s options, so its variable is a `Mood`: `loop (Mood m in Mood)`.
+state_in_loop_mistakes.cas, line 8: `m` is set by the loop each round, so it can't be changed inside the loop. To work with a changed value, make a new variable from it: `Mood next: m;`.
+state_in_loop_mistakes.cas, line 9: A loop with `in` goes through a range (`loop (int i in 0..9)`), a state's options (`loop (Mood m in Mood)`), an array (`loop (int s in scores)`) or a grid, but `"abc"` is text.
+state_in_loop_mistakes.cas, line 10: `mood` is a `Mood` and `GameState.ActiveGame` is a `GameState`, so one can never be inside the other. Compare it with one of `Mood`'s options: `mood in Mood.Calm`.
+state_in_loop_mistakes.cas, line 11: `3` is an `int`, so it can't be inside `GameState.ActiveGame`, one of `GameState`'s options. Ask about a `GameState` instead: `GameState now: GameState.MainMenu;` then `now in GameState.ActiveGame`.
+state_in_loop_mistakes.cas, line 12: `in` asks about a range (`hp in 1..5`) or a state's option (`now in GameState.ActiveGame`), but `"ActiveGame"` is text. To ask about an option, write `now in GameState.MainMenu`.
+state_in_loop_mistakes.cas, line 13: `in` asks whether an option is inside another, and `nothing` is no option at all. To ask about `nothing`, write `is x == nothing?`.
+state_in_loop_mistakes.cas, line 14: `mood` is a `Mood` and `GameState.MainMenu` is a `GameState`, so they can never be the same. Compare it with a `Mood`, like `mood == Mood.Calm`.
 Nothing was run.

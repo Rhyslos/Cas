@@ -1,3 +1,3 @@
-lone_semicolon.vr, line 1: There's a `;` with no statement before it. Take it out: one `;` ends each statement.
-lone_semicolon.vr, line 2: There's a `;` with no statement before it. Take it out: one `;` ends each statement.
+lone_semicolon.cas, line 1: There's a `;` with no statement before it. Take it out: one `;` ends each statement.
+lone_semicolon.cas, line 2: There's a `;` with no statement before it. Take it out: one `;` ends each statement.
 Nothing was run.

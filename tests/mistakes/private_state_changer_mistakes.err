@@ -1,3 +1,3 @@
-private_state_changer_mistakes.vr, line 10: Only `Goblin`'s own methods change its state, so whatever has to happen along with the change can't be skipped. Write a method in `Goblin` that changes it: `method angry() { state: Mood.Angry; }`, and call that: `g.angry();`.
-private_state_changer_mistakes.vr, line 11: Only `Goblin`'s own methods change its state, so whatever has to happen along with the change can't be skipped. Call its method that does it instead: `g.rest();`.
+private_state_changer_mistakes.cas, line 10: Only `Goblin`'s own methods change its state, so whatever has to happen along with the change can't be skipped. Write a method in `Goblin` that changes it: `method angry() { state: Mood.Angry; }`, and call that: `g.angry();`.
+private_state_changer_mistakes.cas, line 11: Only `Goblin`'s own methods change its state, so whatever has to happen along with the change can't be skipped. Call its method that does it instead: `g.rest();`.
 Nothing was run.

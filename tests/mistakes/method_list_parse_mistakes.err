@@ -1,5 +1,5 @@
-method_list_parse_mistakes.vr, line 5: The `(` of greetings[0]( on line 5 isn't closed: it needs a `)`.
-method_list_parse_mistakes.vr, line 6: Put a `,` between the values in greetings[0]( … ).
-method_list_parse_mistakes.vr, line 7: The `(` on line 7 isn't closed: a method's type needs a `)` after its values, as in `loop (method() step in steps)`.
-method_list_parse_mistakes.vr, line 10: The loop's variable needs a name after its type: `loop (async method() item in …)`.
+method_list_parse_mistakes.cas, line 5: The `(` of greetings[0]( on line 5 isn't closed: it needs a `)`.
+method_list_parse_mistakes.cas, line 6: Put a `,` between the values in greetings[0]( … ).
+method_list_parse_mistakes.cas, line 7: The `(` on line 7 isn't closed: a method's type needs a `)` after its values, as in `loop (method() step in steps)`.
+method_list_parse_mistakes.cas, line 10: The loop's variable needs a name after its type: `loop (async method() item in …)`.
 Nothing was run.

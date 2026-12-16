@@ -1,0 +1,89 @@
+-- cas run --step 0.25 --frames 40
+-- Events, states, timers and `update` in the order they happen, with problems that stop only
+-- their own piece of code: an `update` for that frame, an `enter` or `exit`, a timer's block,
+-- a linked method. The same as before 0.31, when each `enter` and `exit` had a coroutine of
+-- its own and each event's links were copied before it was heard.
+state Phase = [Idle, Busy, Done];
+event Rang(int times);
+event Ended();
+
+module Bell {
+    state: Phase.Idle;
+    int rings: 0;
+    link Rang: hear;
+    method hear(int times) {
+        rings +: times;
+        print("bell heard", times, "now", rings);
+        is times == 3? then {
+            int broken: nothing;
+            print(broken + 1);
+        }
+        is times == 2? then {
+            unlink Rang: hear;
+            link Rang: hear;
+            print("bell linked again while hearing");
+        }
+    }
+    enter Busy {
+        print("enter Busy from", stateOrigin);
+        send Rang(2);
+        after 0.5 { print("Busy timer"); state: Phase.Done; }
+    }
+    exit Busy {
+        print("exit Busy after", stateTime);
+        float none: nothing;
+        print(none * 2);
+    }
+    enter Done {
+        print("enter Done, waiting");
+        wait 0.5;
+        print("Done waited");
+        send Ended();
+    }
+    exit Done { print("exit Done"); }
+    method busy() { state: Phase.Busy; print("busy() goes on"); }
+    method idle() { state: Phase.Idle; }
+    update Busy {
+        print("update Busy", rings);
+        is rings > 3? then {
+            int none: nothing;
+            print(none - 1);
+        }
+    }
+}
+
+module Counter {
+    int heard: 0;
+    link Rang: count;
+    method count(int times) {
+        heard +: 1;
+        print("counter heard", times);
+    }
+}
+
+Bell bell: new Bell;
+Counter counter: new Counter;
+link Ended: finished;
+method finished() { print("game heard Ended"); }
+
+send Rang(1);
+print("after send");
+bell.busy();
+print("after Busy");
+send Rang(3);
+Timer t: every 0.75 {
+    print("every", counter.heard);
+    is counter.heard > 4? then {
+        int none: nothing;
+        print(none + 2);
+    }
+    send Rang(1);
+};
+wait 3;
+t.stop();
+bell.idle();
+destroy bell;
+send Rang(9);
+wait 1;
+print("end", counter.heard);
+end

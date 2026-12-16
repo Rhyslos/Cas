@@ -1,9 +1,9 @@
 //! Only the code that runs often is made native code, and a reload makes again only what
 //! changed (0.33, decision 200). These tests keep that from changing what a program does.
 //!
-//! Everything here is run two ways: as Veer does now, and with
-//! `veer::luau::native_everywhere`, which makes every piece of a program native code and loads
-//! every piece afresh on a reload, as Veer did before 0.33. Both must print exactly the same,
+//! Everything here is run two ways: as Cas does now, and with
+//! `cas::luau::native_everywhere`, which makes every piece of a program native code and loads
+//! every piece afresh on a reload, as Cas did before 0.33. Both must print exactly the same,
 //! show the same problems on the same lines, and give the same reports when new code goes in.
 //!
 //! `big_project` writes the big programs this is measured on (`tools/speed/big.sh`): many
@@ -16,11 +16,11 @@ use std::path::Path;
 use std::rc::Rc;
 use std::sync::Mutex;
 
-use veer::host::{Hosted, Options, Reload};
-use veer::luau::Editing;
-use veer::mlua::Lua;
-use veer::project::{translate, translate_for_editor, Built, InMemory};
-use veer::run::{run_translated, shown_line, Clock, Saves, Stop};
+use cas::host::{Hosted, Options, Reload};
+use cas::luau::Editing;
+use cas::mlua::Lua;
+use cas::project::{translate, translate_for_editor, Built, InMemory};
+use cas::run::{run_translated, shown_line, Clock, Saves, Stop};
 
 /// The switch is one for the whole process: one test at a time uses it.
 static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
@@ -28,9 +28,9 @@ static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
 /// Runs `f` with every piece native, as before 0.33 (`everywhere`), or only the code that runs
 /// often, as now.
 fn with_native<R>(everywhere: bool, f: impl FnOnce() -> R) -> R {
-    veer::luau::native_everywhere(everywhere);
+    cas::luau::native_everywhere(everywhere);
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f));
-    veer::luau::native_everywhere(false);
+    cas::luau::native_everywhere(false);
     result.unwrap_or_else(|e| std::panic::resume_unwind(e))
 }
 
@@ -103,7 +103,7 @@ method Vector3 at{name}() {{ return workers{name}[0].at; }}
     )
 }
 
-/// A big program of `files` files of `units` parts each, and a `main.vr` that adds up what
+/// A big program of `files` files of `units` parts each, and a `main.cas` that adds up what
 /// they hold every second: each file as its name and its text. A part is 61 lines, so 5 files
 /// of 11 parts are about 3,500 lines, and 20 files of 11 about 14,000.
 pub fn big_project(files: usize, units: usize) -> Vec<(String, String)> {
@@ -180,7 +180,7 @@ fn printed(built: &Built, frames: u64) -> String {
 
 fn printed_project(project: &[(String, String)], frames: u64) -> String {
     let built = translate(
-        "main.vr",
+        "main.cas",
         "main",
         main_of(project),
         &mut files_of(project),
@@ -205,7 +205,7 @@ fn big_programs_print_the_same_either_way() {
     // Each part's methods, `update`, `enter`, `exit`, timers and rule are marked, never its
     // setting up.
     let built = translate(
-        "main.vr",
+        "main.cas",
         "main",
         main_of(&project),
         &mut files_of(&project),
@@ -260,32 +260,32 @@ fn test_programs_print_the_same_either_way() {
     let mut programs: Vec<_> = fs::read_dir(tests.join("run"))
         .unwrap()
         .map(|e| e.unwrap().path())
-        .filter(|p| p.extension().is_some_and(|e| e == "vr"))
+        .filter(|p| p.extension().is_some_and(|e| e == "cas"))
         .collect();
     programs.sort();
     for path in programs {
         let text = fs::read_to_string(&path).unwrap();
         let folder = path.parent().unwrap().to_path_buf();
         run(path.display().to_string(), &|| {
-            let mut files = veer::project::Disk {
+            let mut files = cas::project::Disk {
                 folder: folder.clone(),
             };
-            translate("program.vr", "main", &text, &mut files, false)
+            translate("program.cas", "main", &text, &mut files, false)
         });
     }
     let mut projects: Vec<_> = fs::read_dir(tests.join("projects"))
         .unwrap()
         .map(|e| e.unwrap().path())
-        .filter(|p| p.join("main.vr").is_file())
+        .filter(|p| p.join("main.cas").is_file())
         .collect();
     projects.sort();
     for folder in projects {
-        let text = fs::read_to_string(folder.join("main.vr")).unwrap();
+        let text = fs::read_to_string(folder.join("main.cas")).unwrap();
         let built = translate(
-            "main.vr",
+            "main.cas",
             "main",
             &text,
-            &mut veer::project::Disk {
+            &mut cas::project::Disk {
                 folder: folder.clone(),
             },
             false,
@@ -295,10 +295,10 @@ fn test_programs_print_the_same_either_way() {
         }
         run(folder.display().to_string(), &|| {
             translate(
-                "main.vr",
+                "main.cas",
                 "main",
                 &text,
-                &mut veer::project::Disk {
+                &mut cas::project::Disk {
                     folder: folder.clone(),
                 },
                 false,
@@ -339,14 +339,14 @@ end
 ";
     let build = || {
         let mut none = InMemory::default();
-        translate("goblin.vr", "main", source, &mut none, false)
+        translate("goblin.cas", "main", source, &mut none, false)
     };
     let now = with_native(false, || printed(&build(), 30));
     let before = with_native(true, || printed(&build(), 30));
     assert_eq!(now, before);
     for line in [5, 6, 7, 8, 9, 11, 14, 15, 19] {
         assert!(
-            now.contains(&format!("goblin.vr, line {line}:")),
+            now.contains(&format!("goblin.cas, line {line}:")),
             "no problem shown on line {line}:\n{now}"
         );
     }
@@ -367,7 +367,7 @@ impl Session {
             reload: false,
         };
         let built = translate_for_editor(
-            "main.vr",
+            "main.cas",
             "main",
             main_of(project),
             &mut files_of(project),
@@ -402,7 +402,7 @@ impl Session {
 
     fn reload(&mut self, project: &[(String, String)]) {
         let built = translate_for_editor(
-            "main.vr",
+            "main.cas",
             "main",
             main_of(project),
             &mut files_of(project),
@@ -496,18 +496,18 @@ fn reloads_report_and_print_the_same_either_way() {
 }
 
 /// Writes the big programs `tools/speed/big.sh` times into the folder named by
-/// `VEER_BIG_PROJECTS`: `small` (about 3,500 lines) and `large` (about 14,000).
+/// `CAS_BIG_PROJECTS`: `small` (about 3,500 lines) and `large` (about 14,000).
 #[test]
 #[ignore = "only for tools/speed/big.sh"]
 fn write_big_projects() {
-    let Ok(folder) = std::env::var("VEER_BIG_PROJECTS") else {
-        panic!("give the folder to write them in as VEER_BIG_PROJECTS");
+    let Ok(folder) = std::env::var("CAS_BIG_PROJECTS") else {
+        panic!("give the folder to write them in as CAS_BIG_PROJECTS");
     };
     for (name, files) in [("small", 5), ("large", 20)] {
         let at = Path::new(&folder).join(name);
         fs::create_dir_all(&at).unwrap();
         for (file, text) in big_project(files, 11) {
-            fs::write(at.join(format!("{file}.vr")), text).unwrap();
+            fs::write(at.join(format!("{file}.cas")), text).unwrap();
         }
     }
 }

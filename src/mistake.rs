@@ -107,7 +107,7 @@ impl Mistakes {
     }
 }
 
-/// Mistakes as a person reads them: `hello.vr, line 3: …`, one to a line.
+/// Mistakes as a person reads them: `hello.cas, line 3: …`, one to a line.
 pub fn as_text(file: &str, mistakes: &[Mistake]) -> String {
     as_text_in(&[file.to_string()], mistakes)
 }
@@ -135,7 +135,7 @@ fn file_name(names: &[String], file: usize) -> &str {
         .unwrap_or_default()
 }
 
-/// Hints as a person reads them: `hello.vr, line 3: Hint: …`, one to a line.
+/// Hints as a person reads them: `hello.cas, line 3: Hint: …`, one to a line.
 pub fn hints_as_text(names: &[String], hints: &[Mistake]) -> String {
     let mut out = String::new();
     for h in hints {
@@ -224,15 +224,15 @@ mod tests {
             message: "a \"quote\", a \\ and a\ttab\u{1}".into(),
         }];
         assert_eq!(
-            as_json("C:\\games\\a.vr", &m),
-            "[\n  {\"kind\": \"mistake\", \"file\": \"C:\\\\games\\\\a.vr\", \"line\": 2, \
+            as_json("C:\\games\\a.cas", &m),
+            "[\n  {\"kind\": \"mistake\", \"file\": \"C:\\\\games\\\\a.cas\", \"line\": 2, \
              \"column\": 5, \"message\": \"a \\\"quote\\\", a \\\\ and a\\ttab\\u0001\"}\n]\n"
         );
     }
 
     #[test]
     fn json_of_no_mistakes_is_an_empty_list() {
-        assert_eq!(as_json("a.vr", &[]), "[]\n");
+        assert_eq!(as_json("a.cas", &[]), "[]\n");
     }
 
     #[test]

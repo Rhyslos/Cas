@@ -1,4 +1,4 @@
-minus_before_a_method.vr, line 1: `-7.padded(3)` works out `7.padded(3)` first, on 7 without its `-`, and `-` can't be used on what that gives back, which is text. Put the number and its `-` in brackets, so the method goes on -7: `(-7).padded(3)`.
-minus_before_a_method.vr, line 2: `-2.5.decimals(1)` works out `2.5.decimals(1)` first, on 2.5 without its `-`, and `-` can't be used on what that gives back, which is text. Put the number and its `-` in brackets, so the method goes on -2.5: `(-2.5).decimals(1)`.
-minus_before_a_method.vr, line 4: `-` works on numbers, and `s` is text. To read text as a number, write `s.int()` or `s.float()`.
+minus_before_a_method.cas, line 1: `-7.padded(3)` works out `7.padded(3)` first, on 7 without its `-`, and `-` can't be used on what that gives back, which is text. Put the number and its `-` in brackets, so the method goes on -7: `(-7).padded(3)`.
+minus_before_a_method.cas, line 2: `-2.5.decimals(1)` works out `2.5.decimals(1)` first, on 2.5 without its `-`, and `-` can't be used on what that gives back, which is text. Put the number and its `-` in brackets, so the method goes on -2.5: `(-2.5).decimals(1)`.
+minus_before_a_method.cas, line 4: `-` works on numbers, and `s` is text. To read text as a number, write `s.int()` or `s.float()`.
 Nothing was run.

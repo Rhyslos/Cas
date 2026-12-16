@@ -662,7 +662,7 @@ impl Checker<'_> {
                 format!(" To add up its items, write `{s}.sum()`.")
             }
             Type::Rotation | Type::Colour => {
-                " Rotations and colours can't be used in maths in this version of Veer.".to_string()
+                " Rotations and colours can't be used in maths in this version of Cas.".to_string()
             }
             Type::Data(data) => match self.data.get(&**data).and_then(|d| d.values.first()) {
                 Some((first, _, _)) => {
@@ -2070,7 +2070,7 @@ impl Checker<'_> {
                 };
                 let message = if of_ty == Type::Unknown {
                     format!(
-                        "Veer has no tool called `.{name}()`. Check its spelling: text has \
+                        "Cas has no tool called `.{name}()`. Check its spelling: text has \
                              tools like `.upper()`, and numbers tools like `.round()`."
                     )
                 } else if let Type::State(state) = &of_ty {
@@ -2095,12 +2095,12 @@ impl Checker<'_> {
                     )
                 } else if tools == "none" {
                     format!(
-                        "Veer has no tool called `.{name}()` for {}: it has no tools.",
+                        "Cas has no tool called `.{name}()` for {}: it has no tools.",
                         of_ty.plain()
                     )
                 } else {
                     format!(
-                        "Veer has no tool called `.{name}()` for {}. Its tools: {tools}.",
+                        "Cas has no tool called `.{name}()` for {}. Its tools: {tools}.",
                         of_ty.plain()
                     )
                 };

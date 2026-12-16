@@ -1,12 +1,12 @@
-noise_and_weights_mistakes.vr, line 3: `Maths.noise()` takes one, two or three numbers: where along a line (`Maths.noise(x)`), across a plane (`Maths.noise(x, y)`) or through a space (`Maths.noise(x, y, z)`).
-noise_and_weights_mistakes.vr, line 4: `Maths.noise()` takes one, two or three numbers: where along a line (`Maths.noise(x)`), across a plane (`Maths.noise(x, y)`) or through a space (`Maths.noise(x, y, z)`).
-noise_and_weights_mistakes.vr, line 5: The value in `Maths.noise()` is a `float`, but `"here"` is text. Give it a `float` instead, like `1.5`.
-noise_and_weights_mistakes.vr, line 6: `Random.weighted()` picks one key from an array of numbers, each as likely as its number says, and `names` is an `Array(string)`. Give it an `Array(int)` or `Array(float)`: `Random.weighted(["sword": 1, "apple": 5])`.
-noise_and_weights_mistakes.vr, line 7: `Random.weighted()` picks one key from an array of numbers, each as likely as its number says, and `stuff` is an `Array`. Give it an `Array(int)` or `Array(float)`: `Random.weighted(["sword": 1, "apple": 5])`.
-noise_and_weights_mistakes.vr, line 8: `Random.weighted()` picks each key as likely as its number says, and a number below 0 can't say that. Give each a number of 0 or more (0 is never picked): `Random.weighted(["sword": 1, "apple": 5])`.
-noise_and_weights_mistakes.vr, line 9: `Random.weighted()` picks each key as likely as its number says, and a number below 0 can't say that. Give each a number of 0 or more (0 is never picked): `Random.weighted(["sword": 1, "apple": 5])`.
-noise_and_weights_mistakes.vr, line 10: `Random.weighted()` picks one key from an array of numbers, each as likely as its number says, and `3` is an `int`. Give it an `Array(int)` or `Array(float)`: `Random.weighted(["sword": 1, "apple": 5])`.
-noise_and_weights_mistakes.vr, line 11: `Random.weighted()` takes one array of numbers, and picks one of its keys, as likely as its number says: `Random.weighted(["sword": 1, "apple": 5])`.
-noise_and_weights_mistakes.vr, line 12: `Maths.remap()` takes 5 values, as in `Maths.remap(hp, 0, 100, 0, 1)`.
-noise_and_weights_mistakes.vr, line 13: `Maths.inverseLerp()` takes 3 values, as in `Maths.inverseLerp(0, 100, hp)`.
+noise_and_weights_mistakes.cas, line 3: `Maths.noise()` takes one, two or three numbers: where along a line (`Maths.noise(x)`), across a plane (`Maths.noise(x, y)`) or through a space (`Maths.noise(x, y, z)`).
+noise_and_weights_mistakes.cas, line 4: `Maths.noise()` takes one, two or three numbers: where along a line (`Maths.noise(x)`), across a plane (`Maths.noise(x, y)`) or through a space (`Maths.noise(x, y, z)`).
+noise_and_weights_mistakes.cas, line 5: The value in `Maths.noise()` is a `float`, but `"here"` is text. Give it a `float` instead, like `1.5`.
+noise_and_weights_mistakes.cas, line 6: `Random.weighted()` picks one key from an array of numbers, each as likely as its number says, and `names` is an `Array(string)`. Give it an `Array(int)` or `Array(float)`: `Random.weighted(["sword": 1, "apple": 5])`.
+noise_and_weights_mistakes.cas, line 7: `Random.weighted()` picks one key from an array of numbers, each as likely as its number says, and `stuff` is an `Array`. Give it an `Array(int)` or `Array(float)`: `Random.weighted(["sword": 1, "apple": 5])`.
+noise_and_weights_mistakes.cas, line 8: `Random.weighted()` picks each key as likely as its number says, and a number below 0 can't say that. Give each a number of 0 or more (0 is never picked): `Random.weighted(["sword": 1, "apple": 5])`.
+noise_and_weights_mistakes.cas, line 9: `Random.weighted()` picks each key as likely as its number says, and a number below 0 can't say that. Give each a number of 0 or more (0 is never picked): `Random.weighted(["sword": 1, "apple": 5])`.
+noise_and_weights_mistakes.cas, line 10: `Random.weighted()` picks one key from an array of numbers, each as likely as its number says, and `3` is an `int`. Give it an `Array(int)` or `Array(float)`: `Random.weighted(["sword": 1, "apple": 5])`.
+noise_and_weights_mistakes.cas, line 11: `Random.weighted()` takes one array of numbers, and picks one of its keys, as likely as its number says: `Random.weighted(["sword": 1, "apple": 5])`.
+noise_and_weights_mistakes.cas, line 12: `Maths.remap()` takes 5 values, as in `Maths.remap(hp, 0, 100, 0, 1)`.
+noise_and_weights_mistakes.cas, line 13: `Maths.inverseLerp()` takes 3 values, as in `Maths.inverseLerp(0, 100, hp)`.
 Nothing was run.

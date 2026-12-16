@@ -1,4 +1,4 @@
--- veer run --step 0.5
+-- cas run --step 0.5
 -- Comments stay on their line, with the spaces before them kept.
 int lives: 3;      -- how many tries are left
 int score: 0;      -- lined up with the one above

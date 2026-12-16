@@ -1,2 +1,2 @@
-missing_end_empty_file.vr, line 1: The file doesn't end with `end`. Every file ends with the word `end` on its last line.
+missing_end_empty_file.cas, line 1: The file doesn't end with `end`. Every file ends with the word `end` on its last line.
 Nothing was run.

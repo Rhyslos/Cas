@@ -119,7 +119,7 @@ impl Checker<'_> {
             Type::Rotation => {
                 self.mistakes.add(
                     name_pos,
-                    "A rotation's degrees can't be read one by one in this version of Veer. To \
+                    "A rotation's degrees can't be read one by one in this version of Cas. To \
                      keep them at hand, keep them in a `Vector3` as well.",
                 );
                 return Some((Type::Unknown, false));
@@ -269,7 +269,7 @@ impl Checker<'_> {
                     format!("A vector's parts are read without brackets: `{s}.{name}`.")
                 } else {
                     format!(
-                        "Veer has no tool called `.{name}()` for vectors. Their tools: \
+                        "Cas has no tool called `.{name}()` for vectors. Their tools: \
                          `length`, `normalized`, `distanceTo`, `dot`, `cross`, `lerp`, \
                          `moveTowards`, `angleTo`, `reflect`, and for a `Vector2`, `rotated` \
                          and `perpendicular`; their parts are `x`, `y` and `z`."
@@ -368,12 +368,12 @@ impl Checker<'_> {
         }
         let message = if of.ty == Type::Rotation {
             format!(
-                "Veer has no tool called `.{name}()` for rotations. A rotation has \
+                "Cas has no tool called `.{name}()` for rotations. A rotation has \
                  `.forward()`, the direction it faces: `{s}.forward()`."
             )
         } else {
             format!(
-                "Veer has no tool called `.{name}()` for colours. A colour has `.lerp(other, t)`, \
+                "Cas has no tool called `.{name}()` for colours. A colour has `.lerp(other, t)`, \
                  a colour between two, and `.withAlpha(a)`, the same colour as see-through as \
                  `a` says: `{s}.withAlpha(0.5)`. Its parts `r`, `g`, `b` and `a` are read \
                  without brackets."

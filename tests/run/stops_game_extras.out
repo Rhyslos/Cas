@@ -1,10 +1,10 @@
-stops_game_extras.vr, line 7: Random.range picks a number from a low up to a high, and its low (5.0) is above its high (1.0). Give the lower one first: `Random.range(2.5, 7.5)`.
-stops_game_extras.vr, line 13: dice.int picks a whole number from a low to a high, and its low (6) is above its high (1). Give the lower one first: `dice.int(1, 6)`.
-stops_game_extras.vr, line 20: withAlpha() gives a colour how see-through it is, from 0 (not at all there) to 1 (solid), and it got 1.5. Keep it between 0 and 1, like `.withAlpha(0.5)`.
-stops_game_extras.vr, line 25: Colour.fromHSV takes a hue in degrees, then a strength and a brightness from 0 to 1, and its strength is 2.0. Keep it between 0 and 1, like `Colour.fromHSV(120, 1, 0.5)`.
-stops_game_extras.vr, line 30: The seed is nothing, so a generator can't start from it. Give it a whole number, like `Random dice: 42;`.
-stops_game_extras.vr, line 36: dice is nothing, so int() can't be used on it. Give it a generator first, like `Random dice: 42;`.
-stops_game_extras.vr, line 41: s is nothing, so it can't follow. Give it a spring first, like `Spring cam: 0.3;`.
-stops_game_extras.vr, line 48: A tween slides once or more, and the tween of x was told to slide 0 times. Give `repeat` 1 or more: `repeat 3`.
-stops_game_extras.vr, line 53: The tween of x slides forever, so waiting for it would never end. Wait for some seconds instead (`wait 2;`), or stop it first (`t.stop();`), or give it a count: `repeat 3`.
+stops_game_extras.cas, line 7: Random.range picks a number from a low up to a high, and its low (5.0) is above its high (1.0). Give the lower one first: `Random.range(2.5, 7.5)`.
+stops_game_extras.cas, line 13: dice.int picks a whole number from a low to a high, and its low (6) is above its high (1). Give the lower one first: `dice.int(1, 6)`.
+stops_game_extras.cas, line 20: withAlpha() gives a colour how see-through it is, from 0 (not at all there) to 1 (solid), and it got 1.5. Keep it between 0 and 1, like `.withAlpha(0.5)`.
+stops_game_extras.cas, line 25: Colour.fromHSV takes a hue in degrees, then a strength and a brightness from 0 to 1, and its strength is 2.0. Keep it between 0 and 1, like `Colour.fromHSV(120, 1, 0.5)`.
+stops_game_extras.cas, line 30: The seed is nothing, so a generator can't start from it. Give it a whole number, like `Random dice: 42;`.
+stops_game_extras.cas, line 36: dice is nothing, so int() can't be used on it. Give it a generator first, like `Random dice: 42;`.
+stops_game_extras.cas, line 41: s is nothing, so it can't follow. Give it a spring first, like `Spring cam: 0.3;`.
+stops_game_extras.cas, line 48: A tween slides once or more, and the tween of x was told to slide 0 times. Give `repeat` 1 or more: `repeat 3`.
+stops_game_extras.cas, line 53: The tween of x slides forever, so waiting for it would never end. Wait for some seconds instead (`wait 2;`), or stop it first (`t.stop();`), or give it a count: `repeat 3`.
 the program carried on

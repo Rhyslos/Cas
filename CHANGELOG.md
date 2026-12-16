@@ -1,6 +1,27 @@
 # Changelog
 
-What each version of Veer added, newest first.
+What each version of Cas added, newest first.
+
+The language was called Veer until version 0.35, when it was renamed Cas. The entries before 0.35 keep the name they were written under: there, Veer means Cas, `veer` the `cas` command, `.vr` files `.cas` files, and Veer Game Engine Cascade Engine.
+
+## 0.35.0: Veer is renamed Cas
+
+Decision 202 (2026-12-16), the project lead's: the language is now **Cas**, the scripting language for **Cascade Engine** (the engine, called Veer Game Engine until now, is renamed too). It's a clean break: the language itself, and everything a program does, stays exactly the same; only the names change.
+
+- **Files end in `.cas`.** A game starts from `main.cas`, the project folder is the one holding the `main.cas`, and a library lives at `libraries/<name>/main.cas`. A file with any other ending, `.vr` included, is treated as any other non-Cas file: `cas run hero.vr` says it isn't a Cas file. There's no special message for old `.vr` files, since nobody has a project yet.
+- **The command is `cas`** (`cas.exe` on Windows): `cas run`, `cas check`, `cas test`, `cas format` and `cas info`. `cas --version` says `Cas 0.35.0`.
+- **Every message says Cas,** and names files with `.cas` (`main.cas, line 4: …`).
+- **The Rust crate is `cas`:** a host writes `cas = { git = "https://github.com/Rhyslos/Cas" }` in its Cargo.toml, and `cas::host::Hosted`, `cas::mlua` and so on in its code. Nothing else in the host API changed.
+- **JSON fields named after the language are renamed** (everything else in the JSON stays exactly the same): `cas info`'s `"veer"` (the version) is now `"cas"` (docs/editor-json.md); the debugger's and hot reload's `ready` event has `"cas"` for its version rather than `"veer"`, and the `breakpoints` event's `veerFile` is now `casFile` (docs/debug-json.md, used by `--reload` too). A save file starts `{"cas": 1, …}` rather than `{"veer": 1, …}`, so a save written by Veer isn't read: as with any file that isn't a save, `Save.read` gives `nothing`.
+- **Inside the Luau Cas writes,** the debugger's call number is `_cas` (was `_veer`), and the runtime's tables are named by `__cas` in their metatable (was `__veer`), which a host's Luau can read.
+- **Releases** are `cas-<version>-windows-x64.zip` and `cas-<version>-linux-x64.zip`, holding `cas.exe` or `cas`, published on [Cas's releases page](https://github.com/Rhyslos/Cas/releases).
+- **0.35 includes 0.34** (a host can hold a module still, below), which was never released on its own.
+
+### Changing your code
+
+- Rename each `.vr` file to `.cas`: `main.vr` becomes `main.cas`, and a library's `main.vr` becomes `main.cas`. What's inside the files stays the same (an `import … from "goblin"` is written without the ending, as before).
+- Run `cas` instead of `veer`: `cas run main.cas`.
+- A host: change `veer` to `cas` in its Cargo.toml (the address is now `https://github.com/Rhyslos/Cas`) and `veer::` to `cas::` in its code; an editor reading the JSON reads `cas` and `casFile` where it read `veer` and `veerFile`.
 
 ## 0.34.0: a host can hold a module still
 

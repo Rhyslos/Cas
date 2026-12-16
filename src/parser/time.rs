@@ -192,7 +192,7 @@ impl<'t> Parser<'t, '_> {
             let at = self.here();
             let message = match self.peek() {
                 Some(t) if t.is_word("to") || t.is_word("from") => format!(
-                    "Veer writes `:` between the event and the method, not `{}`: {example}.",
+                    "Cas writes `:` between the event and the method, not `{}`: {example}.",
                     t.shown()
                 ),
                 _ => format!("`{word}` needs `:` between the event and the method: {example}."),

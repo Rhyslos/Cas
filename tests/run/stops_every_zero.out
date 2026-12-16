@@ -1,1 +1,1 @@
-stops_every_zero.vr, line 5: `every` needs a number of seconds above 0, and it got 0.0, so it would run again and again without end. Give it more, like `every 0.5 { … }`.
+stops_every_zero.cas, line 5: `every` needs a number of seconds above 0, and it got 0.0, so it would run again and again without end. Give it more, like `every 0.5 { … }`.

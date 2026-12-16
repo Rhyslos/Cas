@@ -1,18 +1,18 @@
-variable_mistakes.vr, line 1: `lives` needs a value to start with: `int lives: …;`. For no value yet, write `int lives: nothing;`.
-variable_mistakes.vr, line 2: Values are set with `:`, not `=`: `int speed: …;`.
-variable_mistakes.vr, line 3: `half` is an `int`, but `7 / 2` is a `float` (`/` always gives a `float`). Round it first: `.round()`, `.floor()` or `.ceil()`.
-variable_mistakes.vr, line 4: `rounded` is an `int`, but `2.5` is a `float`. Round it first: `.round()`, `.floor()` or `.ceil()`.
-variable_mistakes.vr, line 5: `name` is text, but `12` is an `int`. To make it text, put it in text: `"{12}"`.
-variable_mistakes.vr, line 6: `alive` is a `bool`, but `1` is an `int`. Give it a `bool` instead, like `true`.
-variable_mistakes.vr, line 8: `most` is locked: it keeps the value it starts with. To change it, take `lock` off where it's made (line 7).
-variable_mistakes.vr, line 9: `most` is locked: it keeps the value it starts with. To change it, take `lock` off where it's made (line 7).
-variable_mistakes.vr, line 10: `score` is used here before it's made, on line 11. Move the line that makes it above the line that uses it.
-variable_mistakes.vr, line 12: Veer doesn't know `Int`. Capitals matter in names: write `int`.
-variable_mistakes.vr, line 13: Veer doesn't know the type `Dog`. A type is one of Veer's own (`int`, `float`, `string`, `Array(int)` and the rest), a state, a module or a data block. To make `Dog` a state, write `state Dog = [ … ];` with its options in the brackets, a module: `module Dog { … }`, or a data block: `data Dog { … }`.
-variable_mistakes.vr, line 14: `loop` is one of Veer's own words, so it can't be used as a name. Give it another name, like `myLoop`.
-variable_mistakes.vr, line 16: To add to a value, write `+:`: `lives +: 1;`.
-variable_mistakes.vr, line 17: There's already a variable called `lives` (line 15). Give this one another name.
-variable_mistakes.vr, line 19: `count` is an `int`, but this would make it a `float`. Round the value first: `.round()`, `.floor()` or `.ceil()`.
-variable_mistakes.vr, line 20: Veer doesn't know `y`. A variable is made with its type first, as in `int y: 0;`.
-variable_mistakes.vr, line 22: `small` is an `int`, but `big` is a `bigInt`, which can hold more than an `int` can. Use a `bigInt` there instead.
+variable_mistakes.cas, line 1: `lives` needs a value to start with: `int lives: …;`. For no value yet, write `int lives: nothing;`.
+variable_mistakes.cas, line 2: Values are set with `:`, not `=`: `int speed: …;`.
+variable_mistakes.cas, line 3: `half` is an `int`, but `7 / 2` is a `float` (`/` always gives a `float`). Round it first: `.round()`, `.floor()` or `.ceil()`.
+variable_mistakes.cas, line 4: `rounded` is an `int`, but `2.5` is a `float`. Round it first: `.round()`, `.floor()` or `.ceil()`.
+variable_mistakes.cas, line 5: `name` is text, but `12` is an `int`. To make it text, put it in text: `"{12}"`.
+variable_mistakes.cas, line 6: `alive` is a `bool`, but `1` is an `int`. Give it a `bool` instead, like `true`.
+variable_mistakes.cas, line 8: `most` is locked: it keeps the value it starts with. To change it, take `lock` off where it's made (line 7).
+variable_mistakes.cas, line 9: `most` is locked: it keeps the value it starts with. To change it, take `lock` off where it's made (line 7).
+variable_mistakes.cas, line 10: `score` is used here before it's made, on line 11. Move the line that makes it above the line that uses it.
+variable_mistakes.cas, line 12: Cas doesn't know `Int`. Capitals matter in names: write `int`.
+variable_mistakes.cas, line 13: Cas doesn't know the type `Dog`. A type is one of Cas's own (`int`, `float`, `string`, `Array(int)` and the rest), a state, a module or a data block. To make `Dog` a state, write `state Dog = [ … ];` with its options in the brackets, a module: `module Dog { … }`, or a data block: `data Dog { … }`.
+variable_mistakes.cas, line 14: `loop` is one of Cas's own words, so it can't be used as a name. Give it another name, like `myLoop`.
+variable_mistakes.cas, line 16: To add to a value, write `+:`: `lives +: 1;`.
+variable_mistakes.cas, line 17: There's already a variable called `lives` (line 15). Give this one another name.
+variable_mistakes.cas, line 19: `count` is an `int`, but this would make it a `float`. Round the value first: `.round()`, `.floor()` or `.ceil()`.
+variable_mistakes.cas, line 20: Cas doesn't know `y`. A variable is made with its type first, as in `int y: 0;`.
+variable_mistakes.cas, line 22: `small` is an `int`, but `big` is a `bigInt`, which can hold more than an `int` can. Use a `bigInt` there instead.
 Nothing was run.

@@ -1,9 +1,9 @@
-data_change_mistakes.vr, line 9: `fixed` is locked: it keeps the value it starts with, so `fixed.speed` can't change. To change it, take `lock` off where it's made (line 8).
-data_change_mistakes.vr, line 11: `pack` is locked: it keeps the value it starts with, so `pack.move.speed` can't change. To change it, take `lock` off where it's made (line 10).
-data_change_mistakes.vr, line 14: `m` is set by the loop each round, so `m.speed` can't be changed inside the loop. To work with a changed one, make a new variable from it: `Move next: m;`.
-data_change_mistakes.vr, line 19: Only a data block kept in a variable, a field or an array can have a value changed. Keep it first, then change it: `Move v: make(); v.speed: …;`.
-data_change_mistakes.vr, line 21: `ok.steps` is an `int`, but this would make it a `float`. Round the value first: `.round()`, `.floor()` or `.ceil()`.
-data_change_mistakes.vr, line 22: `ok.steps` is an `int`, but `"three"` is text. Give it an `int` instead, like `3`.
-data_change_mistakes.vr, line 23: A `Move` has no value called `nope`. Its values are `speed` and `steps`. To add one, write it in `data Move`.
-data_change_mistakes.vr, line 28: `h.move` is locked: it keeps the value it starts with, so `h.move.speed` can't change. To change it, take `lock` off its field in `Hero` (line 25).
+data_change_mistakes.cas, line 9: `fixed` is locked: it keeps the value it starts with, so `fixed.speed` can't change. To change it, take `lock` off where it's made (line 8).
+data_change_mistakes.cas, line 11: `pack` is locked: it keeps the value it starts with, so `pack.move.speed` can't change. To change it, take `lock` off where it's made (line 10).
+data_change_mistakes.cas, line 14: `m` is set by the loop each round, so `m.speed` can't be changed inside the loop. To work with a changed one, make a new variable from it: `Move next: m;`.
+data_change_mistakes.cas, line 19: Only a data block kept in a variable, a field or an array can have a value changed. Keep it first, then change it: `Move v: make(); v.speed: …;`.
+data_change_mistakes.cas, line 21: `ok.steps` is an `int`, but this would make it a `float`. Round the value first: `.round()`, `.floor()` or `.ceil()`.
+data_change_mistakes.cas, line 22: `ok.steps` is an `int`, but `"three"` is text. Give it an `int` instead, like `3`.
+data_change_mistakes.cas, line 23: A `Move` has no value called `nope`. Its values are `speed` and `steps`. To add one, write it in `data Move`.
+data_change_mistakes.cas, line 28: `h.move` is locked: it keeps the value it starts with, so `h.move.speed` can't change. To change it, take `lock` off its field in `Hero` (line 25).
 Nothing was run.

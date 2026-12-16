@@ -1,29 +1,29 @@
 {
   "format": 1,
-  "veer": "0.34.0",
-  "file": "with_mistakes.vr",
-  "files": ["with_mistakes.vr"],
+  "cas": "0.35.0",
+  "file": "with_mistakes.cas",
+  "files": ["with_mistakes.cas"],
   "definitions": [
-    {"id": 0, "name": "Goblin", "kind": "module", "type": "module", "file": "with_mistakes.vr", "line": 2, "column": 8, "endColumn": 14, "visible": {"file": "with_mistakes.vr", "from": 1, "to": 9}, "inside": null, "exported": false, "locked": false, "members": [{"name": "hp", "kind": "field", "type": "int", "definition": 1, "from": "Goblin"}]},
-    {"id": 1, "name": "hp", "kind": "field", "type": "int", "file": "with_mistakes.vr", "line": 3, "column": 9, "endColumn": 11, "visible": {"file": "with_mistakes.vr", "from": 2, "to": 4}, "inside": 0, "exported": false, "locked": false, "start": {"kind": "int", "value": 10}},
-    {"id": 2, "name": "g", "kind": "variable", "type": "Goblin", "file": "with_mistakes.vr", "line": 5, "column": 8, "endColumn": 9, "visible": {"file": "with_mistakes.vr", "from": 1, "to": 9}, "inside": null, "exported": false, "locked": false, "start": null},
-    {"id": 3, "name": "s", "kind": "variable", "type": "string", "file": "with_mistakes.vr", "line": 7, "column": 8, "endColumn": 9, "visible": {"file": "with_mistakes.vr", "from": 1, "to": 9}, "inside": null, "exported": false, "locked": false, "start": null}
+    {"id": 0, "name": "Goblin", "kind": "module", "type": "module", "file": "with_mistakes.cas", "line": 2, "column": 8, "endColumn": 14, "visible": {"file": "with_mistakes.cas", "from": 1, "to": 9}, "inside": null, "exported": false, "locked": false, "members": [{"name": "hp", "kind": "field", "type": "int", "definition": 1, "from": "Goblin"}]},
+    {"id": 1, "name": "hp", "kind": "field", "type": "int", "file": "with_mistakes.cas", "line": 3, "column": 9, "endColumn": 11, "visible": {"file": "with_mistakes.cas", "from": 2, "to": 4}, "inside": 0, "exported": false, "locked": false, "start": {"kind": "int", "value": 10}},
+    {"id": 2, "name": "g", "kind": "variable", "type": "Goblin", "file": "with_mistakes.cas", "line": 5, "column": 8, "endColumn": 9, "visible": {"file": "with_mistakes.cas", "from": 1, "to": 9}, "inside": null, "exported": false, "locked": false, "start": null},
+    {"id": 3, "name": "s", "kind": "variable", "type": "string", "file": "with_mistakes.cas", "line": 7, "column": 8, "endColumn": 9, "visible": {"file": "with_mistakes.cas", "from": 1, "to": 9}, "inside": null, "exported": false, "locked": false, "start": null}
   ],
   "uses": [
-    {"file": "with_mistakes.vr", "line": 5, "column": 1, "length": 6, "definition": 0},
-    {"file": "with_mistakes.vr", "line": 5, "column": 15, "length": 6, "definition": 0},
-    {"file": "with_mistakes.vr", "line": 6, "column": 7, "length": 1, "definition": 2},
-    {"file": "with_mistakes.vr", "line": 6, "column": 9, "length": 2, "definition": 1},
-    {"file": "with_mistakes.vr", "line": 7, "column": 11, "length": 1, "definition": 2},
-    {"file": "with_mistakes.vr", "line": 7, "column": 13, "length": 2, "definition": 1},
-    {"file": "with_mistakes.vr", "line": 8, "column": 1, "length": 1, "definition": 2}
+    {"file": "with_mistakes.cas", "line": 5, "column": 1, "length": 6, "definition": 0},
+    {"file": "with_mistakes.cas", "line": 5, "column": 15, "length": 6, "definition": 0},
+    {"file": "with_mistakes.cas", "line": 6, "column": 7, "length": 1, "definition": 2},
+    {"file": "with_mistakes.cas", "line": 6, "column": 9, "length": 2, "definition": 1},
+    {"file": "with_mistakes.cas", "line": 7, "column": 11, "length": 1, "definition": 2},
+    {"file": "with_mistakes.cas", "line": 7, "column": 13, "length": 2, "definition": 1},
+    {"file": "with_mistakes.cas", "line": 8, "column": 1, "length": 1, "definition": 2}
   ],
   "links": [],
   "mistakes": [
-    {"kind": "mistake", "file": "with_mistakes.vr", "line": 6, "column": 14, "message": "Veer doesn't know `nope`. A variable is made with its type first, as in `int nope: 0;`."},
-    {"kind": "mistake", "file": "with_mistakes.vr", "line": 7, "column": 11, "message": "`s` is text, but `g.hp` is an `int`. To make it text, put it in text: `\"{g.hp}\"`."},
-    {"kind": "mistake", "file": "with_mistakes.vr", "line": 8, "column": 1, "message": "`g.end` works out a value but does nothing with it. To show it, put it in `print( );`, as in `print(g.end);`, keeping what's in its brackets."},
-    {"kind": "mistake", "file": "with_mistakes.vr", "line": 9, "column": 1, "message": "The file doesn't end with `end`. Every file ends with the word `end` on its last line."},
-    {"kind": "mistake", "file": "with_mistakes.vr", "line": 9, "column": 4, "message": "A `;` is missing at the end of this statement. Every statement ends with `;`."}
+    {"kind": "mistake", "file": "with_mistakes.cas", "line": 6, "column": 14, "message": "Cas doesn't know `nope`. A variable is made with its type first, as in `int nope: 0;`."},
+    {"kind": "mistake", "file": "with_mistakes.cas", "line": 7, "column": 11, "message": "`s` is text, but `g.hp` is an `int`. To make it text, put it in text: `\"{g.hp}\"`."},
+    {"kind": "mistake", "file": "with_mistakes.cas", "line": 8, "column": 1, "message": "`g.end` works out a value but does nothing with it. To show it, put it in `print( );`, as in `print(g.end);`, keeping what's in its brackets."},
+    {"kind": "mistake", "file": "with_mistakes.cas", "line": 9, "column": 1, "message": "The file doesn't end with `end`. Every file ends with the word `end` on its last line."},
+    {"kind": "mistake", "file": "with_mistakes.cas", "line": 9, "column": 4, "message": "A `;` is missing at the end of this statement. Every statement ends with `;`."}
   ]
 }

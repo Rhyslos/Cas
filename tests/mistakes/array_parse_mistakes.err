@@ -1,14 +1,14 @@
-array_parse_mistakes.vr, line 1: The `[` on line 1 isn't closed: it needs a `]` after the last item.
-array_parse_mistakes.vr, line 2: Write the key between `[` and `]`: `scores[0]`.
-array_parse_mistakes.vr, line 3: The `[` on line 3 isn't closed: write the key, then `]`, as in `scores[0]`.
-array_parse_mistakes.vr, line 4: The `(` on line 4 isn't closed: write the items' type, then `)`, as in `Array(int)`.
-array_parse_mistakes.vr, line 5: A grid's type says what its squares hold, in brackets: `Grid(int)`.
-array_parse_mistakes.vr, line 6: A loop's variables are split by `,`, then `in` and what to go through: `loop (key k, int price in prices)`.
-array_parse_mistakes.vr, line 7: A loop's variable starts with its type: `loop (int i in 0..9)` or `loop (int s in scores)`.
-array_parse_mistakes.vr, line 8: `Array` is a type. Make a variable with it, like `Array(int) scores: [10, 20];`.
-array_parse_mistakes.vr, line 9: `key` is a type. Make a variable with it, like `key k: "sword";`.
-array_parse_mistakes.vr, line 10: A value is missing after `,`. Write one there, like `1`, `"text"` or a name.
-array_parse_mistakes.vr, line 14: Only a vector kept in a variable, a field or an array can have a part changed. Keep it first, then change it: `Vector3 v: place(); v.y: …;`.
-array_parse_mistakes.vr, line 16: Each item is an `int`, but `"x"` is text. Give it an `int` instead, like `3`.
-array_parse_mistakes.vr, line 20: `numbers` in evens( … ) is an `Array(int)`, but `rows` is an `Array(Array(int))`. Arrays are shared, not copied, so one can't stand in for another kind: make the types the same.
+array_parse_mistakes.cas, line 1: The `[` on line 1 isn't closed: it needs a `]` after the last item.
+array_parse_mistakes.cas, line 2: Write the key between `[` and `]`: `scores[0]`.
+array_parse_mistakes.cas, line 3: The `[` on line 3 isn't closed: write the key, then `]`, as in `scores[0]`.
+array_parse_mistakes.cas, line 4: The `(` on line 4 isn't closed: write the items' type, then `)`, as in `Array(int)`.
+array_parse_mistakes.cas, line 5: A grid's type says what its squares hold, in brackets: `Grid(int)`.
+array_parse_mistakes.cas, line 6: A loop's variables are split by `,`, then `in` and what to go through: `loop (key k, int price in prices)`.
+array_parse_mistakes.cas, line 7: A loop's variable starts with its type: `loop (int i in 0..9)` or `loop (int s in scores)`.
+array_parse_mistakes.cas, line 8: `Array` is a type. Make a variable with it, like `Array(int) scores: [10, 20];`.
+array_parse_mistakes.cas, line 9: `key` is a type. Make a variable with it, like `key k: "sword";`.
+array_parse_mistakes.cas, line 10: A value is missing after `,`. Write one there, like `1`, `"text"` or a name.
+array_parse_mistakes.cas, line 14: Only a vector kept in a variable, a field or an array can have a part changed. Keep it first, then change it: `Vector3 v: place(); v.y: …;`.
+array_parse_mistakes.cas, line 16: Each item is an `int`, but `"x"` is text. Give it an `int` instead, like `3`.
+array_parse_mistakes.cas, line 20: `numbers` in evens( … ) is an `Array(int)`, but `rows` is an `Array(Array(int))`. Arrays are shared, not copied, so one can't stand in for another kind: make the types the same.
 Nothing was run.

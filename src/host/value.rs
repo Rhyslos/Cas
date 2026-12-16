@@ -1,10 +1,10 @@
-//! Veer's values as a host reads and writes them: [`Value`], and how each goes to and from the
+//! Cas's values as a host reads and writes them: [`Value`], and how each goes to and from the
 //! plain tables the runtime's host side takes and gives (`src/luau/host.luau`), where every
 //! value has its type spelled out (`{ t = "float", v = 2.5 }`), since Luau can't tell 3.0 from 3.
 
 use mlua::{Lua, Table, Value as Lua_};
 
-/// A Veer value, as a host reads and writes it: the same values `print` shows, each with its
+/// A Cas value, as a host reads and writes it: the same values `print` shows, each with its
 /// type, so an `int` and a `float` are never mixed up.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Value {
@@ -20,7 +20,7 @@ pub enum Value {
     Text(String),
     Vector2([f64; 2]),
     Vector3([f64; 3]),
-    /// A `Rotation`: its turns about x, y and z, in degrees, as written in Veer.
+    /// A `Rotation`: its turns about x, y and z, in degrees, as written in Cas.
     Rotation([f64; 3]),
     /// A `Colour`: red, green, blue and how see-through (alpha), each from 0 to 1.
     Colour([f64; 4]),
@@ -50,7 +50,7 @@ pub enum Value {
     /// Called `Value::Kind` until 0.24, when the type was renamed (decision 177).
     Blueprint(String),
     /// What a host can read but never give: a method kept as a value, a `Task`, a `Timer`, a
-    /// `Cooldown`, a `Spring`, a `Tween` or a game's own `Random`. Its type as Veer writes it, and how `print` shows it.
+    /// `Cooldown`, a `Spring`, a `Tween` or a game's own `Random`. Its type as Cas writes it, and how `print` shows it.
     Other {
         kind: String,
         text: String,
@@ -68,7 +68,7 @@ impl Module {
         &self.0
     }
 
-    /// Its module's name, as written (`Goblin`), or `None` when it isn't one Veer made.
+    /// Its module's name, as written (`Goblin`), or `None` when it isn't one Cas made.
     pub fn name(&self) -> Option<String> {
         let meta = self.0.metatable()?;
         meta.raw_get::<Option<String>>("__shown").ok().flatten()

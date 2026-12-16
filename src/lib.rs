@@ -1,4 +1,4 @@
-//! Veer's translator: it reads a Veer program, finds its mistakes, and writes it as Luau.
+//! Cas's translator: it reads a Cas program, finds its mistakes, and writes it as Luau.
 //!
 //! The steps, each in its own file:
 //!
@@ -35,14 +35,14 @@ pub mod words;
 
 pub use mistake::{Mistake, Pos};
 
-/// The Luau that Veer runs on (the `mlua` crate), for a host using [`host`]: the host's `Lua`,
-/// `Table` and `Function` must be these very ones. Write `veer::mlua::Lua`, and never add a
+/// The Luau that Cas runs on (the `mlua` crate), for a host using [`host`]: the host's `Lua`,
+/// `Table` and `Function` must be these very ones. Write `cas::mlua::Lua`, and never add a
 /// `mlua` of your own to Cargo.toml: two copies of `mlua` can't be built into one program, as
 /// each carries its own Luau.
 #[cfg(feature = "run")]
 pub use mlua;
 
-/// Veer's version, as `veer --version` shows it.
+/// Cas's version, as `cas --version` shows it.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Every mistake in a program that can be found before running, in the order they appear.
@@ -50,7 +50,7 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub fn check(source: &str) -> Vec<Mistake> {
     let mut none = project::InMemory::default();
     // Named `main`, as [`translate`] names it; no Luau is written, as none is wanted.
-    project::check("program.vr", "main", source, &mut none)
+    project::check("program.cas", "main", source, &mut none)
         .result
         .err()
         .unwrap_or_default()
@@ -60,12 +60,12 @@ pub fn check(source: &str) -> Vec<Mistake> {
 /// program of one file: an `import` in it is a mistake, since there's no other file to bring
 /// anything in from. [`project::translate`] translates a program of several files.
 ///
-/// The Luau keeps each statement on the same line number as in the Veer file, so a problem
-/// Luau finds while running names the right Veer line.
+/// The Luau keeps each statement on the same line number as in the Cas file, so a problem
+/// Luau finds while running names the right Cas line.
 pub fn translate(source: &str) -> Result<String, Vec<Mistake>> {
     let mut none = project::InMemory::default();
     // Named `main`, as the file a game starts from, so it may start with `strict;`.
-    let built = project::translate("program.vr", "main", source, &mut none, false);
+    let built = project::translate("program.cas", "main", source, &mut none, false);
     built.result.map(|t| {
         if t.several {
             in_one(&t)
@@ -89,7 +89,7 @@ fn in_one(t: &project::Translated) -> String {
     let mut out = String::from("local V = ...; ");
     let first = t.chunks.first().map_or("", String::as_str);
     out.push_str(&format!(
-        "local S = loadstring({}, \"=veer\")(V); ",
+        "local S = loadstring({}, \"=cas\")(V); ",
         quoted(first)
     ));
     for (i, file) in t.order.iter().enumerate() {
@@ -100,6 +100,6 @@ fn in_one(t: &project::Translated) -> String {
         ));
     }
     let last = t.chunks.last().map_or("", String::as_str);
-    out.push_str(&format!("loadstring({}, \"=veer\")(V, S)\n", quoted(last)));
+    out.push_str(&format!("loadstring({}, \"=cas\")(V, S)\n", quoted(last)));
     out
 }

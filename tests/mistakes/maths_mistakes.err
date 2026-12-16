@@ -1,51 +1,51 @@
-maths_mistakes.vr, line 1: A `Vector3` is three numbers, x, y and z, but this has 2 numbers: write `Vector3 name: [0, 1, 5];`.
-maths_mistakes.vr, line 2: A `Vector2` is two numbers, x and y, but this has 3 numbers: write `Vector2 name: [1, 0];`.
-maths_mistakes.vr, line 3: A `Vector3` is made of numbers, and `"a"` is text. Write a number, like `1` or `0.5`.
-maths_mistakes.vr, line 4: A `Vector3` is written as three numbers, x, y and z in `[ ]`, without keys: `[0, 1, 5]`.
-maths_mistakes.vr, line 5: A colour's numbers go from 0 to 1, and `2` is outside that: `1` is full and `0.5` half, like `[1, 0.5, 0]`.
-maths_mistakes.vr, line 6: A colour written as text is a web code: `#` and six letters from 0 to 9 and a to f, like `"#87ceeb"`, with two more on the end for how see-through it is. `"red"` isn't one.
-maths_mistakes.vr, line 8: A `Vector3` has the parts `x`, `y` and `z`: `at.x`.
-maths_mistakes.vr, line 9: A rotation's degrees can't be read one by one in this version of Veer. To keep them at hand, keep them in a `Vector3` as well.
-maths_mistakes.vr, line 10: A colour has the parts `r` (red), `g` (green), `b` (blue) and `a` (how see-through), each from 0 to 1: `red.r`.
-maths_mistakes.vr, line 11: `at` is a `Vector3` and `aim` is a `Vector2`: `+` works between two vectors of the same size.
-maths_mistakes.vr, line 12: `*` scales a vector by a number, like `at * 2`. To see how alike two directions are, write `at.dot(at)`.
-maths_mistakes.vr, line 13: `+` works between two vectors, and `1` is a number. To move along one direction, use a vector: `at + [0, 1, 0]`, or scale with `*`.
-maths_mistakes.vr, line 14: A number and a vector only go together with `*`, to scale it: `at * 2`.
-maths_mistakes.vr, line 15: `.length()` takes no values: write `at.length()`.
-maths_mistakes.vr, line 16: `.cross()` gives the direction at right angles to two directions, which needs three parts: use `Vector3`s. `aim` is a `Vector2`.
-maths_mistakes.vr, line 17: Veer has no tool called `.size()` for vectors. Their tools: `length`, `normalized`, `distanceTo`, `dot`, `cross`, `lerp`, `moveTowards`, `angleTo`, `reflect`, and for a `Vector2`, `rotated` and `perpendicular`; their parts are `x`, `y` and `z`.
-maths_mistakes.vr, line 18: `<` compares numbers, or text alphabetically, and `at` is a `Vector3`. To compare how long it is, write `at.length()`.
-maths_mistakes.vr, line 19: A vector's parts are read without brackets: `at.x`.
-maths_mistakes.vr, line 20: The value in `Maths.sqrt()` is a `float`, but `"16"` is text. Give it a `float` instead, like `1.5`.
-maths_mistakes.vr, line 21: `Maths` has no `pie`. It holds `sqrt`, `pow`, `abs`, `sign`, `min`, `max`, `clamp`, `lerp`, `inverseLerp`, `remap`, `moveTowards`, `wrap`, `smoothStep`, `deltaAngle`, `moveTowardsAngle`, `lerpAngle`, `bezier`, `sin`, `cos`, `atan2`, `noise` and `pi`.
-maths_mistakes.vr, line 22: `Maths.sqrt` is a tool, used with brackets: `Maths.sqrt(16)`.
-maths_mistakes.vr, line 23: `Maths` has no tool called `tan`. It holds `sqrt`, `pow`, `abs`, `sign`, `min`, `max`, `clamp`, `lerp`, `inverseLerp`, `remap`, `moveTowards`, `wrap`, `smoothStep`, `deltaAngle`, `moveTowardsAngle`, `lerpAngle`, `bezier`, `sin`, `cos`, `atan2`, `noise` and `pi`.
-maths_mistakes.vr, line 24: The value in `Random.int()` is an `int`, but `1.5` is a `float`. Round it first: `.round()`, `.floor()` or `.ceil()`.
-maths_mistakes.vr, line 25: `Random.pick()` picks one item from an array, and `3` is an `int`. Give it an array, like `Random.pick(loot)`.
-maths_mistakes.vr, line 26: `Random.float()` takes no values: write `Random.float()`.
-maths_mistakes.vr, line 27: `Maths.pow()` takes 2 values, as in `Maths.pow(2, 3)`.
-maths_mistakes.vr, line 28: `Vector3` has no `sideways`: it has the directions `up`, `down`, `left`, `right`, `forward` and `back`.
-maths_mistakes.vr, line 29: `Vector2` has no `forward`: it has the directions `up`, `down`, `left` and `right`.
-maths_mistakes.vr, line 30: What every square starts with is an `int`, but `"x"` is text. Give it an `int` instead, like `3`.
-maths_mistakes.vr, line 31: A grid's width is an `int`, but `2.5` is a `float`. Round it first: `.round()`, `.floor()` or `.ceil()`.
-maths_mistakes.vr, line 32: A grid's square is read with two whole numbers, across then down: `tiles[3, 4]`.
-maths_mistakes.vr, line 33: Veer has no tool called `.size()` for grids. A grid's tools are `width()`, `height()` and `get(x, y)`, and its squares are read with `tiles[x, y]`.
-maths_mistakes.vr, line 34: `count` is a tool, used with brackets: `.count()`.
-maths_mistakes.vr, line 35: A loop through a grid has three variables, across, down and the square: `loop (int x, int y, int tile in tiles)`.
-maths_mistakes.vr, line 36: A grid's type says what its squares hold, in brackets: `Grid(int)`.
-maths_mistakes.vr, line 37: `Maths` holds the maths tools, used after a `.`: `Maths.sqrt(16)`.
-maths_mistakes.vr, line 38: `Random` holds the tools for random numbers, used after a `.`: `Random.int(1, 6)`.
-maths_mistakes.vr, line 40: `still` is locked: it keeps the value it starts with, so `still.x` can't change. To change it, take `lock` off where it's made (line 39).
-maths_mistakes.vr, line 41: `.forward()` takes no values: write `r.forward()`.
-maths_mistakes.vr, line 42: `p` is set by the loop each round, so `p.x` can't be changed inside the loop. To work with a changed one, make a new variable from it: `Vector3 next: p;`.
-maths_mistakes.vr, line 43: `Maths.sqrt(…)` is a `float`, which has no `.x` to read. Fields are read from modules, like `pet.x`, and parts from vectors, like `at.x`.
-maths_mistakes.vr, line 44: Veer has no tool called `.spin()` for rotations. A rotation has `.forward()`, the direction it faces: `r.forward()`.
-maths_mistakes.vr, line 45: Veer has no tool called `.blend()` for colours. A colour has `.lerp(other, t)`, a colour between two, and `.withAlpha(a)`, the same colour as see-through as `a` says: `red.withAlpha(0.5)`. Its parts `r`, `g`, `b` and `a` are read without brackets.
-maths_mistakes.vr, line 46: `%` works on numbers, not vectors. To count round in a circle, use it on a part: `at.x % 2`.
-maths_mistakes.vr, line 47: Vectors can't be divided by 0. Divide by another number.
-maths_mistakes.vr, line 48: `Grid.filled()` with `nothing` in every square needs to know what its squares will hold: make a variable with its type, like `Grid(int) tiles: Grid.filled(20, 10, 0);`.
-maths_mistakes.vr, line 49: The value in `Maths.min()` is a `float`, but `at` is a `Vector3`. Give it a `float` instead, like `1.5`.
-maths_mistakes.vr, line 50: `Vector3` is a type. Make a variable with it, like `Vector3 at: [0, 1, 5];`.
-maths_mistakes.vr, line 51: The value in `.cross()` is a `Vector3`, but `Vector2.up` is a `Vector2`.
-maths_mistakes.vr, line 52: A default value is written out in full, like `int sides: 1`: it can't use variables or call methods. To work one out, give `sides` the default `nothing`, and work it out inside the method when it's `nothing`.
+maths_mistakes.cas, line 1: A `Vector3` is three numbers, x, y and z, but this has 2 numbers: write `Vector3 name: [0, 1, 5];`.
+maths_mistakes.cas, line 2: A `Vector2` is two numbers, x and y, but this has 3 numbers: write `Vector2 name: [1, 0];`.
+maths_mistakes.cas, line 3: A `Vector3` is made of numbers, and `"a"` is text. Write a number, like `1` or `0.5`.
+maths_mistakes.cas, line 4: A `Vector3` is written as three numbers, x, y and z in `[ ]`, without keys: `[0, 1, 5]`.
+maths_mistakes.cas, line 5: A colour's numbers go from 0 to 1, and `2` is outside that: `1` is full and `0.5` half, like `[1, 0.5, 0]`.
+maths_mistakes.cas, line 6: A colour written as text is a web code: `#` and six letters from 0 to 9 and a to f, like `"#87ceeb"`, with two more on the end for how see-through it is. `"red"` isn't one.
+maths_mistakes.cas, line 8: A `Vector3` has the parts `x`, `y` and `z`: `at.x`.
+maths_mistakes.cas, line 9: A rotation's degrees can't be read one by one in this version of Cas. To keep them at hand, keep them in a `Vector3` as well.
+maths_mistakes.cas, line 10: A colour has the parts `r` (red), `g` (green), `b` (blue) and `a` (how see-through), each from 0 to 1: `red.r`.
+maths_mistakes.cas, line 11: `at` is a `Vector3` and `aim` is a `Vector2`: `+` works between two vectors of the same size.
+maths_mistakes.cas, line 12: `*` scales a vector by a number, like `at * 2`. To see how alike two directions are, write `at.dot(at)`.
+maths_mistakes.cas, line 13: `+` works between two vectors, and `1` is a number. To move along one direction, use a vector: `at + [0, 1, 0]`, or scale with `*`.
+maths_mistakes.cas, line 14: A number and a vector only go together with `*`, to scale it: `at * 2`.
+maths_mistakes.cas, line 15: `.length()` takes no values: write `at.length()`.
+maths_mistakes.cas, line 16: `.cross()` gives the direction at right angles to two directions, which needs three parts: use `Vector3`s. `aim` is a `Vector2`.
+maths_mistakes.cas, line 17: Cas has no tool called `.size()` for vectors. Their tools: `length`, `normalized`, `distanceTo`, `dot`, `cross`, `lerp`, `moveTowards`, `angleTo`, `reflect`, and for a `Vector2`, `rotated` and `perpendicular`; their parts are `x`, `y` and `z`.
+maths_mistakes.cas, line 18: `<` compares numbers, or text alphabetically, and `at` is a `Vector3`. To compare how long it is, write `at.length()`.
+maths_mistakes.cas, line 19: A vector's parts are read without brackets: `at.x`.
+maths_mistakes.cas, line 20: The value in `Maths.sqrt()` is a `float`, but `"16"` is text. Give it a `float` instead, like `1.5`.
+maths_mistakes.cas, line 21: `Maths` has no `pie`. It holds `sqrt`, `pow`, `abs`, `sign`, `min`, `max`, `clamp`, `lerp`, `inverseLerp`, `remap`, `moveTowards`, `wrap`, `smoothStep`, `deltaAngle`, `moveTowardsAngle`, `lerpAngle`, `bezier`, `sin`, `cos`, `atan2`, `noise` and `pi`.
+maths_mistakes.cas, line 22: `Maths.sqrt` is a tool, used with brackets: `Maths.sqrt(16)`.
+maths_mistakes.cas, line 23: `Maths` has no tool called `tan`. It holds `sqrt`, `pow`, `abs`, `sign`, `min`, `max`, `clamp`, `lerp`, `inverseLerp`, `remap`, `moveTowards`, `wrap`, `smoothStep`, `deltaAngle`, `moveTowardsAngle`, `lerpAngle`, `bezier`, `sin`, `cos`, `atan2`, `noise` and `pi`.
+maths_mistakes.cas, line 24: The value in `Random.int()` is an `int`, but `1.5` is a `float`. Round it first: `.round()`, `.floor()` or `.ceil()`.
+maths_mistakes.cas, line 25: `Random.pick()` picks one item from an array, and `3` is an `int`. Give it an array, like `Random.pick(loot)`.
+maths_mistakes.cas, line 26: `Random.float()` takes no values: write `Random.float()`.
+maths_mistakes.cas, line 27: `Maths.pow()` takes 2 values, as in `Maths.pow(2, 3)`.
+maths_mistakes.cas, line 28: `Vector3` has no `sideways`: it has the directions `up`, `down`, `left`, `right`, `forward` and `back`.
+maths_mistakes.cas, line 29: `Vector2` has no `forward`: it has the directions `up`, `down`, `left` and `right`.
+maths_mistakes.cas, line 30: What every square starts with is an `int`, but `"x"` is text. Give it an `int` instead, like `3`.
+maths_mistakes.cas, line 31: A grid's width is an `int`, but `2.5` is a `float`. Round it first: `.round()`, `.floor()` or `.ceil()`.
+maths_mistakes.cas, line 32: A grid's square is read with two whole numbers, across then down: `tiles[3, 4]`.
+maths_mistakes.cas, line 33: Cas has no tool called `.size()` for grids. A grid's tools are `width()`, `height()` and `get(x, y)`, and its squares are read with `tiles[x, y]`.
+maths_mistakes.cas, line 34: `count` is a tool, used with brackets: `.count()`.
+maths_mistakes.cas, line 35: A loop through a grid has three variables, across, down and the square: `loop (int x, int y, int tile in tiles)`.
+maths_mistakes.cas, line 36: A grid's type says what its squares hold, in brackets: `Grid(int)`.
+maths_mistakes.cas, line 37: `Maths` holds the maths tools, used after a `.`: `Maths.sqrt(16)`.
+maths_mistakes.cas, line 38: `Random` holds the tools for random numbers, used after a `.`: `Random.int(1, 6)`.
+maths_mistakes.cas, line 40: `still` is locked: it keeps the value it starts with, so `still.x` can't change. To change it, take `lock` off where it's made (line 39).
+maths_mistakes.cas, line 41: `.forward()` takes no values: write `r.forward()`.
+maths_mistakes.cas, line 42: `p` is set by the loop each round, so `p.x` can't be changed inside the loop. To work with a changed one, make a new variable from it: `Vector3 next: p;`.
+maths_mistakes.cas, line 43: `Maths.sqrt(…)` is a `float`, which has no `.x` to read. Fields are read from modules, like `pet.x`, and parts from vectors, like `at.x`.
+maths_mistakes.cas, line 44: Cas has no tool called `.spin()` for rotations. A rotation has `.forward()`, the direction it faces: `r.forward()`.
+maths_mistakes.cas, line 45: Cas has no tool called `.blend()` for colours. A colour has `.lerp(other, t)`, a colour between two, and `.withAlpha(a)`, the same colour as see-through as `a` says: `red.withAlpha(0.5)`. Its parts `r`, `g`, `b` and `a` are read without brackets.
+maths_mistakes.cas, line 46: `%` works on numbers, not vectors. To count round in a circle, use it on a part: `at.x % 2`.
+maths_mistakes.cas, line 47: Vectors can't be divided by 0. Divide by another number.
+maths_mistakes.cas, line 48: `Grid.filled()` with `nothing` in every square needs to know what its squares will hold: make a variable with its type, like `Grid(int) tiles: Grid.filled(20, 10, 0);`.
+maths_mistakes.cas, line 49: The value in `Maths.min()` is a `float`, but `at` is a `Vector3`. Give it a `float` instead, like `1.5`.
+maths_mistakes.cas, line 50: `Vector3` is a type. Make a variable with it, like `Vector3 at: [0, 1, 5];`.
+maths_mistakes.cas, line 51: The value in `.cross()` is a `Vector3`, but `Vector2.up` is a `Vector2`.
+maths_mistakes.cas, line 52: A default value is written out in full, like `int sides: 1`: it can't use variables or call methods. To work one out, give `sides` the default `nothing`, and work it out inside the method when it's `nothing`.
 Nothing was run.

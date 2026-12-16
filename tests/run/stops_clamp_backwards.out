@@ -1,2 +1,2 @@
 5
-stops_clamp_backwards.vr, line 3: Maths.clamp keeps a value between a low and a high, and its low (10) is above its high (0). Give the lower one first: `Maths.clamp(x, 0, 10)`.
+stops_clamp_backwards.cas, line 3: Maths.clamp keeps a value between a low and a high, and its low (10) is above its high (0). Give the lower one first: `Maths.clamp(x, 0, 10)`.

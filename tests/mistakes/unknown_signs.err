@@ -1,4 +1,4 @@
-unknown_signs.vr, line 1: `@` isn't part of Veer. Take it out; comments start with `--`.
-unknown_signs.vr, line 2: `#` isn't part of Veer. Take it out; comments start with `--`.
-unknown_signs.vr, line 3: `é` isn't part of Veer here. Letters like it can go in text and comments.
+unknown_signs.cas, line 1: `@` isn't part of Cas. Take it out; comments start with `--`.
+unknown_signs.cas, line 2: `#` isn't part of Cas. Take it out; comments start with `--`.
+unknown_signs.cas, line 3: `é` isn't part of Cas here. Letters like it can go in text and comments.
 Nothing was run.

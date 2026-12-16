@@ -1,14 +1,14 @@
-blueprint_mistakes.vr, line 19: What `get` gives back is the module `K` names, whichever the call gives, and `c` is a `Component`, which might be another. Ask first: `is c like K? then { … }`, and use it inside.
-blueprint_mistakes.vr, line 29: `e.get` takes the name of a module, written as it is: `e.get(Health)`. `5` is an `int`.
-blueprint_mistakes.vr, line 30: `e.get` takes the name of a module, written as it is, with no quotes: `e.get(Health)`. `"Health"` is text.
-blueprint_mistakes.vr, line 31: `Rock` can't `Component`, so `e.get` can't take it: it takes modules that can `Component`. Give `Rock` the ability: `module Rock can Component { … }`.
-blueprint_mistakes.vr, line 32: `Game` is a single module: there's only one, used by its name, so it isn't a blueprint to look for. Use `Game` itself where it's needed, or take out `single` to make it a template.
-blueprint_mistakes.vr, line 33: `Component` is an ability, and a `Blueprint` names a module, one that can be made with `new`. Give it a module that can `Component`, like `Health`. To take any module that can `Component`, write `Blueprint(Component)` in the method's head.
-blueprint_mistakes.vr, line 34: `K` stands for a module only in the method whose head takes `Blueprint K` (line 17): in its head and inside it. Here, write the module's own name, like `Entity`.
-blueprint_mistakes.vr, line 35: Veer doesn't know a module or ability called `Nope`. A `Blueprint`'s brackets hold the module or ability every module it names must fit, like `Blueprint(Component)`, or leave them out for any module: `Blueprint`.
-blueprint_mistakes.vr, line 36: `Game` is a single module: there's only one, and nothing is built on it, so no blueprint can fit it. Write the module or ability the blueprints must fit, like `Blueprint(Entity)`, or `Blueprint` for any module.
-blueprint_mistakes.vr, line 37: `Rock` can't `Component`, so `k` can't take it: it takes modules that can `Component`. Give `Rock` the ability: `module Rock can Component { … }`.
-blueprint_mistakes.vr, line 39: `narrow` takes modules that fit `Component`, but `plain` is a plain `Blueprint`, which could name any module. Keep it in a `Blueprint(Component)` instead.
-blueprint_mistakes.vr, line 41: `r` is a `Rock`, but `e.get(…)` is a `Health`. Give it a `Rock`, or a module built on one with `like`, such as `new Rock`.
-blueprint_mistakes.vr, line 43: A data block holds plain values, and a `Blueprint` names one of the program's modules, which only lives while it runs, so saves can't hold it. Keep it in a module's field instead: `Blueprint what: nothing;`.
+blueprint_mistakes.cas, line 19: What `get` gives back is the module `K` names, whichever the call gives, and `c` is a `Component`, which might be another. Ask first: `is c like K? then { … }`, and use it inside.
+blueprint_mistakes.cas, line 29: `e.get` takes the name of a module, written as it is: `e.get(Health)`. `5` is an `int`.
+blueprint_mistakes.cas, line 30: `e.get` takes the name of a module, written as it is, with no quotes: `e.get(Health)`. `"Health"` is text.
+blueprint_mistakes.cas, line 31: `Rock` can't `Component`, so `e.get` can't take it: it takes modules that can `Component`. Give `Rock` the ability: `module Rock can Component { … }`.
+blueprint_mistakes.cas, line 32: `Game` is a single module: there's only one, used by its name, so it isn't a blueprint to look for. Use `Game` itself where it's needed, or take out `single` to make it a template.
+blueprint_mistakes.cas, line 33: `Component` is an ability, and a `Blueprint` names a module, one that can be made with `new`. Give it a module that can `Component`, like `Health`. To take any module that can `Component`, write `Blueprint(Component)` in the method's head.
+blueprint_mistakes.cas, line 34: `K` stands for a module only in the method whose head takes `Blueprint K` (line 17): in its head and inside it. Here, write the module's own name, like `Entity`.
+blueprint_mistakes.cas, line 35: Cas doesn't know a module or ability called `Nope`. A `Blueprint`'s brackets hold the module or ability every module it names must fit, like `Blueprint(Component)`, or leave them out for any module: `Blueprint`.
+blueprint_mistakes.cas, line 36: `Game` is a single module: there's only one, and nothing is built on it, so no blueprint can fit it. Write the module or ability the blueprints must fit, like `Blueprint(Entity)`, or `Blueprint` for any module.
+blueprint_mistakes.cas, line 37: `Rock` can't `Component`, so `k` can't take it: it takes modules that can `Component`. Give `Rock` the ability: `module Rock can Component { … }`.
+blueprint_mistakes.cas, line 39: `narrow` takes modules that fit `Component`, but `plain` is a plain `Blueprint`, which could name any module. Keep it in a `Blueprint(Component)` instead.
+blueprint_mistakes.cas, line 41: `r` is a `Rock`, but `e.get(…)` is a `Health`. Give it a `Rock`, or a module built on one with `like`, such as `new Rock`.
+blueprint_mistakes.cas, line 43: A data block holds plain values, and a `Blueprint` names one of the program's modules, which only lives while it runs, so saves can't hold it. Keep it in a module's field instead: `Blueprint what: nothing;`.
 Nothing was run.

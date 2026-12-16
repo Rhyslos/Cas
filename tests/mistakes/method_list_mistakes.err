@@ -1,14 +1,14 @@
-method_list_mistakes.vr, line 16: `scores[0]` is an `int`, not a method, so it can't be called with `( )`. To use its value, write it without brackets: `scores[0]`.
-method_list_mistakes.vr, line 17: `stuff[1]` comes from a plain `Array`, which can't hold methods, so it can't be called with `( )`. Keep methods in an array of their own type: `Array(method()) steps: [openGate, closeGate];`.
-method_list_mistakes.vr, line 18: `rules[0]` holds a method that takes 1 value, but this call gives 0. Give it every value, in order: `rules[0](n)`.
-method_list_mistakes.vr, line 19: `rules[0]` holds a method that takes 1 value, but this call gives 2. Give it every value, in order: `rules[0](n)`.
-method_list_mistakes.vr, line 20: `rules[0]` holds a method, which is called with its values in order, without names: leave out `n:`.
-method_list_mistakes.vr, line 21: `greetings[0]()` doesn't wait, so there's nothing to `await`: leave out `await` and call it, `greetings[0]();`. To make a method wait, mark it `async`: `async method …`.
-method_list_mistakes.vr, line 22: `greetings[0]` holds a method that gives nothing back, so it can't be used as a value. Call it on its own line: `greetings[0]( … );`.
-method_list_mistakes.vr, line 23: `word` is text, but `rules[0](…)` is an `int`. To make it text, put it in text: `"{rules[0](…)}"`.
-method_list_mistakes.vr, line 24: `steps` holds `async method()`s, so the loop's variable is a method (`async method()`): `loop (async method() step in steps)`.
-method_list_mistakes.vr, line 27: `greetings` holds `method()`s, so the loop's variable is a method (`method()`): `loop (method() greet in greetings)`.
-method_list_mistakes.vr, line 30: `scores` holds `int`s, so the loop's variable is an `int`: `loop (int rule in scores)`.
-method_list_mistakes.vr, line 33: `triple(…)` gives back an `int`, not a method, so what it gives can't be called with `( )`. Take out the `( … )` after `triple(…)`.
-method_list_mistakes.vr, line 34: `greetings[0]` holds a method that takes no values, but this call gives 1. Give it every value, in order: `greetings[0]()`.
+method_list_mistakes.cas, line 16: `scores[0]` is an `int`, not a method, so it can't be called with `( )`. To use its value, write it without brackets: `scores[0]`.
+method_list_mistakes.cas, line 17: `stuff[1]` comes from a plain `Array`, which can't hold methods, so it can't be called with `( )`. Keep methods in an array of their own type: `Array(method()) steps: [openGate, closeGate];`.
+method_list_mistakes.cas, line 18: `rules[0]` holds a method that takes 1 value, but this call gives 0. Give it every value, in order: `rules[0](n)`.
+method_list_mistakes.cas, line 19: `rules[0]` holds a method that takes 1 value, but this call gives 2. Give it every value, in order: `rules[0](n)`.
+method_list_mistakes.cas, line 20: `rules[0]` holds a method, which is called with its values in order, without names: leave out `n:`.
+method_list_mistakes.cas, line 21: `greetings[0]()` doesn't wait, so there's nothing to `await`: leave out `await` and call it, `greetings[0]();`. To make a method wait, mark it `async`: `async method …`.
+method_list_mistakes.cas, line 22: `greetings[0]` holds a method that gives nothing back, so it can't be used as a value. Call it on its own line: `greetings[0]( … );`.
+method_list_mistakes.cas, line 23: `word` is text, but `rules[0](…)` is an `int`. To make it text, put it in text: `"{rules[0](…)}"`.
+method_list_mistakes.cas, line 24: `steps` holds `async method()`s, so the loop's variable is a method (`async method()`): `loop (async method() step in steps)`.
+method_list_mistakes.cas, line 27: `greetings` holds `method()`s, so the loop's variable is a method (`method()`): `loop (method() greet in greetings)`.
+method_list_mistakes.cas, line 30: `scores` holds `int`s, so the loop's variable is an `int`: `loop (int rule in scores)`.
+method_list_mistakes.cas, line 33: `triple(…)` gives back an `int`, not a method, so what it gives can't be called with `( )`. Take out the `( … )` after `triple(…)`.
+method_list_mistakes.cas, line 34: `greetings[0]` holds a method that takes no values, but this call gives 1. Give it every value, in order: `greetings[0]()`.
 Nothing was run.

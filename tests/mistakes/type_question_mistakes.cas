@@ -1,0 +1,28 @@
+-- `?` after a type isn't in Cas (it's set aside in OPEN.md): every value can already be
+-- `nothing`. Each place a type is written says so, with the type written without it.
+module Node {
+    Node? next;
+    int v: 0;
+    private int? best;
+    lock string? label: "top";
+    Array(Node?) kids: [];
+    method Node? following() { return next; }
+    method pick(int? n) { }
+    event Moved(int? by);
+}
+data Spot {
+    int? x;
+}
+Node? first: nothing;
+int? count: 3;
+lock int? most: 9;
+string? word: "hi";
+Array(int)? scores: nothing;
+Grid(int?) tiles: Grid.filled(2, 2, 0);
+method int? best() { return nothing; }
+method(int?) told: nothing;
+method int?(int n) rule: nothing;
+method keep(Blueprint(Node?) k) { }
+loop (int? i in [1, 2]) { }
+try { } error (string? why) { }
+end

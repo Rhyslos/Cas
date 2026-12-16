@@ -7,9 +7,9 @@ The language as decided so far, and nothing more. Anything not written here isn'
 
 - **Games first.** Apps may come later.
 - **A scripting language:** programs run straight away, with no compile step. A compiled version may come once the language holds still.
-- **Programs run on Luau,** the fast Lua made by Roblox: Veer is translated into Luau, which runs it.
+- **Programs run on Luau,** the fast Lua made by Roblox: Cas is translated into Luau, which runs it.
 
-Veer files end in `.vr`: `hero.vr`.
+Cas files end in `.cas`: `hero.cas` (decision 202; the language was called Veer, with `.vr` files, until 0.35). The command that runs them is `cas`.
 
 ## 2. Statements, comments and end
 
@@ -76,7 +76,7 @@ bool alive: true;
 - **A `float` holds about 15 to 17 digits.** There's no `double` for now: a `float` already holds as much as one would. `double` may come with a compiled version, if it's needed then.
 - There are no sized number types: no `int8`, `uint32` and the like.
 
-**Names** are made of letters, digits and `_`. Veer's own words can't be names, except those with a job in only one place, which are names everywhere else: `from` (in `import`), `by` (after a range), `over` and `ease` (in a `tween`), `then` (after a question), `when` (in a `check`), `error` (after a `try`), `all` and `first` (after `await`, and `all` after `export` and `import`), `strict` (on its own: `strict;`), `can` (after a module's or ability's name, and in `is x can Hittable?`), and `group` (inside a module) and `has` (only in `has {`, which is a mistake since Veer 0.28: section 13). So `int first: 1;`, `string error: "";` and `method bool has(Blueprint K)` are fine, and each word still does its job in its own place:
+**Names** are made of letters, digits and `_`. Cas's own words can't be names, except those with a job in only one place, which are names everywhere else: `from` (in `import`), `by` (after a range), `over` and `ease` (in a `tween`), `then` (after a question), `when` (in a `check`), `error` (after a `try`), `all` and `first` (after `await`, and `all` after `export` and `import`), `strict` (on its own: `strict;`), `can` (after a module's or ability's name, and in `is x can Hittable?`), and `group` (inside a module) and `has` (only in `has {`, which is a mistake since Cas 0.28: section 13). So `int first: 1;`, `string error: "";` and `method bool has(Blueprint K)` are fine, and each word still does its job in its own place:
 
 ```
 int first: 1;
@@ -228,7 +228,7 @@ GameState now: GameState.MainMenu;
 now: GameState.ActiveGame.Combat;
 ```
 
-**The state's name can be left out** wherever Veer already knows the place holds that state: `mood: Busy;` instead of `mood: Mood.Busy;`. Both forms work, and mean the same:
+**The state's name can be left out** wherever Cas already knows the place holds that state: `mood: Busy;` instead of `mood: Mood.Busy;`. Both forms work, and mean the same:
 
 ```
 state Mood = [Calm, Busy, Awake [Wary, Angry]];
@@ -241,7 +241,7 @@ setMood(Busy);                      -- when setMood takes a Mood
 ```
 
 - **Where it works:** setting a variable, field or array item of the state's type (and their starting values), a module's own `state: Angry;` in its methods, a value given to a method or an event that takes the state, `return` from a method giving it, `==`, `!=` and `in` beside a value of the state (on either side of `==`), an array typed with it (`Array(Mood) moods: [Calm, Busy];`), a data block's value of it, and `either`, `??` and `check` giving a value into such a place. `when` and the one-line check have always taken options this way.
-- **Where it doesn't:** anywhere Veer can't tell which state is meant, such as `print(Busy)`, a plain `Array`, a key, or a module's `state: Mood.Calm;` written straight in the module (which is where the module's state is chosen). There the state's name goes in front; leaving it out is a mistake that shows the full form.
+- **Where it doesn't:** anywhere Cas can't tell which state is meant, such as `print(Busy)`, a plain `Array`, a key, or a module's `state: Mood.Calm;` written straight in the module (which is where the module's state is chosen). There the state's name goes in front; leaving it out is a mistake that shows the full form.
 - **When a name could mean two things:** a variable, field or other name of the same name as the option is used only if it fits the place; when the name and the option both fit, it's a mistake asking for the option in full (`Mood.Busy`) or another name for the variable.
 
 **An option with options inside it is a group.** Something is always in one of a group's inner options, never in the group itself, so `GameState.ActiveGame` on its own isn't a value: a variable holds `GameState.ActiveGame.Exploration` or `GameState.ActiveGame.Combat`. A group is still named to ask about everything inside it: `now in GameState.ActiveGame` (section 9), `update ActiveGame`, `enter ActiveGame` and `exit ActiveGame` (section 14), and a `when` (section 7).
@@ -705,7 +705,7 @@ print(pack);        -- [Goblin { state: Calm, hp: 10, name: "Grub" }, Goblin { �
 
 ## 13. Modules and methods
 
-A `module` describes a thing: its fields, written straight in it, and its methods. Veer has no `class` or `object`: a module is both.
+A `module` describes a thing: its fields, written straight in it, and its methods. Cas has no `class` or `object`: a module is both.
 
 ```
 module Dog {
@@ -770,7 +770,7 @@ module Goblin {
 - **Starting values are worked out in the order the fields are written,** each time a module is made, before its `init` runs, wherever `init` is written.
 - **Code that does something never goes straight in a module:** setup goes in `init`, and code for another time in a method or an `update` block. A line like `print("a goblin is made");` written straight in a module is a mistake that shows it moved: "`print("a goblin is made");` is code straight inside the module. Code that should run when a goblin is made goes in `init`: `init { print("a goblin is made"); }`. Code that should run at another time goes in a method or an `update` block." Code that waits (`wait 1;`) is shown in an `async` method instead, since `init` can't wait.
 - **`hp: 5;` straight in a module** gives a field of the module it's built on a new starting value (below). In a module not built on another, or one whose field it isn't, it's a mistake saying a field needs its type, `int hp: 5;`, or, if it's meant as setup, to put it in `init`: `init { hp: 5; }`.
-- **Until Veer 0.28, fields went in a `has { }`.** It's a mistake now that shows the lines to write: "Fields go straight in the module now, with no `has { }` around them (Veer 0.28): take out `has {` and its `}`, and write `int hp: 10;` and `private int rage: 0;` on their own." `veer format` never changes it by itself, since it leaves a file with mistakes as it is.
+- **Until Cas 0.28, fields went in a `has { }`.** It's a mistake now that shows the lines to write: "Fields go straight in the module now, with no `has { }` around them (Cas 0.28): take out `has {` and its `}`, and write `int hp: 10;` and `private int rage: 0;` on their own." `cas format` never changes it by itself, since it leaves a file with mistakes as it is.
 
 ### self: the module itself
 
@@ -810,7 +810,7 @@ module Goblin {
 - **A static method has no `self`:** it belongs to the template, not to one module made from it, so `self` there is a mistake: "`spawnWave` is static: it belongs to Goblin, not to one goblin, so it has no `self`. Give it a Goblin to work on: `static method spawnWave(Goblin goblin)`, then use `goblin`." A static field's starting value can't use it either. **A static field or method through `self`** (`self.count`) is a mistake too: it's used with the module's name, `Goblin.count`, or by its name alone in the module's own code, `count`.
 - **Outside a module's own code** (at the top of a file, in a method at the top of a file, in a `test`), `self` is a mistake: "`self` only means something inside a module's own code …".
 - **`self` can't be given a value** (`self: other;` is a mistake): it always means the module whose code is running. Nor can it be a name. A module only sends its own events, so `send self.Died();` is a mistake that says to write `send Died();`.
-- **A host's field is something else:** Veer Game Engine's `entity` is the engine's thing the module is on, and `self` is the Veer module itself (section 18).
+- **A host's field is something else:** Cascade Engine's `entity` is the engine's thing the module is on, and `self` is the Cas module itself (section 18).
 
 ### Setup when a module is made
 
@@ -846,8 +846,8 @@ module Hero {
 
 - **A range is two plain numbers with `..`,** the smaller first, only for an `int`, `float` or `bigInt` field; an `int`'s and a `bigInt`'s ends are whole numbers. A starting value written plainly must be inside it.
 - **A tip is plain text,** without values in it.
-- **Veer only checks them; it never keeps a value inside its range.** `hero.speed: 50;` is fine: a range is for the panel's slider, and the game's own code decides what happens.
-- **A private field can have hints,** but a Properties panel doesn't show private fields, so Veer gives a hint saying so.
+- **Cas only checks them; it never keeps a value inside its range.** `hero.speed: 50;` is fine: a range is for the panel's slider, and the game's own code decides what happens.
+- **A private field can have hints,** but a Properties panel doesn't show private fields, so Cas gives a hint saying so.
 - Mistakes, each with the fix: a range on text, a `bool` or anything else that isn't a number; a range the wrong way round (`10..0`); a point in a whole number's range (`0.5..2` on an `int`); a starting value outside the range; a tip with values in it; `group` outside a module, an empty group name, and a group with no fields after it.
 - **`init` can't wait,** and a module built on another with `like` gets its `init`, unless it has one of its own, which replaces it, as methods do. Its own `init` can run the one it replaced first, with `base.init();` (below).
 - A single module is made before the first line of the file runs, so its starting values can't use the file's variables yet.
@@ -873,7 +873,7 @@ front.unlock();
 print(front.state);
 ```
 
-**`stateTime` and `stateOrigin`:** a module with a state of its own also has these two, kept by Veer as its state changes:
+**`stateTime` and `stateOrigin`:** a module with a state of its own also has these two, kept by Cas as its state changes:
 
 - **`stateTime`** is how many seconds it has been in its current option, a `float`, counted as the frames go (`delta`). It starts again at 0 whenever the state changes, and at 0 when the module is made.
 - **`stateOrigin`** is the option it was in before its current one: `nothing` until its state first changes.
@@ -1194,7 +1194,7 @@ Pool(int) numbers: new Pool;
 
 ### Blueprints: a module's name as a value
 
-Until Veer 0.24 a blueprint was called a `Kind`; `Kind` is now an ordinary name again, and `Kind(Card)` or a plain `Kind` used as a type, when the program has no state, module or data block called `Kind`, is a mistake that says it's written `Blueprint` now: "`Kind` is now written `Blueprint` (Veer 0.24): `Blueprint(Card) b: …;`."
+Until Cas 0.24 a blueprint was called a `Kind`; `Kind` is now an ordinary name again, and `Kind(Card)` or a plain `Kind` used as a type, when the program has no state, module or data block called `Kind`, is a mistake that says it's written `Blueprint` now: "`Kind` is now written `Blueprint` (Cas 0.24): `Blueprint(Card) b: …;`."
 
 A **`Blueprint`** holds the name of a module, so a method can be told which module to look for, and a module can be made from it. In a method's head, a `Blueprint K` lets `K` stand for that module's type in the rest of the head and inside the method:
 
@@ -1529,7 +1529,7 @@ lever.pull();                          -- runs alongside
 
 - **A method that waits, or awaits, must be marked `async`.** Leaving the mark out is a mistake, caught before the program runs, and the message names the method and the line that waits. So adding a `wait` to one method points at every method that now needs marking.
 - **`await` only works in an `async` method, in `enter` and `exit` (below), and at the top of a file.**
-- **`enter` and `exit` can wait without a mark:** nothing calls them by hand, so Veer runs them alongside by itself.
+- **`enter` and `exit` can wait without a mark:** nothing calls them by hand, so Cas runs them alongside by itself.
 - **States stop waiting code.** Code started in `enter Fighting`, and anything it starts, stops waiting for good when the module leaves Fighting. When a module is gone, all its waiting code stops.
 - **`update` can't wait.** It runs every frame, so a `wait` there would pile up a new paused copy each frame; it's a mistake, and the message says to wait in an `async` method, or in `enter`, instead.
 - **A linked method that's `async`** runs alongside when its event is sent.
@@ -1631,7 +1631,7 @@ tween bob.y: 1 over 0.8 ease Ease.InOut back and forth forever; -- up and down u
 
 - **`repeat 3`** slides three times in all, jumping back to where it started each time, and ends where it was going. The count is a whole number, 1 or more, and can be worked out: `repeat waves + 1`.
 - **`back and forth`** makes each time there and back, so it ends where it started. Going back plays the slide backwards, so an `Ease.In` way there is an `Ease.Out` way back. With `repeat 3`, it goes there and back three times.
-- **`forever`** never stops by itself: a new tween on the same value replaces it, `stop()` stops it (below), and it ends with the module or state it belongs to. While one slides, `veer run` keeps going, as it does for an `every` timer.
+- **`forever`** never stops by itself: a new tween on the same value replaces it, `stop()` stops it (below), and it ends with the module or state it belongs to. While one slides, `cas run` keeps going, as it does for an `every` timer.
 - **The parts go in that order:** `over`, then `ease`, then `back and forth`, then `repeat` or `forever`.
 - **`await tween … forever` is a mistake,** since it would wait for ever, and the message says to leave out `await` or give a count. A `forever` tween over 0 seconds is a mistake too.
 
@@ -1672,7 +1672,7 @@ module Camera {
 
 ### Ending the program: quit
 
-`quit;` ends the program, from wherever it is: `veer run` ends, and in the engine, the game closes.
+`quit;` ends the program, from wherever it is: `cas run` ends, and in the engine, the game closes.
 
 ```
 method leave() {
@@ -1721,9 +1721,9 @@ Save.read("game", Game);       -- a single module, put back in place
 
 ### When something goes wrong
 
-A mistake Veer can see before running, like a misspelt name or a `check` missing an option, stops the program from starting, with a message for each. A problem that only shows while running, like using `nothing`, reading a key an array doesn't have, or reading the wrong type out of a plain `Array`, shows a message naming the file, the line and what went wrong, and **stops only the piece of code it happened in:** the method, the linked method, that frame's `update`, the timer's block or the waiting code. The message is shown once for each line, and the game carries on.
+A mistake Cas can see before running, like a misspelt name or a `check` missing an option, stops the program from starting, with a message for each. A problem that only shows while running, like using `nothing`, reading a key an array doesn't have, or reading the wrong type out of a plain `Array`, shows a message naming the file, the line and what went wrong, and **stops only the piece of code it happened in:** the method, the linked method, that frame's `update`, the timer's block or the waiting code. The message is shown once for each line, and the game carries on.
 
-**`strict;` at the top of `main.vr`** makes any problem stop the whole program, and say why:
+**`strict;` at the top of `main.cas`** makes any problem stop the whole program, and say why:
 
 ```
 strict;
@@ -1731,7 +1731,7 @@ import Hero from "hero";
 …
 ```
 
-It goes on the very first line of `main.vr`, the file a game starts from, and counts for every file. `veer test` always stops a test at its first problem, so a problem fails the test either way.
+It goes on the very first line of `main.cas`, the file a game starts from, and counts for every file. `cas test` always stops a test at its first problem, so a problem fails the test either way.
 
 `try` catches such a problem, with or without `strict;`, so the rest of the code around it carries on:
 
@@ -1757,7 +1757,7 @@ assert lives <= maxLives, "more lives than the maximum";
 
 ### Tests
 
-A `test` is a small check of your own code, with a name saying what it shows. Tests don't run in the game; they run with `veer test`, which lists each one as passed or failed:
+A `test` is a small check of your own code, with a name saying what it shows. Tests don't run in the game; they run with `cas test`, which lists each one as passed or failed:
 
 ```
 test "a hero can't go below 0 hp" {
@@ -1772,13 +1772,13 @@ test "a hero can't go below 0 hp" {
 Nothing in a file is shared unless it's exported, and another file uses it only once it's imported. `export` goes in front of anything: a module, an assembly, a state, a data block, an event, a method or a variable.
 
 ```
--- file: enemies.vr
+-- file: enemies.cas
 export module Goblin { … }
 export state Mood = [Calm, Angry];
 module Helper { … }               -- not exported: only this file can use it
 end
 
--- file: level.vr
+-- file: level.cas
 import Goblin, Mood from "enemies";
 Goblin g: new Goblin;
 end
@@ -1791,38 +1791,38 @@ end
 - Importing a name the file already has, or the same name from two files, is a mistake, as is importing something that isn't exported: the message says which file to add `export` to.
 - **An exported variable is shared:** every file that imports it sees, and can change, the same value.
 
-**Libraries** are other people's Veer (or your own, shared between games), copied into the game. A library is a folder with its own `main.vr`, which exports what the library shares. A game keeps its libraries in a **`libraries` folder next to its `main.vr`**, and uses one by its name:
+**Libraries** are other people's Cas (or your own, shared between games), copied into the game. A library is a folder with its own `main.cas`, which exports what the library shares. A game keeps its libraries in a **`libraries` folder next to its `main.cas`**, and uses one by its name:
 
 ```
 game/
-  main.vr
-  enemies.vr
+  main.cas
+  enemies.cas
   libraries/
-    veer-kit/
-      main.vr          -- export module Button { … }
-      parts/frame.vr
+    cas-kit/
+      main.cas          -- export module Button { … }
+      parts/frame.cas
     maths-kit/
-      main.vr
+      main.cas
 
--- file: main.vr
-import Button, Window from "veer-kit";
+-- file: main.cas
+import Button, Window from "cas-kit";
 import all from "maths-kit";
 ```
 
-- **A name with no `/` is a library** when the game has one of that name in `libraries/`; otherwise it's a file, as always. Having both a file and a library of one name (`veer-kit.vr` beside `main.vr`, and `libraries/veer-kit/`) is a mistake saying which is which.
-- **A library shares what its `main.vr` exports,** as any file does. Importing anything else from it is a mistake that lists what it shares.
-- **A library's own files name each other from the library's folder:** in `libraries/veer-kit/main.vr`, `import Frame from "parts/frame";` is `libraries/veer-kit/parts/frame.vr`. A library can't import the game's files.
+- **A name with no `/` is a library** when the game has one of that name in `libraries/`; otherwise it's a file, as always. Having both a file and a library of one name (`cas-kit.cas` beside `main.cas`, and `libraries/cas-kit/`) is a mistake saying which is which.
+- **A library shares what its `main.cas` exports,** as any file does. Importing anything else from it is a mistake that lists what it shares.
+- **A library's own files name each other from the library's folder:** in `libraries/cas-kit/main.cas`, `import Frame from "parts/frame";` is `libraries/cas-kit/parts/frame.cas`. A library can't import the game's files.
 - **A library can use another library** by its name, found in the game's `libraries/` folder: each library is there once, however many use it.
 - **A library's top-of-the-file code** runs once, when it's first imported, in the order files are imported, as any file's does.
-- **`strict;` is the game's to say:** only the game's `main.vr` decides it. A library's `strict;` has no effect, and `veer check` gives a hint saying so.
-- **Mistakes, each with the fix:** a library that isn't there ("`veer-kit` isn't in this project's `libraries/` folder, … For a library, copy the library's folder to `libraries/veer-kit/`."), a library folder without a `main.vr`, a library named like the host's own library (section 18), and a library's file named by its path (`import … from "libraries/veer-kit/main"`): a library is brought in by its name.
+- **`strict;` is the game's to say:** only the game's `main.cas` decides it. A library's `strict;` has no effect, and `cas check` gives a hint saying so.
+- **Mistakes, each with the fix:** a library that isn't there ("`cas-kit` isn't in this project's `libraries/` folder, … For a library, copy the library's folder to `libraries/cas-kit/`."), a library folder without a `main.cas`, a library named like the host's own library (section 18), and a library's file named by its path (`import … from "libraries/cas-kit/main"`): a library is brought in by its name.
 
 ## 18. Running inside a host
 
-Veer stays small: the language is the same wherever it runs. A program that runs Veer, such as a game engine, is its **host**, and adds what it needs as its own library, never as new words in the language.
+Cas stays small: the language is the same wherever it runs. A program that runs Cas, such as a game engine, is its **host**, and adds what it needs as its own library, never as new words in the language.
 
 - **A host's library is brought in with `import`,** like any other file: `import Input, Action from "game";`. What it holds (modules, states, methods) is described in the host's own documents, not here. A game's own library of the same name (`libraries/game/`) is a mistake: `import … from "game"` couldn't tell them apart.
 - **A host can put modules on its own things,** and give those modules fields of their own, filled by the host and named in its documents. They're used like any other field. Those modules are templates, one for each thing, so a single module can't use a host's fields.
-- **`self` is always the Veer module,** wherever it runs: in a module a host puts on one of its things, `self` is that module, and the host's own field for the thing (Veer Game Engine's `entity`) is the thing it's on. The host's stand-ins for its own things are never `self`.
-- **A host's methods can take blueprints** (section 13): Veer Game Engine's library writes `method K get(Blueprint K)`, and the host's own version of it receives the module named, as its template, and gives back one of those modules or `nothing`.
+- **`self` is always the Cas module,** wherever it runs: in a module a host puts on one of its things, `self` is that module, and the host's own field for the thing (Cascade Engine's `entity`) is the thing it's on. The host's stand-ins for its own things are never `self`.
+- **A host's methods can take blueprints** (section 13): Cascade Engine's library writes `method K get(Blueprint K)`, and the host's own version of it receives the module named, as its template, and gives back one of those modules or `nothing`.
 - **A host can run frames on its own clock,** in steps of the same length, so a game plays the same however fast the screen draws. `delta` is then always one step's length.

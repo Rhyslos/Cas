@@ -1,4 +1,4 @@
-range_mistakes.vr, line 1: `1..10` counts up, so its step is above 0: `1..10 by 1`. Or write its ends the other way round to count the other way.
-range_mistakes.vr, line 2: `10..1` counts down, so its step is below 0: `10..1 by -2`. Or write its ends the other way round to count the other way.
-range_mistakes.vr, line 3: `-1..-5` counts down, so its step is below 0: `-1..-5 by -1`. Or write its ends the other way round to count the other way.
+range_mistakes.cas, line 1: `1..10` counts up, so its step is above 0: `1..10 by 1`. Or write its ends the other way round to count the other way.
+range_mistakes.cas, line 2: `10..1` counts down, so its step is below 0: `10..1 by -2`. Or write its ends the other way round to count the other way.
+range_mistakes.cas, line 3: `-1..-5` counts down, so its step is below 0: `-1..-5 by -1`. Or write its ends the other way round to count the other way.
 Nothing was run.

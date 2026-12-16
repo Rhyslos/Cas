@@ -1,0 +1,5 @@
+-- `strict;` goes only at the very top of main.cas, once.
+import helper from "helper";
+strict;
+helper();
+end

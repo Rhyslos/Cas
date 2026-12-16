@@ -1,18 +1,18 @@
-module_mistakes.vr, line 9: `print("meow");` is code straight inside the module. Code that should run when a cat is made goes in `init`: `init { print("meow"); }`. Code that should run at another time goes in a method or an `update` block.
-module_mistakes.vr, line 12: `wings` needs a value to start with: `int wings: …;`. For no value yet, write `int wings: nothing;`.
-module_mistakes.vr, line 13: `friend` has no value, which makes it a part, and only an assembly has parts. Write `assembly Bird` instead of `module Bird`, or give it a value: `Dog friend: nothing;`.
-module_mistakes.vr, line 15: Values are set with `:`, not `=`: `int hp: …;`.
-module_mistakes.vr, line 17: `Bird` already has a field called `name` (line 16). Give this one another name.
-module_mistakes.vr, line 19: `Bird` already has a method called `sing` (line 18). Give this one another name.
-module_mistakes.vr, line 20: `Bird` already has a field called `name` (line 16). A name means one thing at a time, so give the method another name.
-module_mistakes.vr, line 22: Veer doesn't know a module called `Shark` to build on. Make it: `module Shark { … }`, or check its spelling.
-module_mistakes.vr, line 23: `Mood` is a state, and `like` builds on a module. Build on a module, or give `Eel` a state of its own: `state: Mood.…;` straight in it.
-module_mistakes.vr, line 25: `Loop1` is built on itself: Loop1 is like Loop2 is like Loop1. A module can't be built on itself; take out one of these `like`s.
-module_mistakes.vr, line 28: A module is written at the top of the file, not inside a block or method: move `module Inside { … }` out to the top.
-module_mistakes.vr, line 33: Veer doesn't know an event called `Paused`. Declare it in `Late`: `event Paused();`, or at the top of the file for a game-wide one.
-module_mistakes.vr, line 36: A name is missing after `module`. Give it one, as in `module Dog { … }`.
-module_mistakes.vr, line 40: There's already a variable called `score` (line 37). A name means one thing at a time, so give this one another name.
-module_mistakes.vr, line 41: Inside `Scorer`'s methods, `score` could mean its field (line 39) or a variable at the top of the file (line 37). Give one of them another name.
-module_mistakes.vr, line 42: There's already a field called `label` (line 39). A name means one thing at a time, so give this one another name.
-module_mistakes.vr, line 44: The `{` on line 44 isn't closed: the module needs a `}` after its last method.
+module_mistakes.cas, line 9: `print("meow");` is code straight inside the module. Code that should run when a cat is made goes in `init`: `init { print("meow"); }`. Code that should run at another time goes in a method or an `update` block.
+module_mistakes.cas, line 12: `wings` needs a value to start with: `int wings: …;`. For no value yet, write `int wings: nothing;`.
+module_mistakes.cas, line 13: `friend` has no value, which makes it a part, and only an assembly has parts. Write `assembly Bird` instead of `module Bird`, or give it a value: `Dog friend: nothing;`.
+module_mistakes.cas, line 15: Values are set with `:`, not `=`: `int hp: …;`.
+module_mistakes.cas, line 17: `Bird` already has a field called `name` (line 16). Give this one another name.
+module_mistakes.cas, line 19: `Bird` already has a method called `sing` (line 18). Give this one another name.
+module_mistakes.cas, line 20: `Bird` already has a field called `name` (line 16). A name means one thing at a time, so give the method another name.
+module_mistakes.cas, line 22: Cas doesn't know a module called `Shark` to build on. Make it: `module Shark { … }`, or check its spelling.
+module_mistakes.cas, line 23: `Mood` is a state, and `like` builds on a module. Build on a module, or give `Eel` a state of its own: `state: Mood.…;` straight in it.
+module_mistakes.cas, line 25: `Loop1` is built on itself: Loop1 is like Loop2 is like Loop1. A module can't be built on itself; take out one of these `like`s.
+module_mistakes.cas, line 28: A module is written at the top of the file, not inside a block or method: move `module Inside { … }` out to the top.
+module_mistakes.cas, line 33: Cas doesn't know an event called `Paused`. Declare it in `Late`: `event Paused();`, or at the top of the file for a game-wide one.
+module_mistakes.cas, line 36: A name is missing after `module`. Give it one, as in `module Dog { … }`.
+module_mistakes.cas, line 40: There's already a variable called `score` (line 37). A name means one thing at a time, so give this one another name.
+module_mistakes.cas, line 41: Inside `Scorer`'s methods, `score` could mean its field (line 39) or a variable at the top of the file (line 37). Give one of them another name.
+module_mistakes.cas, line 42: There's already a field called `label` (line 39). A name means one thing at a time, so give this one another name.
+module_mistakes.cas, line 44: The `{` on line 44 isn't closed: the module needs a `}` after its last method.
 Nothing was run.

@@ -1,15 +1,15 @@
 9007199254740991
-stops_whole_number_set.vr, line 8: A whole number went past 9,007,199,254,740,991, the most an int holds. For bigger numbers, use a bigInt.
+stops_whole_number_set.cas, line 8: A whole number went past 9,007,199,254,740,991, the most an int holds. For bigger numbers, use a bigInt.
 9007199254740991
-stops_whole_number_set.vr, line 14: A whole number went past 9,007,199,254,740,991, the most an int holds. For bigger numbers, use a bigInt.
+stops_whole_number_set.cas, line 14: A whole number went past 9,007,199,254,740,991, the most an int holds. For bigger numbers, use a bigInt.
 9007199254740991
 bumped to 9007199254740991
-stops_whole_number_set.vr, line 22: A whole number went past 9,007,199,254,740,991, the most an int holds. For bigger numbers, use a bigInt.
+stops_whole_number_set.cas, line 22: A whole number went past 9,007,199,254,740,991, the most an int holds. For bigger numbers, use a bigInt.
 9007199254740991
-stops_whole_number_set.vr, line 26: A whole number went past 9,007,199,254,740,991, the most an int holds. For bigger numbers, use a bigInt.
+stops_whole_number_set.cas, line 26: A whole number went past 9,007,199,254,740,991, the most an int holds. For bigger numbers, use a bigInt.
 9007199254740991
 0
 -9007199254740991
-stops_whole_number_set.vr, line 43: A whole number went past 9,007,199,254,740,991, the most an int holds. For bigger numbers, use a bigInt.
-stops_whole_number_set.vr, line 51: A whole number went past 9,007,199,254,740,991, the most an int holds. For bigger numbers, use a bigInt.
+stops_whole_number_set.cas, line 43: A whole number went past 9,007,199,254,740,991, the most an int holds. For bigger numbers, use a bigInt.
+stops_whole_number_set.cas, line 51: A whole number went past 9,007,199,254,740,991, the most an int holds. For bigger numbers, use a bigInt.
 the end

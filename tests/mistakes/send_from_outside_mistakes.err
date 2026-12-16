@@ -1,2 +1,2 @@
-send_from_outside_mistakes.vr, line 6: A module sends only its own events, from inside its methods: write `send Event();` in one of `door`'s methods, and call that method on `door`.
+send_from_outside_mistakes.cas, line 6: A module sends only its own events, from inside its methods: write `send Event();` in one of `door`'s methods, and call that method on `door`.
 Nothing was run.

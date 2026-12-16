@@ -1,7 +1,7 @@
-missing_semicolon_after_value_block.vr, line 8: `Idle` is set to a data block's values, so the line ends with `;` after its `}`: `Idle: { … };`.
-missing_semicolon_after_value_block.vr, line 12: `move` is set to a data block's values, so the line ends with `;` after its `}`: `Move move: { … };`.
-missing_semicolon_after_value_block.vr, line 17: `spawning` is set to a timer, so the line ends with `;` after its `}`: `Timer spawning: every 0.5 { … };`.
-missing_semicolon_after_value_block.vr, line 18: `spawning` is set to a timer, so the line ends with `;` after its `}`: `spawning: after 2 { … };`.
-missing_semicolon_after_value_block.vr, line 19: `triple` is set to a method made on the spot, so the line ends with `;` after its `}`: `method int(int n) triple: (int n) { … };`.
-missing_semicolon_after_value_block.vr, line 20: `sprint` is set to a data block's values, so the line ends with `;` after its `}`: `Move sprint: { … };`.
+missing_semicolon_after_value_block.cas, line 8: `Idle` is set to a data block's values, so the line ends with `;` after its `}`: `Idle: { … };`.
+missing_semicolon_after_value_block.cas, line 12: `move` is set to a data block's values, so the line ends with `;` after its `}`: `Move move: { … };`.
+missing_semicolon_after_value_block.cas, line 17: `spawning` is set to a timer, so the line ends with `;` after its `}`: `Timer spawning: every 0.5 { … };`.
+missing_semicolon_after_value_block.cas, line 18: `spawning` is set to a timer, so the line ends with `;` after its `}`: `spawning: after 2 { … };`.
+missing_semicolon_after_value_block.cas, line 19: `triple` is set to a method made on the spot, so the line ends with `;` after its `}`: `method int(int n) triple: (int n) { … };`.
+missing_semicolon_after_value_block.cas, line 20: `sprint` is set to a data block's values, so the line ends with `;` after its `}`: `Move sprint: { … };`.
 Nothing was run.

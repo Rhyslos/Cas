@@ -20,7 +20,7 @@ pub struct Program {
     /// For a program joined from several files: the variables each file (by its number)
     /// imports from others. Filled in when the files are joined.
     pub imported_vars: std::collections::HashMap<usize, Vec<String>>,
-    /// Whether `strict;` may be written: the program starts from `main.vr`. Set before checking.
+    /// Whether `strict;` may be written: the program starts from `main.cas`. Set before checking.
     pub strict_allowed: bool,
     /// Whether the first file starts with `strict;`: any problem while running stops the whole
     /// program. Set by the checker.
@@ -43,7 +43,7 @@ pub struct Import {
     /// The names brought in, and where each is written; empty for `import all`.
     pub names: Vec<(String, Pos)>,
     pub all: bool,
-    /// The file, as written: named from the project folder, without `.vr`.
+    /// The file, as written: named from the project folder, without `.cas`.
     pub file: String,
     pub file_pos: Pos,
 }
@@ -180,11 +180,11 @@ pub enum Statement {
         value: Expr,
         message: Option<Expr>,
     },
-    /// `test "a hero can't go below 0 hp" { … }`: runs only with `veer test`.
+    /// `test "a hero can't go below 0 hp" { … }`: runs only with `cas test`.
     Test(TestDef),
     /// `quit;`: ends the program.
     Quit(Pos),
-    /// `strict;` at the top of `main.vr`: any problem while running stops the whole program.
+    /// `strict;` at the top of `main.cas`: any problem while running stops the whole program.
     Strict(Pos),
 }
 
@@ -445,7 +445,7 @@ pub struct Filled {
     pub from: String,
     /// The types filled in, in order.
     pub with: Vec<Type>,
-    /// What's wrong with the types filled in (a limit they don't keep, a type Veer doesn't
+    /// What's wrong with the types filled in (a limit they don't keep, a type Cas doesn't
     /// know), said wherever it's used. Its insides are left empty, so it causes no other
     /// mistakes.
     pub problem: Option<String>,
@@ -469,7 +469,7 @@ pub struct AbilityDef {
 }
 
 /// A module's fields and its own state, written straight in it, in the order written (until
-/// Veer 0.28 they went in a `has { }`, which gave this its name).
+/// Cas 0.28 they went in a `has { }`, which gave this its name).
 #[derive(Clone)]
 pub struct Has {
     pub fields: Vec<FieldDef>,
@@ -493,7 +493,7 @@ pub struct FieldDef {
     /// `None` for a part.
     pub value: Option<Expr>,
     /// What a Properties panel shows beside it, in brackets after its value:
-    /// `(0..10, "How fast it walks")`. Veer only checks them (decision 163).
+    /// `(0..10, "How fast it walks")`. Cas only checks them (decision 163).
     pub hints: Hints,
     /// The `group "Movement";` heading above it in its module, if any, and where that's written.
     pub group: Option<(String, Pos)>,
@@ -517,7 +517,7 @@ pub struct KeptHints {
 }
 
 /// A field's hints for a Properties panel, both optional, in this order: a range its number
-/// stays in, and a tip saying what it's for. Veer checks them before running and never clamps.
+/// stays in, and a tip saying what it's for. Cas checks them before running and never clamps.
 #[derive(Clone, Default)]
 pub struct Hints {
     /// Where the `(` is.
@@ -753,7 +753,7 @@ pub struct Expr {
     /// Whether it might be `nothing` while running. Filled in by the checker.
     pub maybe_nothing: bool,
     /// Where the name it ends with is written: the field, tool or method after its last `.`
-    /// (`bark` in `pet.bark()`), or else where it starts. For editors (`veer info`), which
+    /// (`bark` in `pet.bark()`), or else where it starts. For editors (`cas info`), which
     /// point at each name.
     pub name_at: Pos,
 }
@@ -783,7 +783,7 @@ impl Expr {
 pub struct Arg {
     pub name: Option<(String, Pos)>,
     pub value: Expr,
-    /// The name it was written with, kept for editors (`veer info`) after the checker has put
+    /// The name it was written with, kept for editors (`cas info`) after the checker has put
     /// the values in the method's order and let go of `name`.
     pub written_name: Option<(String, Pos)>,
 }
@@ -865,7 +865,7 @@ pub enum ExprKind {
         of: Box<Expr>,
         name: String,
     },
-    /// The module whose method is running. Never written in Veer: the checker puts it in for
+    /// The module whose method is running. Never written in Cas: the checker puts it in for
     /// a field or method named on its own inside a module's method.
     Me,
     /// `self`, written: the module whose code is running, as a value (`World.foes.add(self)`)
@@ -947,7 +947,7 @@ pub enum ExprKind {
     },
     /// One of a state's options: `GameState.ActiveGame.Combat` is state `GameState`, path
     /// `ActiveGame.Combat`. Made by the checker, also from an option written without its
-    /// state's name where Veer knows the state (`mood: Busy;`, decision 192): then `bare`.
+    /// state's name where Cas knows the state (`mood: Busy;`, decision 192): then `bare`.
     StateOption {
         state: String,
         path: String,
@@ -973,7 +973,7 @@ pub enum ExprKind {
         of: Box<Expr>,
         keys: Vec<Expr>,
     },
-    /// One of Veer's ready-made tool boxes, before its `.`: `Maths`, `Random`, `Vector3`,
+    /// One of Cas's ready-made tool boxes, before its `.`: `Maths`, `Random`, `Vector3`,
     /// `Rotation`, `Grid`.
     Library(&'static str),
     /// A ready-made value from a tool box: `Maths.pi`, `Vector3.up`. Made by the checker.
@@ -1096,7 +1096,7 @@ impl PartialEq for MethodType {
 }
 
 impl MethodType {
-    /// As written in Veer: `method int(int n)`.
+    /// As written in Cas: `method int(int n)`.
     pub fn word(&self) -> String {
         let params: Vec<String> = self
             .params
@@ -1251,7 +1251,7 @@ impl Type {
         matches!(self, Type::Vector2 | Type::Vector3)
     }
 
-    /// The type as written in Veer, for mistakes: `int`, `string`, `Mood`.
+    /// The type as written in Cas, for mistakes: `int`, `string`, `Mood`.
     pub fn word(&self) -> String {
         match self {
             Type::State(name) | Type::Named(name) | Type::Module(name) | Type::Data(name) => {
@@ -1345,7 +1345,7 @@ impl Type {
     }
 }
 
-/// A value written back as Veer, for mistakes and for messages while running:
+/// A value written back as Cas, for mistakes and for messages while running:
 /// "lives is nothing, so 1 can't be taken from it."
 /// A word in backticks with "a" or "an" before it, as it's said: "a `Dog`", "an `Owl`",
 /// "an `int`", "a `Unicorn`".

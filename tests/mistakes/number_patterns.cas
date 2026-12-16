@@ -1,0 +1,13 @@
+-- Patterns only on numbers, and only the forms Cas knows.
+string name: "Ada";
+float price: 3.5;
+bool alive: true;
+print("{name:0.00}");
+print("{alive:000}");
+print("{price:abc}");
+print("{price:#,##0}");
+print("{price:007}");
+print("{price:0.}");
+print("{price:}");
+print("{price:1000}");
+end

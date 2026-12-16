@@ -1,11 +1,11 @@
-question_mistakes.vr, line 2: A question ends with `?` before `then`: `is lives == 0? then { … }`.
-question_mistakes.vr, line 3: Write `then` after the `?`: `is lives == 0? then { … }`.
-question_mistakes.vr, line 4: `then` is followed by a block in braces: `then { … }`.
-question_mistakes.vr, line 5: To compare, write `==`; to set a value, write `:`. A single `=` only defines a state's options.
-question_mistakes.vr, line 6: After `or`, write another question (`or is … ? then { … }`), or a block for when every question said no (`or { … }`).
-question_mistakes.vr, line 7: `or` goes straight after the `}` of a question: `} or is … ? then { … }`, and a last `} or { … }`.
-question_mistakes.vr, line 8: Compare two values at a time, joined with `&&`: `0 < hp && hp < 5`.
-question_mistakes.vr, line 9: After a sign, `either` goes in brackets: `"You feel " + (either hp > 5? "fine" or "hurt")`.
-question_mistakes.vr, line 10: `either` asks a question ending with `?`, then gives two values split by `or`: `either hp > 5? "fine" or "hurt"`.
-question_mistakes.vr, line 11: `either` needs `or` between its two values: `either hp > 5? "fine" or "hurt"`.
+question_mistakes.cas, line 2: A question ends with `?` before `then`: `is lives == 0? then { … }`.
+question_mistakes.cas, line 3: Write `then` after the `?`: `is lives == 0? then { … }`.
+question_mistakes.cas, line 4: `then` is followed by a block in braces: `then { … }`.
+question_mistakes.cas, line 5: To compare, write `==`; to set a value, write `:`. A single `=` only defines a state's options.
+question_mistakes.cas, line 6: After `or`, write another question (`or is … ? then { … }`), or a block for when every question said no (`or { … }`).
+question_mistakes.cas, line 7: `or` goes straight after the `}` of a question: `} or is … ? then { … }`, and a last `} or { … }`.
+question_mistakes.cas, line 8: Compare two values at a time, joined with `&&`: `0 < hp && hp < 5`.
+question_mistakes.cas, line 9: After a sign, `either` goes in brackets: `"You feel " + (either hp > 5? "fine" or "hurt")`.
+question_mistakes.cas, line 10: `either` asks a question ending with `?`, then gives two values split by `or`: `either hp > 5? "fine" or "hurt"`.
+question_mistakes.cas, line 11: `either` needs `or` between its two values: `either hp > 5? "fine" or "hurt"`.
 Nothing was run.

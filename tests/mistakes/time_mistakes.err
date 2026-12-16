@@ -1,26 +1,26 @@
-time_mistakes.vr, line 7: `open` waits (`wait` on line 9), so it must be marked `async`: write `async method open( … ) { … }`. A call then runs it alongside, and `await open( … );` waits for it.
-time_mistakes.vr, line 15: `update Calm` runs every frame, so it can't wait: a `wait` here would pile up a paused copy each frame. Wait in an `async` method and call it from here (`async method attack() { … wait … }`), or in `enter`.
-time_mistakes.vr, line 18: `Phase` has no option called `Sleeping`. Its options are `Calm` and `Fighting`.
-time_mistakes.vr, line 20: `enter` runs when the module comes into one of its options, so it names the option: `enter Calm { … }`.
-time_mistakes.vr, line 22: `Gate` already has `update Calm` (line 14). Put all of it in that one.
-time_mistakes.vr, line 25: `later` waits (it's `async`), and `m` holds a method that doesn't. Keep it in an `async method()` instead, so calling it can run it alongside or wait for it with `await`.
-time_mistakes.vr, line 28: `bad` waits (`await` on line 29), so it must be marked `async`: write `async method bad( … ) { … }`. A call then runs it alongside, and `await bad( … );` waits for it.
-time_mistakes.vr, line 33: A block made on the spot can't wait, since whatever calls it goes straight on. Put the `wait` in an `async` method: `async method later() { … }`.
-time_mistakes.vr, line 38: `Plain` has no state of its own, so it never comes into or goes out of `Calm`. Give it a state, written straight in the module with the option it starts in, like `state: Phase.Calm;`. To run something every frame whatever happens, write `update { … }` without an option.
-time_mistakes.vr, line 42: `wait` takes a number of seconds, but `"a"` is text. Give it a number: `wait 2;`.
-time_mistakes.vr, line 43: `wait { }` waits for a yes, but `3` is an `int`. Ask a question that gives `true` or `false`: `wait { is hp <= 0? }`.
-time_mistakes.vr, line 44: `g.open()` doesn't wait, so there's nothing to `await`: leave out `await` and call it, `g.open();`. To make a method wait, mark it `async`: `async method …`.
-time_mistakes.vr, line 45: `await g.later()` waits, but gives no value, so it can't be used as one. Write it on a line of its own: `await g.later();`.
-time_mistakes.vr, line 47: `all` waits for tasks, and `1` is an `int`. Give it a `Task`, or a call to an `async` method: `await all(gate.open(), door.open());`.
-time_mistakes.vr, line 48: Veer doesn't know `all`. To wait for all of several tasks, name them in brackets after `await`: `await all(openA, openB);`. As a name, `all` is made with its type first, as in `int all: 0;`.
-time_mistakes.vr, line 49: A timer's block can't wait: it runs all at once when its time comes. For something later, make another timer inside it (`after 1 { … }`), or call an `async` method that does the `wait`.
-time_mistakes.vr, line 50: `every 0` would run its block again and again without end. Give it a number of seconds above 0: `every 0.5 { … }`.
-time_mistakes.vr, line 51: `wait` takes a number of seconds, and `-1` is below 0. Give it 0 or more: `wait 2;`.
-time_mistakes.vr, line 52: A cooldown lasts a number of seconds, and `-1` is below 0. Give it 0 or more: `Cooldown reload: 0.3;`.
-time_mistakes.vr, line 53: A `Cooldown` has no `.go()`: its tools are `ready()`, `start()` and `left()`, as in `c.ready()`.
-time_mistakes.vr, line 55: A `Timer` has no `.ready()`: its tools are `stop()` and `left()`, as in `tm.stop()`.
-time_mistakes.vr, line 56: `t.stop()` gives nothing back, so it can't be used as a value. Write it on a line of its own: `t.stop();`.
-time_mistakes.vr, line 57: `.ready()` takes no values: write `c.ready()`.
-time_mistakes.vr, line 58: `x` is an `int`, but `delta` is a `float`. Round it first: `.round()`, `.floor()` or `.ceil()`.
-time_mistakes.vr, line 59: A data block holds plain values, and a `Task` keeps time: it's shared, not copied, and saves never hold one. Keep it in a module's field instead: `Task t: nothing;`.
+time_mistakes.cas, line 7: `open` waits (`wait` on line 9), so it must be marked `async`: write `async method open( … ) { … }`. A call then runs it alongside, and `await open( … );` waits for it.
+time_mistakes.cas, line 15: `update Calm` runs every frame, so it can't wait: a `wait` here would pile up a paused copy each frame. Wait in an `async` method and call it from here (`async method attack() { … wait … }`), or in `enter`.
+time_mistakes.cas, line 18: `Phase` has no option called `Sleeping`. Its options are `Calm` and `Fighting`.
+time_mistakes.cas, line 20: `enter` runs when the module comes into one of its options, so it names the option: `enter Calm { … }`.
+time_mistakes.cas, line 22: `Gate` already has `update Calm` (line 14). Put all of it in that one.
+time_mistakes.cas, line 25: `later` waits (it's `async`), and `m` holds a method that doesn't. Keep it in an `async method()` instead, so calling it can run it alongside or wait for it with `await`.
+time_mistakes.cas, line 28: `bad` waits (`await` on line 29), so it must be marked `async`: write `async method bad( … ) { … }`. A call then runs it alongside, and `await bad( … );` waits for it.
+time_mistakes.cas, line 33: A block made on the spot can't wait, since whatever calls it goes straight on. Put the `wait` in an `async` method: `async method later() { … }`.
+time_mistakes.cas, line 38: `Plain` has no state of its own, so it never comes into or goes out of `Calm`. Give it a state, written straight in the module with the option it starts in, like `state: Phase.Calm;`. To run something every frame whatever happens, write `update { … }` without an option.
+time_mistakes.cas, line 42: `wait` takes a number of seconds, but `"a"` is text. Give it a number: `wait 2;`.
+time_mistakes.cas, line 43: `wait { }` waits for a yes, but `3` is an `int`. Ask a question that gives `true` or `false`: `wait { is hp <= 0? }`.
+time_mistakes.cas, line 44: `g.open()` doesn't wait, so there's nothing to `await`: leave out `await` and call it, `g.open();`. To make a method wait, mark it `async`: `async method …`.
+time_mistakes.cas, line 45: `await g.later()` waits, but gives no value, so it can't be used as one. Write it on a line of its own: `await g.later();`.
+time_mistakes.cas, line 47: `all` waits for tasks, and `1` is an `int`. Give it a `Task`, or a call to an `async` method: `await all(gate.open(), door.open());`.
+time_mistakes.cas, line 48: Cas doesn't know `all`. To wait for all of several tasks, name them in brackets after `await`: `await all(openA, openB);`. As a name, `all` is made with its type first, as in `int all: 0;`.
+time_mistakes.cas, line 49: A timer's block can't wait: it runs all at once when its time comes. For something later, make another timer inside it (`after 1 { … }`), or call an `async` method that does the `wait`.
+time_mistakes.cas, line 50: `every 0` would run its block again and again without end. Give it a number of seconds above 0: `every 0.5 { … }`.
+time_mistakes.cas, line 51: `wait` takes a number of seconds, and `-1` is below 0. Give it 0 or more: `wait 2;`.
+time_mistakes.cas, line 52: A cooldown lasts a number of seconds, and `-1` is below 0. Give it 0 or more: `Cooldown reload: 0.3;`.
+time_mistakes.cas, line 53: A `Cooldown` has no `.go()`: its tools are `ready()`, `start()` and `left()`, as in `c.ready()`.
+time_mistakes.cas, line 55: A `Timer` has no `.ready()`: its tools are `stop()` and `left()`, as in `tm.stop()`.
+time_mistakes.cas, line 56: `t.stop()` gives nothing back, so it can't be used as a value. Write it on a line of its own: `t.stop();`.
+time_mistakes.cas, line 57: `.ready()` takes no values: write `c.ready()`.
+time_mistakes.cas, line 58: `x` is an `int`, but `delta` is a `float`. Round it first: `.round()`, `.floor()` or `.ceil()`.
+time_mistakes.cas, line 59: A data block holds plain values, and a `Task` keeps time: it's shared, not copied, and saves never hold one. Keep it in a module's field instead: `Task t: nothing;`.
 Nothing was run.

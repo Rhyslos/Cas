@@ -1,7 +1,7 @@
 ---------------------------------------------------------------------------------------------
 -- Time: timers (`after`, `every`), cooldowns, tweens, and the frame loop that moves them all.
 --
--- `V.frame(delta)` is one frame of the game: `veer run` calls it again and again, and an
+-- `V.frame(delta)` is one frame of the game: `cas run` calls it again and again, and an
 -- engine calls it once for each frame it draws. In each frame, in this order:
 --
 -- 1. the clock moves on by `delta`;

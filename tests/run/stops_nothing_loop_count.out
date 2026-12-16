@@ -1,1 +1,1 @@
-stops_nothing_loop_count.vr, line 2: times is nothing, so the loop can't count to it. Give times a value first, or ask before using it: `is times != nothing? then { … }`.
+stops_nothing_loop_count.cas, line 2: times is nothing, so the loop can't count to it. Give times a value first, or ask before using it: `is times != nothing? then { … }`.

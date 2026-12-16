@@ -221,16 +221,15 @@ impl Checker<'_> {
         }
         if self.is_old_kind(name) {
             let example = self.some_template().unwrap_or_else(|| "Goblin".to_string());
-            let message = format!(
-                "`Kind` is now written `Blueprint` (Veer 0.24): `Blueprint b: {example};`."
-            );
+            let message =
+                format!("`Kind` is now written `Blueprint` (Cas 0.24): `Blueprint b: {example};`.");
             self.mistakes.add(pos, message);
             *ty = Type::Unknown;
             return;
         }
         let message = match self.found_as_other(name) {
             Some(what) => format!(
-                "`{name}` is {what}, not a type. A type is one of Veer's own (`int`, `float`, \
+                "`{name}` is {what}, not a type. A type is one of Cas's own (`int`, `float`, \
                  `string`, `Array(int)` and the rest), or a state's, module's or data block's \
                  name."
             ),
@@ -246,11 +245,11 @@ impl Checker<'_> {
                 match close {
                     _ if other.is_some() => other.unwrap_or_default(),
                     Some(known) => format!(
-                        "Veer doesn't know the type `{name}`. Capitals matter in names: did you \
+                        "Cas doesn't know the type `{name}`. Capitals matter in names: did you \
                          mean `{known}`?"
                     ),
                     None => format!(
-                        "Veer doesn't know the type `{name}`. A type is one of Veer's own \
+                        "Cas doesn't know the type `{name}`. A type is one of Cas's own \
                          (`int`, `float`, `string`, `Array(int)` and the rest), a state, a \
                          module or a data block. To make `{name}` a state, write \
                          `state {name} = [ … ];` with its options in the brackets, a module: \
@@ -276,7 +275,7 @@ impl Checker<'_> {
     /// `a.b` without brackets. When it starts with a state's name, it's one of the state's
     /// options (`GameState.ActiveGame.Combat`), and becomes an [`ExprKind::StateOption`].
     pub(super) fn field(&mut self, e: &mut Expr) -> (Type, bool) {
-        // `Awake.Wary` where Veer can't tell the state: write it in full.
+        // `Awake.Wary` where Cas can't tell the state: write it in full.
         let needs_state = super::bare::written_path(e).and_then(|p| self.option_needs_state(&p));
         if let Some(message) = needs_state {
             self.mistakes.add(e.pos, message);
