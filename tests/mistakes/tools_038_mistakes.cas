@@ -55,4 +55,11 @@ print(v.limitLength());
 print(v.planeProjection(p));
 print(Maths.min(v, v));
 print(s.replaceAll(s));
+print(s.slice(0, -1));
+print(s.substr(0, 1));
+print(s.Substring(0, 1));
+print(s.sub(1, 2));
+print(l.sublist(0, 1));
+print(l.substring(0, 1));
+print(l.slice(-3, 1));
 end

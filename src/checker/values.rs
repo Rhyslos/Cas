@@ -2174,7 +2174,9 @@ impl Checker<'_> {
                 "repeat" => "`\"-\".repeat(10)`",
                 "replace" => "`line.replace(\"cat\", \"dog\")`, the first cat",
                 "replaceAll" => "`line.replaceAll(\"cat\", \"dog\")`, every cat",
-                "slice" => "`name.slice(0, 3)`, three letters from the first (counted from 0)",
+                "slice" => {
+                    "`name.slice(2, 3)`, letters 2 and 3 (counted from 0, the stop included)"
+                }
                 _ => "",
             };
             let message = match takes.len() {
@@ -2189,12 +2191,16 @@ impl Checker<'_> {
             self.not_a_range(arg);
             self.fit(want, arg, &format!("The value in `.{name}()`"));
             if matches!(name, "slice" | "repeat") {
-                let example = if name == "slice" {
-                    format!("`{}.slice(0, 3)`", shown(of))
+                let rule = if name == "slice" {
+                    format!(
+                        "letters are counted from 0: `{}.slice(0, 2)` is the first three, the \
+                         stop included",
+                        shown(of)
+                    )
                 } else {
-                    format!("`{}.repeat(3)`", shown(of))
+                    format!("counts are 0 or more: `{}.repeat(3)`", shown(of))
                 };
-                below_zero_written(self, arg, &example);
+                below_zero_written(self, arg, &rule);
             }
         }
         for arg in args.iter_mut().skip(takes.len()) {
@@ -2441,9 +2447,12 @@ fn other_text_tool(name: &str) -> Option<&'static str> {
              letters come before it, or `nothing`; to ask whether it's there, \
              `text.contains(\"x\")`."
         }
-        "substring" | "substr" | "part" | "sub" | "mid" => {
-            "A piece of text is `text.slice(start, count)`: `name.slice(0, 3)` is the first three \
-             letters."
+        "substring" | "substr" | "Substring" | "Substr" | "subString" | "part" | "sub" | "mid"
+        | "Mid" | "cut" | "piece" => {
+            "A piece of text is `text.slice(start, stop)`: the letters from `start` to `stop`, \
+             counted from 0, the stop included, so `\"blåbær\".slice(2, 3)` is `\"åb\"` and \
+             `name.slice(0, 2)` is the first three letters. The second number is where to stop, \
+             not how many."
         }
         "length" | "len" | "size" => "Text counts its letters with `text.count()`.",
         "toUpper" | "toUpperCase" | "uppercase" => "Capitals are `text.upper()`.",
@@ -2458,18 +2467,13 @@ fn other_text_tool(name: &str) -> Option<&'static str> {
 }
 
 /// A whole number written below 0 (`-1`) where a position or a count goes: a mistake, as it
-/// would stop the program as soon as it ran.
-pub(super) fn below_zero_written(checker: &mut Checker<'_>, e: &Expr, example: &str) {
+/// would stop the program as soon as it ran. `rule` says how they're counted, with an example.
+pub(super) fn below_zero_written(checker: &mut Checker<'_>, e: &Expr, rule: &str) {
     if let ExprKind::Unary { sign: "-", value } = &e.kind {
         if matches!(value.kind, ExprKind::Int(_)) && !is_zero(value) {
-            checker.mistakes.add(
-                e.pos,
-                format!(
-                    "`{}` is below 0, and positions are counted from 0 and counts are 0 or more: \
-                     {example}.",
-                    shown(e)
-                ),
-            );
+            checker
+                .mistakes
+                .add(e.pos, format!("`{}` is below 0, and {rule}.", shown(e)));
         }
     }
 }

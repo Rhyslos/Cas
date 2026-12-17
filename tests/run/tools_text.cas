@@ -11,10 +11,27 @@ print(at);
 
 -- Letters, not bytes: æ, ø, å and emoji count as one each.
 string berry: "blåbærsyltetøy";
-print(berry.count(), berry.indexOf("æ"), berry.indexOf("ø"), berry.slice(2, 3), berry.slice(0, 3), berry.slice(11, 10));
-print(berry.slice(14, 2), berry.slice(100, 2), berry.slice(3, 0), "".slice(0, 5));
+print(berry.count(), berry.indexOf("æ"), berry.indexOf("ø"), berry.slice(2, 3), berry.slice(0, 2), berry.slice(11, 13));
 string face: "hi 😀 there";
-print(face.count(), face.indexOf("there"), face.slice(3, 1), face.slice(5, 5));
+print(face.count(), face.indexOf("there"), face.slice(3, 3), face.slice(5, 9), "[{face.slice(2, 4)}]");
+
+-- A slice from start to stop, both included (0.39): one letter when they're the same.
+print("blåbær".slice(2, 3), "blåbær".slice(4, 10), "blåbær".slice(0, 0), "blåbær".slice(5, 5), berry.slice(13, 13));
+-- A stop past the end gives up to the end; a start past the end, or a stop before the start, nothing.
+print("[{berry.slice(11, 100)}] [{berry.slice(14, 20)}] [{berry.slice(100, 200)}] [{berry.slice(3, 2)}] [{berry.slice(5, 0)}] [{"".slice(0, 5)}] [{"".slice(0, 0)}]");
+-- Worked out while running: slice(i, i - 1) is naturally empty, and the first n letters are slice(0, n - 1).
+int i: 4;
+int n: 3;
+print("[{berry.slice(i, i - 1)}] [{berry.slice(i, i)}] [{berry.slice(0, n - 1)}] [{berry.slice(berry.count() - 3, berry.count() - 1)}]");
+loop (int k in 0..3) {
+    print(k, berry.slice(k, k + 1), face.slice(k, k));
+}
+-- Below 0 when worked out stops the program, saying how to write it.
+int back: -1;
+try { print(berry.slice(back, 2)); } error (string m) { print(m); }
+try { print(berry.slice(0, back)); } error (string m) { print(m); }
+int zero: 0;
+try { print(berry.slice(0, zero - 1)); } error (string m) { print(m); }
 
 -- Repeating.
 print("-".repeat(10), "ab".repeat(3), "x".repeat(0), "".repeat(5), "ø".repeat(2).count());

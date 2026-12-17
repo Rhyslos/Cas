@@ -4,9 +4,18 @@ bb a%b%c 100 percent a%b.c
 true false true true true false
 4 nothing 0 23
 4
-14 4 12 åbæ blå tøy
-   
-10 5 😀 there
+14 4 12 åb blå tøy
+10 5 😀 there [ 😀 ]
+åb ær b r y
+[tøy] [] [] [] [] [] []
+[] [æ] [blå] [tøy]
+0 bl h
+1 lå i
+2 åb  
+3 bæ 😀
+berry.slice(-1, 2) has a start below 0 (-1). Letters are counted from 0, and the stop is included: `berry.slice(0, 2)` is the first three letters.
+berry.slice(0, -1) has a stop below 0 (-1). Letters are counted from 0, and the stop is included: `berry.slice(0, 2)` is the first three letters.
+berry.slice(0, -1) has a stop below 0 (-1). Letters are counted from 0, and the stop is included: `berry.slice(0, 2)` is the first three letters.
 ---------- ababab   2
 one, two, three onetwothree one and two and three
 []

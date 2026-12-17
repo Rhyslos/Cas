@@ -1030,7 +1030,7 @@ fn new_tools_timed() {
         ),
         (
             "1,000 x slice of 100 from 1,000 units",
-            "method go() { int n: 0; loop 1000 { n +: units.slice(450, 100).count(); } print(n); }",
+            "method go() { int n: 0; loop 1000 { n +: units.slice(450, 549).count(); } print(n); }",
             "method go() { int n: 0; loop 1000 { Array(Unit) piece: []; loop (int i in 450..549) { piece.add(units[i]); } n +: piece.count(); } print(n); }",
         ),
     ];

@@ -4,14 +4,18 @@
 ANN, BO, CY
 12 2.0 1.5
 Bo Bo Ann Ann
-["Cy", "Bo", "Ann"] ["Bo", "Cy"] 1 0
+["Cy", "Bo", "Ann"] ["Bo", "Cy"] 1 0 0
 1 nothing
 ["Ann", "Cy"] 2 2
 [40, 10, 30, 20] [99, 30, 10, 40] [40, 10] [] 2 nothing
 [20, 50, 30] [15, 25, 10] [25, 15] bow 3
-[2, 4] [3, nothing, 1] [1, nothing] 1 2
+[2, 4] [3, nothing, 1] [1, nothing] [nothing] 1 2
 4 1 3
-[] [] [] nothing 0 nothing nothing
+[20, 30] [10] [40] [10, 20, 30, 40] [30, 40] [] [] []
+[] [30] [10, 20, 30] [30, 40] [10, 20, 30, 40]
+tens.slice(-1, 2) has a start below 0 (-1). Positions are counted from 0, and the stop is included: `tens.slice(0, 2)` is the first three.
+tens.slice(1, -1) has a stop below 0 (-1). Positions are counted from 0, and the stop is included: `tens.slice(0, 2)` is the first three.
+[] [] [] [] nothing 0 nothing nothing
 [2.0, 5.0, 8.0] [4, 2.5, 1] 1 [2.5]
 1 [1, 5] 5
 [2, 4]

@@ -71,7 +71,7 @@ pub const TOOLS: &[Tool] = &[
     tool("string", "startsWith", "method bool startsWith(string start)", "whether it starts with that text"),
     tool("string", "endsWith", "method bool endsWith(string ending)", "whether it ends with that text"),
     tool("string", "indexOf", "method int indexOf(string part)", "how many letters come before the first time part is in it, or nothing"),
-    tool("string", "slice", "method string slice(int start, int count)", "count letters from letter start (counted from 0)"),
+    tool("string", "slice", "method string slice(int start, int stop)", "the letters from letter start to letter stop, both included (counted from 0): \"blåbær\".slice(2, 3) is \"åb\""),
     tool("string", "repeat", "method string repeat(int times)", "the text that many times over"),
     // Arrays.
     tool("Array", "add", "method add(T value)", "adds to the end, with the next whole-number key"),
@@ -93,7 +93,7 @@ pub const TOOLS: &[Tool] = &[
     tool("Array", "convert", "method Array(U) convert(method U(T item) rule)", "a new list of what the rule turns each item into"),
     tool("Array", "reverse", "method Array(T) reverse()", "a new list, back to front"),
     tool("Array", "keyOf", "method key keyOf(T value)", "the key of the first item that is that value, or nothing"),
-    tool("Array", "slice", "method Array(T) slice(int start, int count)", "a new list of count items from position start (counted from 0)"),
+    tool("Array", "slice", "method Array(T) slice(int start, int stop)", "a new list of the items from position start to position stop, both included (counted from 0)"),
     tool("Array", "join", "method string join(string between)", "every item as text, with between between each two"),
     tool("Array", "shuffle", "method Array(T) shuffle(Random dice: nothing)", "a new list in a random order (from a generator of your own, when given one)"),
     // Grids.

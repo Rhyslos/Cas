@@ -260,14 +260,14 @@ impl Writer {
                         shown(&args[0].value)
                     ),
                 );
-                let count = self.checked(
+                let last = self.checked(
                     &args[1].value,
                     &format!(
                         "{} is nothing, so slice() can't use it.",
                         shown(&args[1].value)
                     ),
                 );
-                format!("V.list_slice({a}, {start}, {count}, {})", luau_text(&s))
+                format!("V.list_slice({a}, {start}, {last}, {})", luau_text(&s))
             }
             ("keyOf", _) => {
                 let tool = if compared_as_they_are(&item) {

@@ -1,4 +1,4 @@
--- List tools (0.38): convert, reverse, keyOf, part, and sum, min and max with a rule.
+-- List tools (0.38): convert, reverse, keyOf, slice, and sum, min and max with a rule.
 module Unit {
     string name: "";
     Vector3 at: [0, 0, 0];
@@ -27,7 +27,7 @@ Unit richest: units.max(Unit u => u.cost);
 print(nearest.name, richest.name, units.min(Unit u => 1).name, units.max(Unit u => 1).name);
 
 -- Back to front, a piece, and where a value is.
-print(units.reverse().convert(Unit u => u.name), units.slice(1, 2).convert(Unit u => u.name), units.slice(2, 9).count(), units.slice(3, 1).count());
+print(units.reverse().convert(Unit u => u.name), units.slice(1, 2).convert(Unit u => u.name), units.slice(2, 9).count(), units.slice(3, 5).count(), units.slice(2, 1).count());
 print(units.keyOf(bo), units.keyOf(nothing));
 destroy bo;
 print(units.convert(Unit u => u.name), units.keyOf(cy), units.reverse().count());
@@ -36,7 +36,7 @@ print(units.convert(Unit u => u.name), units.keyOf(cy), units.reverse().count())
 Array(int) scores: [40, 10, 30, 20];
 Array(int) flipped: scores.reverse();
 flipped[0]: 99;
-print(scores, flipped, scores.slice(0, 2), scores.slice(1, 0), scores.keyOf(30), scores.keyOf(5));
+print(scores, flipped, scores.slice(0, 1), scores.slice(1, 0), scores.keyOf(30), scores.keyOf(5));
 
 -- Keys of their own: in the order added, positions from 0 in the new list.
 Array(int) prices: ["sword": 10, "apple": 2, "shield": 25];
@@ -44,14 +44,24 @@ prices.remove(key: "apple");
 prices["bow"]: 15;
 print(prices.convert(int p => p * 2), prices.reverse(), prices.slice(1, 2), prices.keyOf(15), prices.sum(int p => 1));
 
--- Nothing in a list: skipped by rules, kept by reverse and part.
+-- Nothing in a list: skipped by rules, kept by reverse and slice.
 Array(int) holes: [1, nothing, 3];
-print(holes.convert(int x => x + 1), holes.reverse(), holes.slice(0, 2), holes.keyOf(nothing), holes.keyOf(3));
+print(holes.convert(int x => x + 1), holes.reverse(), holes.slice(0, 1), holes.slice(1, 1), holes.keyOf(nothing), holes.keyOf(3));
 print(holes.sum(int x => x), holes.min(int x => x), holes.max(int x => x));
+
+-- A slice from start to stop, both included (0.39).
+Array(int) tens: [10, 20, 30, 40];
+print(tens.slice(1, 2), tens.slice(0, 0), tens.slice(3, 3), tens.slice(0, 3), tens.slice(2, 10), tens.slice(4, 9), tens.slice(2, 1), tens.slice(3, 0));
+int i: 2;
+int n: 3;
+print(tens.slice(i, i - 1), tens.slice(i, i), tens.slice(0, n - 1), tens.slice(tens.count() - 2, tens.count() - 1), tens);
+int back: -1;
+try { print(tens.slice(back, 2)); } error (string m) { print(m); }
+try { print(tens.slice(1, back)); } error (string m) { print(m); }
 
 -- Empty lists.
 Array(int) empty: [];
-print(empty.convert(int x => x), empty.reverse(), empty.slice(0, 3), empty.keyOf(1), empty.sum(int x => x), empty.min(int x => x), empty.max(int x => x));
+print(empty.convert(int x => x), empty.reverse(), empty.slice(0, 3), empty.slice(0, 0), empty.keyOf(1), empty.sum(int x => x), empty.min(int x => x), empty.max(int x => x));
 
 -- A plain Array: each item checked as the rule takes it.
 Array mixed: [1, 2.5, 4];
