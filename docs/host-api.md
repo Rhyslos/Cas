@@ -6,7 +6,8 @@ A **host** is a program that runs Cas inside itself, such as a game engine (the 
 - **put new code in while the game runs**, keeping every value, at a frame boundary it picks;
 - **debug** it: breakpoints, pausing, stepping, and reading the call stack and values, without any JSON;
 - **read and write a module's fields by name**, with Cas's types, for a Properties panel and for saving a game and loading it back;
-- **stand in for its own things** with fields and methods of its own (since 0.20.4), and **link** one thing's event to another's method from Rust, as an editor's Links tab does.
+- **stand in for its own things** with fields and methods of its own (since 0.20.4), and **link** one thing's event to another's method from Rust, as an editor's Links tab does;
+- **do heavy work on its own threads** (since 0.37), such as finding paths for a thousand units, while the game's code that asked waits for it with `await`: [Work the engine does](#work-the-engine-does-async-methods-answered-later).
 
 Everything here is in the `cas` crate with its default `run` feature: `cas::host`, `cas::debug` and `cas::project`. `cas run --debug` and `cas run --reload` are a thin layer of JSON over the same calls ([debug-json.md](debug-json.md), [reload-json.md](reload-json.md)), so the two always behave the same.
 
@@ -28,6 +29,8 @@ LUAU_CXXFLAGS = "-DNDEBUG"
 ```
 
 **Native code** (since 0.30, decision 197): Cas's `run` feature turns on mlua's `luau-jit`, so the Luau Cas brings can turn code into the computer's own native code, which runs faster. Cargo joins features together, so this is the host's Luau too, on Windows and Linux alike. `Hosted::new` loads Cas's runtime ready-made, as Luau's bytecode made when Cas was built, with only its busiest helpers made native code (since 0.32; made native whole, it would take about 86 ms longer to load), then leaves native code on for what's loaded after it: the program, new code from a reload, and the host's own Luau. Of the program, only the code that runs often is made native (since 0.33; see below). When the program was translated for debugging, native code stays off, since the debugger reads each piece of code's place on the call stack, which only plain Luau keeps exactly. A host that wants plain Luau calls `game.lua().enable_jit(false)` after `Hosted::new` and before `start()`: the program and everything loaded after it is then plain Luau, doing exactly the same, only slower. What a host chooses before `Hosted::new` is replaced by it.
+
+**Changed in 0.37** (decision 207): nothing a host must do; everything is added. A host can now answer an `async` method of its library **later**, from work done on its own threads: [Work the engine does](#work-the-engine-does-async-methods-answered-later). New in `cas::host`: `Pending`, `Answers`, and on `Hosted` `later`, `finish`, `finish_lua`, `fail`, `take_cancelled`, `is_waiting` and `answers`; in Luau, `V.later`, `V.finish`, `V.fail`, `V.take_cancelled` and `V.is_waiting`. The Luau Cas writes gives each module with `async` methods that give something back an `M.__gives` (the runtime's own, like `M.__methods`). `Options` and every call that was there are unchanged, so hosts written before build and run as they did; a host function given straight in `V.hosted` for an `async` method still answers at once.
 
 **Changed in 0.36** (decision 203): nothing a host must do, but a host now sees **warnings**. A warning is something that went wrong but stopped no code: so far only `Json.read` given text that doesn't fit, which gives `nothing` (RULEBOOK section 15). It comes through the same `problem` in `Options` as a problem shown while the game carries on (or is kept for `take_problems()` without one), as a `Stop::Problem` whose message starts with `Warning: ` (`cas::run::WARNING`): `Stop::Problem { file, line: Some(12), message: "Warning: Json.read gave nothing: `price` should be a whole number (int), but the text has \"ten\". Check the text, or ask `is item != nothing?` before using it." }`. **`stop.is_warning()`** asks. A host written before 0.36 shows it as it shows problems, which reads rightly, since the message says it's a warning. Unlike a problem, a warning never pauses the debugger (no `Steer` call), stops nothing even under `strict;`, and isn't caught by `try`. It's shown once for each line and message, at most ten different ones for a line, then a note that no more from it are shown. `V.warn(message)` is the runtime's own, not one of the stable helpers.
 
@@ -204,6 +207,118 @@ game.unlink(id);
 - **When either end is destroyed, the link goes,** as written links do.
 - **Linking what's linked already changes nothing,** as in Cas, and the id given for it then cuts nothing the game's code made.
 - **Through a reload,** each of the host's links is kept while its event and method still fit (a method made `async`, or no longer, is taken up). One that doesn't fit any more is cut, and the reload's [`Report`](#putting-new-code-in-while-the-game-runs) says which and why in **`report.links`**, each a `LinkDropped { id, message }` whose message is the very one `link` would refuse it with now, ready for the engine to show.
+
+## Work the engine does: async methods answered later
+
+Since 0.37 (decision 207), heavy work, such as finding paths for a thousand units in an RTS, can run in the engine, on all its cores, while only the game's code that asked for it waits:
+
+```
+Array(Vector3) path: await World.findPath(at, target);
+```
+
+Nothing is new for the game's code: `World.findPath` is an `async` method of the host's library, used as any `async` method is, with `await`, kept as a `Task`, in `await all(…)` and `await first(…)`. What's new is on the host's side.
+
+**1. Declare it** in the library as an `async` method, giving back what the work finds:
+
+```
+export single module World {
+    async method Array(Vector3) findPath(Vector3 from, Vector3 to) {
+        return [];          -- what it gives when run without the engine
+    }
+}
+```
+
+**2. Start the work.** In `V.hosted`, put the host's function through **`Hosted::later(f)`** (`V.later(f)` in Luau). Each call then calls `f` with a new **`Pending`** first, then the module (`self`) and what the method takes. `f` starts the work and gives back nothing; the call's code waits. A `Pending` is a small number (`Pending(u64)`), `Send` and `Copy`, so the engine's worker threads carry it.
+
+**3. Answer it, on the host's own thread,** between frames or while one runs, with **`Hosted::finish(pending, &value)`** (a [`Value`](#reading-and-writing-fields) of the type the method gives back, checked and made as `Fields::set` makes one) or **`Hosted::fail(pending, message)`** when the work can't be done. The code waiting goes on **as the next frame begins** (at the start of `Hosted::frame`, before tweens and `update`), the calls answered since the last frame **in the order they were answered**, so a game answered the same way plays the same way.
+
+**4. Drop what Cas stopped waiting for.** **`Hosted::take_cancelled()`** gives the calls Cas no longer waits for since it was last asked, each once, in the order it stopped: the waiting code was stopped (`task.stop()`, or the code that started it was), the state it was started in was left, its module was destroyed, a reload dropped it, or the program quit (`quit;` or `Hosted::quit`). Ask once a frame, and drop their work.
+
+```rust
+use std::sync::mpsc;
+use cas::host::{Hosted, Pending, Value};
+use cas::mlua::{Table, Value as LuaValue};
+
+// The worker threads send back what they found, with the call's Pending.
+let (to_main, found) = mpsc::channel::<(Pending, Option<Vec<[f64; 3]>>)>();
+
+let world = game.lua().create_table()?;
+let jobs = engine.jobs.clone();                    // the engine's own queue of work
+let find_path = game.lua().create_function(move |_, (pending, _world, from, to): (Pending, Table, Table, Table)| {
+    let from = [from.get("x")?, from.get("y")?, from.get("z")?];
+    let to = [to.get("x")?, to.get("y")?, to.get("z")?];
+    let to_main = to_main.clone();
+    jobs.spawn(move || {                           // on a worker thread
+        let path = pathfinding::find(from, to);    // the heavy part
+        let _ = to_main.send((pending, path));
+    });
+    Ok(())
+})?;
+world.set("findPath", game.later(find_path)?)?;
+let hosted = game.lua().create_table()?;
+hosted.set("World", world)?;
+game.helpers().set("hosted", hosted)?;
+game.start()?;
+
+loop {
+    // The engine's frame: answers first, then the game's frame, where their code goes on.
+    for (pending, path) in found.try_iter() {
+        let value = match path {
+            Some(points) => Value::Array(points.iter().enumerate()
+                .map(|(i, p)| (Value::Int(i as i64), Value::Vector3(*p))).collect()),
+            None => Value::Nothing,                 // no way there: the game gets `nothing`
+        };
+        game.finish(pending, &value);
+    }
+    for pending in game.take_cancelled() {
+        engine.jobs.drop_work(pending);             // nobody's waiting for it any more
+    }
+    game.frame(delta)?;
+}
+```
+
+- **`nothing` is always an answer** (`Value::Nothing`, or `nil` from Luau), as any value can be `nothing` in Cas: a path that doesn't exist, say. For a method that gives nothing back, it's the only answer.
+- **A failure** (`fail(pending, "There's no way there: the target is inside a wall.")`) is a problem on the line of the code waiting for it: `main.cas, line 12: `World.findPath` couldn't finish: There's no way there: the target is inside a wall.` That code stops, as it would for any problem in it: without `strict;` the rest of the game goes on, a `try` around the `await` catches it, and under `strict;` the program stops. When no code awaits the call (it was started alongside, `World.findPath(a, b);`, and its `Task` not awaited yet), the problem is shown at the line that called. Write the message as Cas's are: what's wrong, and how to put it right.
+- **An answer of the wrong type** is a problem the same way, in `Fields::set`'s words, saying it came from the host: "`World.count`'s answer is an `int`, a whole number, so it can't hold 2.5, a `float`. Give it a whole number, like 3. The answer came from the host (the engine), so it's put right there."
+- **Finishing a call that was cancelled, already answered, or never made** changes nothing and gives `false` (`true` when Cas took the answer): races with worker threads are normal, so it's never a problem. **`Hosted::is_waiting(pending)`** asks first, if needed.
+- **Answered while it starts:** `f` may call `finish` (from Luau, `V.finish`) before it gives back, for work already done, such as a path kept from before. Then there's no wait at all, as for a method answered at once.
+- **The host's function going wrong** as it starts the work (a Luau error, `V.stop`) is a problem at the line that called, and the call is in `take_cancelled()`, in case the work had started.
+- **Holding** ([`Hosted::hold`](#holding-a-module-still)): an answer for code of a held module (code awaiting the call, or the module it's called on) is kept, and the code goes on as the first frame after it's let go begins.
+- **The debugger:** stepping over a line that awaits the engine's work tells the steer `waiting(file, line)` while it waits, and the step ends on the next line once the answer has come, as for any `await`.
+- **Reloading** keeps waiting calls, and their answers come to the new code's waiting code as before; a call whose state the new code takes out is cancelled.
+- **`Hosted::status()`** says `Busy` while any call waits for its answer, as the host can still give it.
+
+**Answering from where there's no `Hosted` at hand**, such as the host's own Rust functions called while a frame runs: **`Hosted::answers()`** gives an `Answers`, cheap to clone and keep, with the same `finish`, `finish_lua` and `fail`. Like Cas's values, it isn't `Send`: worker threads carry `Pending`s and their own data, and the host's thread answers.
+
+**Many answers a frame.** A [`Value`](#reading-and-writing-fields) is checked and made into Cas's value in full, which is the safest and costs about 5 microseconds for a path of two points. For thousands of answers a frame, make the value in Luau and give it with **`Hosted::finish_lua(pending, value)`** (or `V.finish` in Luau), about three times as quick: only what the value is gets checked (an array, a `Vector3`, a module of the right kind, a whole number for an `int`), not what's inside, as for what the host's methods give back.
+
+```rust
+// Made once: a path from the engine's numbers, three to a point.
+let answer: cas::mlua::Function = game.lua().load(r#"
+    local V = ...
+    local finish, vector3, list = V.finish, V.vector3, V.list
+    return function(pending, numbers)
+        local points = table.create(#numbers // 3)
+        for i = 1, #numbers, 3 do
+            points[#points + 1] = vector3(numbers[i], numbers[i + 1], numbers[i + 2])
+        end
+        return finish(pending, list(points, "Vector3"))
+    end
+"#).call(game.helpers().clone())?;
+answer.call::<bool>((pending, game.lua().create_sequence_from(flat_numbers)?))?;
+```
+
+**Speed** (`tests/speed.rs`, `engine_waits_timed`, on a 2-core computer): starting 1,000 waits, each a new unit whose `async` method awaits `World.findPath`, takes about 8 ms (5,000: about 55 ms), less than awaiting a method of Cas's own that waits (about 10 ms); answering 1,000 with a `Value` about 5 ms (5,000: about 23 ms), or about 1.5 ms with `finish_lua` (5,000: about 10 ms); and the frame they all go on in about 1.7 ms (5,000: about 12 ms). A wait takes about 2 KB more memory than `wait 1;` does while it waits, and no coroutine of its own.
+
+**In Luau:**
+
+| Call | Does |
+| --- | --- |
+| `V.later(f)` | marks `f` as the host's version of an `async` method answered later, for `V.hosted`: `findPath = V.later(function(pending, self, from, to) … end)`. As the program starts, `V.later` on a method that isn't `async` is a problem: "`V.hosted.World.now` is answered later (`V.later`), and only an `async` method can be, since the game's code waits for it with `await`. Write it `async method` in the library's `World`, or give a function that answers at once: …" |
+| `V.finish(pending, value)` | answers with Cas's own value (`nil` for `nothing`); `true` when Cas took it |
+| `V.fail(pending, message)` | the work couldn't be done; `true` when Cas took it |
+| `V.take_cancelled()` | the `Pending`s Cas stopped waiting for since last asked, in order, each once |
+| `V.is_waiting(pending)` | whether Cas waits for this answer |
 
 ## Holding a module still
 
@@ -393,4 +508,4 @@ A number given for an `int` must be whole; one for a `float` may be any.
 
 ## The example host
 
-`tests/host_stand_ins.rs` is a host whose entities are stand-ins, with fields read, set and read-only, options read by path and state, and `V.hosted` checked against the library as the program starts, every problem word for word; `tests/host_links.rs` links from the host, refuses every link that can't be, and keeps or cuts links through a reload. `tests/host_attach.rs` puts modules on things with starting values of every kind and checks every refusal against `Fields::set`'s; `tests/host_helpers.rs` pins the stable Luau helpers. `tests/host_session.rs` is a small host, as a game engine would be: a library giving every module `entity`, its own Luau putting modules on things, a frame loop that stops calling frames while paused, new code put in between frames, a `Steer` stepping through an `update`, and a library whose `get`, `has` and `all` take blueprints, filled in by the host. `tests/host_fields.rs` reads and writes every type, gives a field's hints, checks every refusal's message (`tests/host/refusals.txt`), saves a goblin and loads it into another, and writes thousands of random values, none of which may break anything.
+`tests/host_stand_ins.rs` is a host whose entities are stand-ins, with fields read, set and read-only, options read by path and state, and `V.hosted` checked against the library as the program starts, every problem word for word; `tests/host_links.rs` links from the host, refuses every link that can't be, and keeps or cuts links through a reload. `tests/host_attach.rs` puts modules on things with starting values of every kind and checks every refusal against `Fields::set`'s; `tests/host_helpers.rs` pins the stable Luau helpers. `tests/host_session.rs` is a small host, as a game engine would be: a library giving every module `entity`, its own Luau putting modules on things, a frame loop that stops calling frames while paused, new code put in between frames, a `Steer` stepping through an `update`, and a library whose `get`, `has` and `all` take blueprints, filled in by the host. `tests/host_await.rs` answers `async` methods later (0.37): every kind of answer, in the order given, from worker threads, `V.later` from Luau, every way of cancelling, finishing twice and after a cancel, failures and wrong answers word for word, holding, a reload, `all` and `first`, the debugger stepping over, and random orders of all of it. `tests/host_fields.rs` reads and writes every type, gives a field's hints, checks every refusal's message (`tests/host/refusals.txt`), saves a goblin and loads it into another, and writes thousands of random values, none of which may break anything.

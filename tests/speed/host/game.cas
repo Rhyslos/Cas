@@ -1,0 +1,8 @@
+-- The host's library for tests/speed.rs's engine waits (0.37): a world that finds paths on the
+-- engine's own threads, answered later.
+export single module World {
+    async method Array(Vector3) findPath(Vector3 from, Vector3 to) {
+        return [];
+    }
+}
+end

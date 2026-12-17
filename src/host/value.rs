@@ -101,100 +101,100 @@ impl std::fmt::Debug for Module {
 impl Value {
     /// The value as the runtime's plain table.
     pub(crate) fn to_plain(&self, lua: &Lua) -> mlua::Result<Table> {
-        let t = lua.create_table()?;
+        let t = lua.create_table_with_capacity(0, 3)?;
         let numbers = |list: &[f64]| lua.create_sequence_from(list.iter().copied());
         match self {
-            Value::Nothing => t.set("t", "nothing")?,
+            Value::Nothing => t.raw_set("t", "nothing")?,
             Value::Int(n) => {
-                t.set("t", "int")?;
-                t.set("v", *n as f64)?;
+                t.raw_set("t", "int")?;
+                t.raw_set("v", *n as f64)?;
             }
             Value::BigInt(digits) => {
-                t.set("t", "bigInt")?;
-                t.set("v", digits.as_str())?;
+                t.raw_set("t", "bigInt")?;
+                t.raw_set("v", digits.as_str())?;
             }
             Value::Float(x) => {
-                t.set("t", "float")?;
-                t.set("v", *x)?;
+                t.raw_set("t", "float")?;
+                t.raw_set("v", *x)?;
             }
             Value::Bool(b) => {
-                t.set("t", "bool")?;
-                t.set("v", *b)?;
+                t.raw_set("t", "bool")?;
+                t.raw_set("v", *b)?;
             }
             Value::Text(s) => {
-                t.set("t", "string")?;
-                t.set("v", s.as_str())?;
+                t.raw_set("t", "string")?;
+                t.raw_set("v", s.as_str())?;
             }
             Value::Vector2(v) => {
-                t.set("t", "Vector2")?;
-                t.set("v", numbers(v)?)?;
+                t.raw_set("t", "Vector2")?;
+                t.raw_set("v", numbers(v)?)?;
             }
             Value::Vector3(v) => {
-                t.set("t", "Vector3")?;
-                t.set("v", numbers(v)?)?;
+                t.raw_set("t", "Vector3")?;
+                t.raw_set("v", numbers(v)?)?;
             }
             Value::Rotation(v) => {
-                t.set("t", "Rotation")?;
-                t.set("v", numbers(v)?)?;
+                t.raw_set("t", "Rotation")?;
+                t.raw_set("v", numbers(v)?)?;
             }
             Value::Colour(v) => {
-                t.set("t", "Colour")?;
-                t.set("v", numbers(v)?)?;
+                t.raw_set("t", "Colour")?;
+                t.raw_set("v", numbers(v)?)?;
             }
             Value::Option { state, option } => {
-                t.set("t", "option")?;
-                t.set("state", state.as_str())?;
-                t.set("v", option.as_str())?;
+                t.raw_set("t", "option")?;
+                t.raw_set("state", state.as_str())?;
+                t.raw_set("v", option.as_str())?;
             }
             Value::Data { name, values } => {
-                t.set("t", "data")?;
-                t.set("name", name.as_str())?;
-                let list = lua.create_table()?;
+                t.raw_set("t", "data")?;
+                t.raw_set("name", name.as_str())?;
+                let list = lua.create_table_with_capacity(0, 0)?;
                 for (name, value) in values {
-                    let pair = lua.create_table()?;
+                    let pair = lua.create_table_with_capacity(2, 0)?;
                     pair.raw_push(name.as_str())?;
                     pair.raw_push(value.to_plain(lua)?)?;
                     list.raw_push(pair)?;
                 }
-                t.set("v", list)?;
+                t.raw_set("v", list)?;
             }
             Value::Array(items) => {
-                t.set("t", "array")?;
-                let list = lua.create_table()?;
+                t.raw_set("t", "array")?;
+                let list = lua.create_table_with_capacity(0, 0)?;
                 for (key, item) in items {
-                    let pair = lua.create_table()?;
+                    let pair = lua.create_table_with_capacity(2, 0)?;
                     pair.raw_push(key.to_plain(lua)?)?;
                     pair.raw_push(item.to_plain(lua)?)?;
                     list.raw_push(pair)?;
                 }
-                t.set("v", list)?;
+                t.raw_set("v", list)?;
             }
             Value::Grid {
                 width,
                 height,
                 squares,
             } => {
-                t.set("t", "grid")?;
-                t.set("w", *width as f64)?;
-                t.set("h", *height as f64)?;
-                let list = lua.create_table()?;
+                t.raw_set("t", "grid")?;
+                t.raw_set("w", *width as f64)?;
+                t.raw_set("h", *height as f64)?;
+                let list = lua.create_table_with_capacity(0, 0)?;
                 for square in squares {
                     list.raw_push(square.to_plain(lua)?)?;
                 }
-                t.set("v", list)?;
+                t.raw_set("v", list)?;
             }
             Value::Module(m) => {
-                t.set("t", "module")?;
-                t.set("v", m.0.clone())?;
+                t.raw_set("t", "module")?;
+                t.raw_set("v", m.0.clone())?;
             }
             Value::Blueprint(name) => {
-                t.set("t", "kind")?;
-                t.set("v", name.as_str())?;
+                t.raw_set("t", "kind")?;
+                t.raw_set("v", name.as_str())?;
             }
             Value::Other { kind, text } => {
-                t.set("t", "other")?;
-                t.set("kind", kind.as_str())?;
-                t.set("v", text.as_str())?;
+                t.raw_set("t", "other")?;
+                t.raw_set("kind", kind.as_str())?;
+                t.raw_set("v", text.as_str())?;
             }
         }
         Ok(t)

@@ -566,6 +566,12 @@ do
 		-- Only what was there when the frame began moves in it.
 		local cutoff = W.seq
 
+		-- Waiting code the host has answered since the last frame goes on first, in the order
+		-- it answered (0.37, host.luau).
+		if W.answers[1] ~= nil then
+			W.go_on_answered()
+		end
+
 		-- Tweens.
 		local tweens = W.tweens
 		for i = 1, #tweens do
@@ -722,6 +728,10 @@ do
 			end
 		end
 		if W.ready[1] then
+			return "busy"
+		end
+		-- Waiting for the host's answers (0.37): the host can still give them.
+		if W.host_waits > 0 or W.answers[1] ~= nil then
 			return "busy"
 		end
 		local stuck = nil

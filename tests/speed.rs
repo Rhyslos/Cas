@@ -687,3 +687,233 @@ end
     assert!(!before.contains("@native"), "{before}");
     assert_eq!(printed(source, false), printed(source, true));
 }
+
+/// The engine's waits (0.37, docs/host-api.md, "Work the engine does"): `tests/speed/host` is a
+/// frame of an RTS where every unit asks the engine for a path at once, and the engine answers
+/// them all before the next frame. Each test hosts it with `count` units: the time to start
+/// their waits and to answer them, and the memory each wait takes while it waits.
+struct EngineWaits {
+    game: cas::host::Hosted,
+    commander: cas::host::Module,
+    asked: std::rc::Rc<std::cell::RefCell<Vec<cas::host::Pending>>>,
+}
+
+impl EngineWaits {
+    fn start() -> EngineWaits {
+        use cas::host::{Hosted, Options, Pending};
+        use cas::mlua::{Lua, Table};
+        use cas::project::{translate_hosted_for_editor, Host, InMemory};
+
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/speed/host");
+        let mut files = InMemory::default();
+        files.files.insert(
+            "game".to_string(),
+            fs::read_to_string(folder.join("game.cas")).unwrap(),
+        );
+        let main = fs::read_to_string(folder.join("main.cas")).unwrap();
+        let host = Host {
+            library: "game".to_string(),
+            fields: Vec::new(),
+        };
+        let editing = cas::luau::Editing {
+            debug: None,
+            reload: false,
+        };
+        let built =
+            translate_hosted_for_editor("main.cas", "main", &main, &mut files, &host, &editing);
+        let program = built
+            .result
+            .as_ref()
+            .expect("the speed program has no mistakes");
+        let mut game = Hosted::new(Lua::new(), program, &built.names, Options::default()).unwrap();
+        let asked: std::rc::Rc<std::cell::RefCell<Vec<Pending>>> = Default::default();
+        let keep = asked.clone();
+        let find_path = game
+            .lua()
+            .create_function(
+                move |_, (pending, _, _, _): (Pending, Table, Table, Table)| {
+                    keep.borrow_mut().push(pending);
+                    Ok(())
+                },
+            )
+            .unwrap();
+        let world = game.lua().create_table().unwrap();
+        world
+            .set("findPath", game.later(find_path).unwrap())
+            .unwrap();
+        let hosted = game.lua().create_table().unwrap();
+        hosted.set("World", world).unwrap();
+        game.helpers().set("hosted", hosted).unwrap();
+        game.start().unwrap();
+        let commander = game
+            .attach("Commander", game.lua().create_table().unwrap())
+            .unwrap();
+        EngineWaits {
+            game,
+            commander,
+            asked,
+        }
+    }
+
+    /// Every unit asks: `count` new units, each starting its wait.
+    fn ask(&self, count: usize) {
+        self.call("askAll", count);
+    }
+
+    fn call(&self, method: &str, count: usize) {
+        self.game
+            .lua()
+            .load("local V, m, key, n = ... V.begin(function() m[key](m, n) end)")
+            .call::<()>((
+                self.game.helpers().clone(),
+                self.commander.table().clone(),
+                format!("v_{method}"),
+                count,
+            ))
+            .unwrap();
+    }
+
+    /// The memory `count` calls of `method` take while their code waits, in bytes each,
+    /// counted with Luau's collector stopped.
+    fn bytes_each(&self, method: &str, count: usize) -> usize {
+        let lua = self.game.lua();
+        lua.gc_collect().unwrap();
+        lua.gc_stop();
+        let before = lua.used_memory();
+        self.call(method, count);
+        let each = (lua.used_memory() - before) / count;
+        lua.gc_restart();
+        each
+    }
+
+    /// The engine answers every wait with a path of two points, then the frame runs.
+    fn answer_all(&mut self) {
+        use cas::host::Value;
+        let path = Value::Array(vec![
+            (Value::Int(0), Value::Vector3([0.0, 0.0, 0.0])),
+            (Value::Int(1), Value::Vector3([1.0, 0.0, 1.0])),
+        ]);
+        for pending in std::mem::take(&mut *self.asked.borrow_mut()) {
+            assert!(self.game.finish(pending, &path));
+        }
+        self.game.frame(0.016).unwrap();
+    }
+}
+
+/// The most memory a wait for the engine may take beyond the same code waiting a second
+/// (`wait 1;`), in bytes: the call's task and its place in the scopes it belongs to, what's
+/// kept about the call, and the `Vector3` it's given. Counted with Luau's collector stopped,
+/// so it's the same every run; a wait that made needless tables, functions or a coroutine of
+/// its own would take more. About 1,950 when written, on top of about 3,950 for the unit and
+/// its waiting code.
+const MOST_BYTES_MORE_A_WAIT: usize = 2_200;
+
+#[test]
+fn engine_waits_take_little_more_memory_than_waiting_a_second() {
+    let mut waits = EngineWaits::start();
+    // Once first, so what's made only once is made.
+    waits.ask(50);
+    waits.answer_all();
+    waits.call("sleepAll", 50);
+    let host = waits.bytes_each("askAll", 1000);
+    let plain = waits.bytes_each("sleepAll", 1000);
+    assert_eq!(waits.asked.borrow().len(), 1000);
+    let more = host.saturating_sub(plain);
+    assert!(
+        more <= MOST_BYTES_MORE_A_WAIT,
+        "each wait for the engine takes {host} bytes, {more} more than waiting a second, but at \
+         most {MOST_BYTES_MORE_A_WAIT} more"
+    );
+    waits.answer_all();
+    assert!(waits.game.take_cancelled().is_empty());
+}
+
+/// A Luau function answering a call with a path made from the engine's numbers, three to a
+/// point, as docs/host-api.md shows for many answers a frame.
+fn path_maker(game: &cas::host::Hosted) -> cas::mlua::Function {
+    game.lua()
+        .load(
+            "local V = ...
+             local finish, vector3, list = V.finish, V.vector3, V.list
+             return function(pending, numbers)
+                 local points = table.create(#numbers // 3)
+                 for i = 1, #numbers, 3 do
+                     points[#points + 1] = vector3(numbers[i], numbers[i + 1], numbers[i + 2])
+                 end
+                 return finish(pending, list(points, 'Vector3'))
+             end",
+        )
+        .call(game.helpers().clone())
+        .unwrap()
+}
+
+/// Times starting and answering 1,000 and 5,000 waits in one frame, for a pull request's
+/// numbers: `cargo test --release --test speed engine_waits_timed -- --ignored --nocapture`.
+#[test]
+#[ignore = "times, for a pull request's numbers"]
+fn engine_waits_timed() {
+    use std::time::Instant;
+    for count in [1000, 5000] {
+        let mut best = (f64::MAX, f64::MAX, f64::MAX);
+        let mut fast = f64::MAX;
+        for _ in 0..7 {
+            let mut waits = EngineWaits::start();
+            let began = Instant::now();
+            waits.ask(count);
+            let asked = began.elapsed().as_secs_f64() * 1000.0;
+            let began = Instant::now();
+            let path = cas::host::Value::Array(vec![
+                (
+                    cas::host::Value::Int(0),
+                    cas::host::Value::Vector3([0.0, 0.0, 0.0]),
+                ),
+                (
+                    cas::host::Value::Int(1),
+                    cas::host::Value::Vector3([1.0, 0.0, 1.0]),
+                ),
+            ]);
+            for pending in std::mem::take(&mut *waits.asked.borrow_mut()) {
+                waits.game.finish(pending, &path);
+            }
+            let finished = began.elapsed().as_secs_f64() * 1000.0;
+            let began = Instant::now();
+            waits.game.frame(0.016).unwrap();
+            let frame = began.elapsed().as_secs_f64() * 1000.0;
+            // Again, answered with paths made in Luau from the engine's numbers.
+            waits.ask(count);
+            let answer = path_maker(&waits.game);
+            let flat = [0.0, 0.0, 0.0, 1.0, 0.0, 1.0];
+            let began = Instant::now();
+            for pending in std::mem::take(&mut *waits.asked.borrow_mut()) {
+                let numbers = waits
+                    .game
+                    .lua()
+                    .create_sequence_from(flat.iter().copied())
+                    .unwrap();
+                assert!(answer.call::<bool>((pending, numbers)).unwrap());
+            }
+            fast = fast.min(began.elapsed().as_secs_f64() * 1000.0);
+            best = (best.0.min(asked), best.1.min(finished), best.2.min(frame));
+        }
+        let mut sleeping = f64::MAX;
+        let mut napping = f64::MAX;
+        for _ in 0..7 {
+            let waits = EngineWaits::start();
+            let began = Instant::now();
+            waits.call("sleepAll", count);
+            sleeping = sleeping.min(began.elapsed().as_secs_f64() * 1000.0);
+            let began = Instant::now();
+            waits.call("napAll", count);
+            napping = napping.min(began.elapsed().as_secs_f64() * 1000.0);
+        }
+        println!(
+            "{count} units instead waiting a second: {sleeping:.2} ms; awaiting a method of \
+             their own that waits a second: {napping:.2} ms"
+        );
+        println!(
+            "{count} waits: starting {:.2} ms, answering {:.2} ms (with paths made in Luau: \
+             {fast:.2} ms), the frame they go on in {:.2} ms",
+            best.0, best.1, best.2
+        );
+    }
+}

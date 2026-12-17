@@ -1292,6 +1292,369 @@ do
 		return by_name, names, needed
 	end
 
+	-------------------------------------------------------------------------------------------
+	-- Work the engine does: `async` methods answered later (0.37, docs/host-api.md). The host
+	-- marks its version of an `async` method with `V.later(f)`. Each call then gets a `Pending`,
+	-- a number new for each call, handed to `f` before the module and what the method takes;
+	-- `f` starts the work (on the engine's worker threads, say) and gives back nothing, and the
+	-- call's task waits. The host answers later with `V.finish(pending, value)` (or `Hosted::finish`
+	-- from Rust), or `V.fail(pending, message)`: the answer is checked and kept, and the waiting
+	-- code goes on as the next frame begins, in the order the host answered (`W.answers`, in
+	-- time.luau's frame). A call Cas stops waiting for (its code stopped, its state left, its
+	-- module destroyed, `quit`) is told to the host through `V.take_cancelled()`, once.
+
+	-- A host's function marked with `V.later`: { f = the function }.
+	local Later = { __name = "Later" }
+
+	-- `V.later(f)`: `f` answers its `async` method later.
+	function V.later(f)
+		if type(f) ~= "function" then
+			V.stop("`V.later` takes the host's version of an `async` method, a function given the call's `Pending` first, then the module and what the method takes, like `findPath = V.later(function(pending, self, from, to) engine.find_path(pending, from, to) end)`, and was given " .. what_given(f) .. ".")
+		end
+		return table.freeze(setmetatable({ f = f }, Later))
+	end
+
+	local function later_of(x)
+		if type(x) == "table" and getmetatable(x) == Later then
+			return x.f
+		end
+		return nil
+	end
+
+	-- Each call waiting for its answer, by its `Pending`: { kind = "host", id, task, method
+	-- ({ call, as shown (`World.findPath`), and gives, its kind, or nil when it gives nothing
+	-- back }), chunk and at (where it was called), and, once answered, value or failed }.
+	local waits = {}
+	local last_pending = 0
+	-- The calls the host should drop, in the order Cas stopped waiting for them.
+	local cancelled = {}
+
+	-- What `module`'s method called `name` gives back, as a kind: from the module it's written
+	-- in, or one it's built on.
+	local function gives_of(module, name: string)
+		local at = module
+		while at ~= nil do
+			local f = rawget(at, "__gives")
+			if f then
+				local kind = f()[name]
+				if kind ~= nil then
+					return kind
+				end
+			end
+			at = rawget(at, "__parent")
+		end
+		return nil
+	end
+
+	-- Cas stopped waiting for `w` (its task was stopped): the host is told, once.
+	function W.host_dropped(w)
+		if waits[w.id] == w then
+			waits[w.id] = nil
+			W.host_waits -= 1
+			table.insert(cancelled, w.id)
+		end
+	end
+
+	-- Where the call was made, for a problem with its answer when no code awaits it: from the
+	-- code that started the call's task, still where it called while the call starts. The
+	-- piece of the program's name and the line, kept apart so no text is made for each call.
+	-- Each piece of code's name as Luau has it, and the program's name for it (or false for
+	-- the runtime's own), worked out once.
+	local chunk_of = {}
+
+	local function call_place(t): (string?, number?)
+		local parent = t.parent
+		local co = if parent ~= nil then rawget(parent, "co") else nil
+		co = co or V.main_thread
+		if co == nil then
+			return nil, nil
+		end
+		for level = 0, 16 do
+			local source = debug.info(co, level, "s")
+			if source == nil then
+				return nil, nil
+			end
+			local chunk = chunk_of[source]
+			if chunk == nil then
+				chunk = V.chunk(source) or false
+				chunk_of[source] = chunk
+			end
+			if chunk then
+				return chunk, debug.info(co, level, "l")
+			end
+		end
+		return nil, nil
+	end
+
+	-- The place a call was made, as a problem's message starts: "program:12: ".
+	local function place(w): string
+		if w.chunk == nil then
+			return ""
+		end
+		return w.chunk .. ":" .. w.at .. ": "
+	end
+
+	-- The host's function `f`, marked with `V.later`, as the `async` method `call` (as shown)
+	-- giving back `gives`. It runs as the first thing its call's task does (`V.go`): once the
+	-- host has started the work, it gives back `W.LATER`, and the task waits for the answer
+	-- without a coroutine of its own (work.luau's `run`).
+	local function later_method(call: string, gives, f)
+		local LATER = W.LATER
+		-- What every call of it shares.
+		local method = { call = call, gives = gives }
+		return function(self, ...)
+			local t = W.current
+			if t == nil then
+				V.stop("`" .. call .. "` waits for the host's answer, so only code that can wait can call it here. Call it from an `async` method.")
+			end
+			last_pending += 1
+			local id = last_pending
+			local chunk, at = call_place(t)
+			local w = { kind = "host", id = id, task = t, method = method, chunk = chunk, at = at }
+			waits[id] = w
+			W.host_waits += 1
+			local ok, err = pcall(f, id, self, ...)
+			if not ok then
+				-- The host's function went wrong: the call stops, and the host drops it. Its
+				-- message names the line that called, as `V.stop` would from a method answered at
+				-- once.
+				W.host_dropped(w)
+				if type(err) == "string" and not string.match(err, "^program%d*:%d+: ") then
+					err = place(w) .. err
+				end
+				error(err, 0)
+			end
+			if waits[id] ~= w then
+				-- Answered while it started: no wait, as a method answered at once.
+				if w.failed then
+					error(place(w) .. w.failed, 0)
+				end
+				return w.value
+			end
+			t.waiting = w
+			return LATER
+		end
+	end
+
+	-- Whether the code waiting for the call's task `t` stands still now: its module, or the
+	-- module of code awaiting it, is held.
+	local function held_now(t): boolean
+		local held = W.held
+		if next(held) == nil then
+			return false
+		end
+		if t.module and held[t.module] then
+			return true
+		end
+		for _, a in t.awaiters or {} do
+			local waiting = a.task
+			if waiting and waiting.waiting == a and waiting.module and held[waiting.module] then
+				return true
+			end
+		end
+		return false
+	end
+
+	-- Whether code awaits `t` now.
+	local function awaited(t): boolean
+		for _, a in t.awaiters or {} do
+			if a.task and a.task.waiting == a then
+				return true
+			end
+		end
+		return false
+	end
+
+	-- As a frame begins: each call answered since the last frame finishes, in the order the
+	-- host answered, and the code waiting for it goes on. One whose code stands still (`hold`)
+	-- is kept until it's let go. A failure, or an answer that didn't fit, is a problem in the
+	-- code awaiting the call, on its line (work.luau's `hand_on`); when no code awaits it, it's
+	-- shown at the line that called.
+	function W.go_on_answered()
+		local list = W.answers
+		W.answers = {}
+		for _, w in list do
+			local t = w.task
+			if t.waiting ~= w then
+				continue
+			end
+			if held_now(t) then
+				table.insert(W.answers, w)
+				continue
+			end
+			t.waiting = nil
+			local failed = w.failed
+			if failed == nil then
+				W.finish(t, w.value)
+			elseif awaited(t) then
+				t.failed = failed
+				t.host_failed = true
+				W.finish(t, nil)
+			else
+				W.finish(t, nil)
+				local text = place(w) .. failed
+				if V.strict then
+					error(text, 0)
+				end
+				V.report(text)
+			end
+			W.drain()
+		end
+	end
+
+	-- Takes the answer: `value` already made into Cas's value, or `failed`, a message.
+	local function take(id, value, failed: string?): boolean
+		local w = if type(id) == "number" then waits[id] else nil
+		if w == nil then
+			-- Cancelled, answered already, or never made: races with the engine's threads are
+			-- normal, so it's quietly passed over.
+			return false
+		end
+		waits[id] = nil
+		W.host_waits -= 1
+		w.value = value
+		w.failed = failed
+		-- Answered while it starts, the call takes the answer itself (`later_method`).
+		if w.task.waiting == w then
+			table.insert(W.answers, w)
+		end
+		return true
+	end
+
+	local function answer_where(w): string
+		return "`" .. w.method.call .. "`'s answer"
+	end
+
+	local FROM_HOST = " The answer came from the host (the engine), so it's put right there."
+
+	-- An answer that doesn't fit what the method gives back, in words.
+	local function misfit(w, p): string
+		if w.method.gives == nil then
+			return "`" .. w.method.call .. "` gives nothing back, so the host finishes it with nothing, and it was given " .. given(p) .. "." .. FROM_HOST
+		end
+		-- In `Fields::set`'s words, as an answer from Rust gets them.
+		local built, message = pcall(build, p, w.method.gives, answer_where(w))
+		if built then
+			built, message = pcall(wrong, answer_where(w), w.method.gives, p)
+		end
+		return tostring(message) .. FROM_HOST
+	end
+
+	-- Whether `x`, one of Cas's values, is clearly of kind `kind`: what it is, not what's inside
+	-- (Cas trusts the host there, as it does for what its methods give back).
+	local function fits(x, kind): boolean
+		if x == nil then
+			return true
+		end
+		local tx = type(x)
+		local meta = if tx == "table" then getmetatable(x) else nil
+		local cas = if meta then rawget(meta, "__cas") else nil
+		if type(kind) == "string" then
+			if kind == "int" then
+				return whole(x)
+			elseif kind == "float" then
+				return tx == "number" or meta == float_box
+			elseif kind == "bigInt" then
+				return whole(x) or meta == Big
+			elseif kind == "bool" then
+				return tx == "boolean"
+			elseif kind == "string" then
+				return tx == "string"
+			elseif kind == "key" then
+				return whole(x) or tx == "string" or is_option(x)
+			elseif kind == "Vector2" or kind == "Vector3" or kind == "Rotation" or kind == "Colour" then
+				return cas == kind
+			end
+			return true
+		elseif kind.state then
+			return is_option(x) and rawget(kind.state, x.path) == x
+		elseif kind.data then
+			return meta == kind.data
+		elseif kind.array then
+			return cas == "Array"
+		elseif kind.grid then
+			return cas == "Grid"
+		elseif kind.named then
+			return tx == "table" and rawget(x, "__module") == true
+		elseif kind.module then
+			return tx == "table" and not V.gone(x) and V.like(x, kind.module)
+		elseif kind.can then
+			return tx == "table" and not V.gone(x) and V.can(x, kind.can)
+		end
+		return true
+	end
+
+	-- `V.finish(pending, value)`: the host's answer, as one of Cas's values. Whether Cas was
+	-- waiting for it.
+	function V.finish(id, value)
+		local w = if type(id) == "number" then waits[id] else nil
+		if w == nil then
+			return false
+		end
+		if (w.method.gives == nil and value ~= nil) or (w.method.gives ~= nil and not fits(value, w.method.gives)) then
+			return take(id, nil, misfit(w, plain(value, w.method.gives)))
+		end
+		return take(id, value, nil)
+	end
+
+	-- For `Hosted::finish` in Rust: the same, with the value a plain table (see src/host), made
+	-- into Cas's value as `Fields::set` makes one.
+	function V.host_finish(id, p)
+		local w = if type(id) == "number" then waits[id] else nil
+		if w == nil then
+			return false
+		end
+		if w.method.gives == nil then
+			if p.t ~= "nothing" then
+				return take(id, nil, misfit(w, p))
+			end
+			return take(id, nil, nil)
+		end
+		local ok, value = pcall(build, p, w.method.gives, answer_where(w))
+		if not ok then
+			return take(id, nil, tostring(value) .. FROM_HOST)
+		end
+		return take(id, value, nil)
+	end
+
+	-- `V.fail(pending, message)`: the work couldn't be done. The message is shown as a problem
+	-- on the line of the code waiting for it, as Cas's own are: write it as they are, saying
+	-- what's wrong and how to put it right.
+	function V.fail(id, message)
+		if type(message) ~= "string" then
+			V.stop("`V.fail` takes the call's `Pending` and the message to show, as text, like `V.fail(pending, \"There's no way from here to there: the target is inside a wall.\")`, and was given " .. what_given(message) .. " as the message.")
+		end
+		local w = if type(id) == "number" then waits[id] else nil
+		if w == nil then
+			return false
+		end
+		return take(id, nil, "`" .. w.method.call .. "` couldn't finish: " .. message)
+	end
+
+	-- `V.take_cancelled()`: the calls Cas stopped waiting for since this was last asked, by
+	-- their `Pending`, in the order it stopped, so the host can drop their work. After `quit`,
+	-- every call still waiting.
+	function V.take_cancelled()
+		if W.quit then
+			local ids = {}
+			for id in waits do
+				table.insert(ids, id)
+			end
+			table.sort(ids)
+			for _, id in ids do
+				W.host_dropped(waits[id])
+			end
+		end
+		local list = cancelled
+		cancelled = {}
+		return list
+	end
+
+	-- Whether Cas is waiting for the host's answer to this call.
+	function V.is_waiting(id): boolean
+		return type(id) == "number" and waits[id] ~= nil
+	end
+
 	local function check_methods(module, shown: string, given)
 		local methods, names = methods_of(module)
 		for _, key in sorted_names(given, "`V.hosted." .. shown .. "`") do
@@ -1305,7 +1668,11 @@ do
 				end
 				error("`" .. shown .. "` has no method called `" .. key .. "`, so `V.hosted." .. shown .. "` can't give it. Its methods are " .. listed(names) .. ".", 0)
 			end
-			if type(f) ~= "function" then
+			if later_of(f) ~= nil then
+				if not marked(methods[key], "a") then
+					error("`V.hosted." .. shown .. "." .. key .. "` is answered later (`V.later`), and only an `async` method can be, since the game's code waits for it with `await`. Write it `async method` in the library's `" .. shown .. "`, or give a function that answers at once: `" .. key .. " = function(self, …) … end`.", 0)
+				end
+			elseif type(f) ~= "function" then
 				error("`V.hosted." .. shown .. "." .. key .. "` is the host's version of the method, a function given the module and what the method takes, like `" .. key .. " = function(self, …) … end`, and it was " .. what_given(f) .. ".", 0)
 			end
 		end
@@ -1318,6 +1685,11 @@ do
 			local f = given[name]
 			if type(f) == "function" then
 				module["v_" .. name] = f
+			else
+				local later = later_of(f)
+				if later ~= nil then
+					module["v_" .. name] = later_method(shown .. "." .. name, gives_of(module, name), later)
+				end
 			end
 		end
 	end

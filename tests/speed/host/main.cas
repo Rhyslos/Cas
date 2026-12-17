@@ -1,0 +1,56 @@
+-- Units each asking the engine for a path and walking it once it comes: the game side of an
+-- RTS's frame where every unit asks at once (tests/speed.rs, `engine_waits`).
+import World from "game";
+
+int steps: 0;
+
+module Unit {
+    Vector3 at: [0, 0, 0];
+    async method think(int i) {
+        Array(Vector3) path: await World.findPath(at, [i, 0, 1]);
+        is path != nothing? then {
+            steps +: path.count();
+        }
+    }
+}
+
+-- The same units waiting a second instead, to measure the engine's waits against.
+module Sleeper {
+    Vector3 at: [0, 0, 0];
+    async method think(int i) {
+        wait 1;
+    }
+}
+
+-- And awaiting a method of Cas's own that waits a second: a task as the engine's wait is.
+module Napper {
+    Vector3 at: [0, 0, 0];
+    async method think(int i) {
+        await nap([i, 0, 1]);
+    }
+    async method nap(Vector3 to) {
+        wait 1;
+    }
+}
+
+module Commander {
+    method askAll(int count) {
+        loop (int i: 0; i < count; i +: 1) {
+            Unit u: new Unit;
+            u.think(i);
+        }
+    }
+    method napAll(int count) {
+        loop (int i: 0; i < count; i +: 1) {
+            Napper n: new Napper;
+            n.think(i);
+        }
+    }
+    method sleepAll(int count) {
+        loop (int i: 0; i < count; i +: 1) {
+            Sleeper s: new Sleeper;
+            s.think(i);
+        }
+    }
+}
+end
