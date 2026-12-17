@@ -979,6 +979,25 @@ fn new_tools_timed() {
             "method go() { Rotation r: [0, 0, 0]; Rotation step: [0, 1, 0]; loop 1000000 { r: r * step; } print(r); }",
             "method go() { Rotation r: [0, 0, 0]; float yaw: 0; loop 1000000 { yaw +: 1; r: [0, yaw % 360, 0]; } print(r); }",
         ),
+        // A turn changed every frame and then used, against keeping its degrees by hand and
+        // turning with the sines, as the tools' first pair does.
+        (
+            "1,000,000 turns changed and then used, as a unit spinning every frame does",
+            "method go() { Vector3 sum: [0, 0, 0]; Rotation step: [0, 1, 0]; loop 1000 { loop (Unit u in units) { u.facing: u.facing * step; sum +: u.facing * u.at; } } print(sum.x > -1000000000); }",
+            "method go() { Vector3 sum: [0, 0, 0]; loop 1000 { loop (Unit u in units) { Vector3 d: u.degrees; d.y +: 1; u.degrees: d; float cx: Maths.cos(d.x); float sx: Maths.sin(d.x); float cy: Maths.cos(d.y); float sy: Maths.sin(d.y); float cz: Maths.cos(d.z); float sz: Maths.sin(d.z);\n\
+             Vector3 v: u.at; float x1: v.x * cz - v.y * sz; float y1: v.x * sz + v.y * cz; float y2: y1 * cx - v.z * sx; float z2: y1 * sx + v.z * cx; sum +: [x1 * cy + z2 * sy, y2, z2 * cy - x1 * sy]; } } print(sum.x > -1000000000); }",
+        ),
+        (
+            "1,000,000 turns towards a target, each then used",
+            "method go() { Vector3 sum: [0, 0, 0]; Rotation target: [0, 90, 0]; loop 1000 { loop (Unit u in units) { u.facing: u.facing.rotateTowards(target, 0.01); sum +: u.facing * u.at; } } print(sum.x > -1000000000); }",
+            "method go() { Vector3 sum: [0, 0, 0]; loop 1000 { loop (Unit u in units) { Vector3 d: u.degrees; d.y: d.y + Maths.clamp(90 - d.y, -0.01, 0.01); u.degrees: d; float cx: Maths.cos(d.x); float sx: Maths.sin(d.x); float cy: Maths.cos(d.y); float sy: Maths.sin(d.y); float cz: Maths.cos(d.z); float sz: Maths.sin(d.z);\n\
+             Vector3 v: u.at; float x1: v.x * cz - v.y * sz; float y1: v.x * sz + v.y * cz; float y2: y1 * cx - v.z * sx; float z2: y1 * sx + v.z * cx; sum +: [x1 * cy + z2 * sy, y2, z2 * cy - x1 * sy]; } } print(sum.x > -1000000000); }",
+        ),
+        (
+            "10,000 x keyOf in 1,000 numbers",
+            "method go() { Array(int) ns: []; loop (int i in 0..999) { ns.add(i * 3); } key found: nothing; loop 10000 { found: ns.keyOf(2997); } print(found); }",
+            "method go() { Array(int) ns: []; loop (int i in 0..999) { ns.add(i * 3); } key found: nothing; loop 10000 { found: nothing; loop (key k, int n in ns) { is n == 2997? then { found: k; stop; } } } print(found); }",
+        ),
         (
             "1,000 x convert of 1,000 units",
             "method go() { int n: 0; loop 1000 { Array(Vector3) at: units.convert(Unit u => u.at); n +: at.count(); } print(n); }",

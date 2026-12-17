@@ -4,6 +4,15 @@ What each version of Cas added, newest first.
 
 The language was called Veer until version 0.35, when it was renamed Cas. The entries before 0.35 keep the name they were written under: there, Veer means Cas, `veer` the `cas` command, `.vr` files `.cas` files, and Veer Game Engine Cascade Engine.
 
+## 0.38.1: quicker turning, every frame
+
+Decision 213 (2026-12-17), the project lead's. A check of every 0.38 tool against how an RTS uses them found two slow spots, timed with a thousand units for a thousand frames:
+
+- **Turning with a rotation that was just changed** (by `*`, `rotateTowards` or `lerp`), as a unit that turns every frame does, is about **2.5 to 3 times as quick**: such a rotation turns a direction straight from its quaternion, instead of working out its degrees and their sines first. `rotateTowards` works out its angle once instead of twice. A rotation turns a direction the same way whether or not its degrees have been read.
+- **`keyOf` in a list of numbers, text, true or false, options or modules** is about **4 times as quick**: it uses Luau's own search.
+
+The last of the 15 digits Cas shows can differ from 0.38.0 for a rotation that was put together, slid or turned towards something: the new answers are the more accurate ones (0.38.0 rounded the degrees on the way). Quarter turns still give whole numbers, and `rotateTowards` gives exactly what `lerp` gives for the same part of the way. Nothing else changes. Tests: `tests/run/tools_rotations_fresh.cas`, and three more pairs in `new_tools_timed`.
+
 ## 0.38.0: the missing everyday tools
 
 Decisions 208 to 211 (2026-12-17), the project lead's choices of names, and 212, Claude's choices while building them (OPEN.md, "Made in 0.38"). Cascade Engine moves to 3D, and its first test game is an RTS with about a thousand units turning, aiming, finding the nearest enemy and adding up costs. Four groups of ready-made tools, all new; programs written before print exactly what they did.

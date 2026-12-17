@@ -1,0 +1,34 @@
+-- Rotations made by `*`, `lerp` and `rotateTowards` turn directions straight from their
+-- quaternion (0.38.1): quarter turns stay exact, reading a rotation's degrees never changes how
+-- it turns, and rotateTowards is lerp by the part of the way the step covers.
+Vector3 ahead: [0, 0, 1];
+Vector3 odd: [3.7, -2.1, 0.4];
+Rotation r: [0, 0, 0];
+Rotation step: [0, 1, 0];
+loop 90 { r: r * step; }
+print(r * ahead);
+print(r.right());
+print(r.up());
+loop 90 { r: r * step; }
+print(r * ahead);
+
+Rotation a: [10, 20, 30];
+Rotation b: [5, 60, 0];
+Rotation c: a * b;
+Vector3 first: c * odd;
+print(c);
+Vector3 again: c * odd;
+print(first == again);
+
+Rotation towards: a.rotateTowards(b, 10);
+Rotation slid: a.lerp(b, 10 / a.angleTo(b));
+print(towards == slid);
+print("{towards * odd}" == "{slid * odd}");
+print(a.rotateTowards(b, 360) == b);
+print(a.rotateTowards(b, 0) == a);
+
+Rotation spin: [0, 0, 0];
+loop 100 { spin: spin.rotateTowards([0, 90, 0], 1); }
+print(spin);
+print(spin * ahead);
+end
