@@ -930,9 +930,9 @@ Building the project lead's decisions 208 to 211 (2026-12-17): the missing every
 
 Building the project lead's decision 214 (2026-12-17): `slice(start, stop)`, the stop included. Each below is Claude's choice where the decision left a gap, and can be changed.
 
-- **A stop before the start gives an empty text or list,** not a mistake, so `name.slice(i, i - 1)` is naturally empty. (0.39)
+- **A stop before the start gives an empty text or list,** never a mistake, even when the stop is below 0: `name.slice(i, i - 1)` is empty for every `i` of 0 or more, and `name.slice(0, n - 1)`, the first `n` letters, is `""` when `n` is 0. A stop below 0 written out is fine too (`name.slice(0, -1)` is `""`). (0.39)
 - **A stop past the end gives up to the end,** and a start past the end gives an empty text or list, as a start past the end did in 0.38. (0.39)
-- **A start or stop below 0** is a mistake when written out (`name.slice(0, -1)`), and stops the program with the way to write it when worked out while running, as a start or count below 0 did in 0.38. This means `name.slice(0, n - 1)`, the first `n` letters, stops the program when `n` is 0; `name.slice(i, i - 1)` is empty only for an `i` of 1 or more. (0.39)
+- **Only a start below 0 is a problem:** a mistake when written out (`name.slice(-1, 2)`), and it stops the program with the way to write it when worked out while running, as in 0.38. (0.39)
 - **Letters and items are counted as before:** æ, ø, å and emoji are one letter each, and a list's positions go in the order added, keeping items that are `nothing`. (0.39)
 - **Other languages' words point to `slice(start, stop)`,** saying in plain words that the stop is included and the second number isn't a count, with an example: `substring`, `substr`, `Substring`, `sub`, `mid` and the like on text, and `sublist`, `take`, `GetRange` and the like on a list. (0.39)
 

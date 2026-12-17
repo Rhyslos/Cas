@@ -56,8 +56,9 @@ int i: 2;
 int n: 3;
 print(tens.slice(i, i - 1), tens.slice(i, i), tens.slice(0, n - 1), tens.slice(tens.count() - 2, tens.count() - 1), tens);
 int back: -1;
+int none: 0;
+print(tens.slice(1, back), tens.slice(0, -1), tens.slice(0, none - 1), tens.slice(0, i - 3), tens.slice(3, -2));
 try { print(tens.slice(back, 2)); } error (string m) { print(m); }
-try { print(tens.slice(1, back)); } error (string m) { print(m); }
 
 -- Empty lists.
 Array(int) empty: [];

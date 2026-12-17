@@ -506,15 +506,16 @@ impl Checker<'_> {
                     self.expr(arg, Some(Type::Int));
                     self.not_a_range(arg);
                     self.fit(&Type::Int, arg, what);
-                    super::values::below_zero_written(
-                        self,
-                        arg,
-                        &format!(
-                            "positions are counted from 0: `{s}.slice(0, 2)` is the first three, \
-                             the stop included"
-                        ),
-                    );
                 }
+                // Only the start can't be below 0: a stop before the start gives an empty list.
+                super::values::below_zero_written(
+                    self,
+                    &args[0],
+                    &format!(
+                        "positions are counted from 0: `{s}.slice(0, 2)` is the first three, the \
+                         stop included"
+                    ),
+                );
                 (same_list, false)
             }
             "keyOf" => {

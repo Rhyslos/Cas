@@ -13,9 +13,13 @@ true false true true true false
 1 lå i
 2 åb  
 3 bæ 😀
+[] [] [] [] []
+0 [] []
+1 [b] []
+2 [bl] []
+3 [blå] []
 berry.slice(-1, 2) has a start below 0 (-1). Letters are counted from 0, and the stop is included: `berry.slice(0, 2)` is the first three letters.
-berry.slice(0, -1) has a stop below 0 (-1). Letters are counted from 0, and the stop is included: `berry.slice(0, 2)` is the first three letters.
-berry.slice(0, -1) has a stop below 0 (-1). Letters are counted from 0, and the stop is included: `berry.slice(0, 2)` is the first three letters.
+berry.slice(-1, -1) has a start below 0 (-1). Letters are counted from 0, and the stop is included: `berry.slice(0, 2)` is the first three letters.
 ---------- ababab   2
 one, two, three onetwothree one and two and three
 []

@@ -48,7 +48,7 @@ tools_038_mistakes.cas, line 54: `.limitLength()` takes one value, as in `v.limi
 tools_038_mistakes.cas, line 55: The value in `.planeProjection()` is a `Vector3`, but `p` is a `Vector2`.
 tools_038_mistakes.cas, line 56: The value in `Maths.min()` is a `float`, but `v` is a `Vector3`. Give it a `float` instead, like `1.5`.
 tools_038_mistakes.cas, line 57: `.replaceAll()` takes 2 values, as in `line.replaceAll("cat", "dog")`, every cat.
-tools_038_mistakes.cas, line 58: `-1` is below 0, and letters are counted from 0: `s.slice(0, 2)` is the first three, the stop included.
+tools_038_mistakes.cas, line 58: `-2` is below 0, and letters are counted from 0: `s.slice(0, 2)` is the first three, the stop included.
 tools_038_mistakes.cas, line 59: Cas has no tool called `.substr()` for text. A piece of text is `text.slice(start, stop)`: the letters from `start` to `stop`, counted from 0, the stop included, so `"blåbær".slice(2, 3)` is `"åb"` and `name.slice(0, 2)` is the first three letters. The second number is where to stop, not how many.
 tools_038_mistakes.cas, line 60: Cas has no tool called `.Substring()` for text. A piece of text is `text.slice(start, stop)`: the letters from `start` to `stop`, counted from 0, the stop included, so `"blåbær".slice(2, 3)` is `"åb"` and `name.slice(0, 2)` is the first three letters. The second number is where to stop, not how many.
 tools_038_mistakes.cas, line 61: Cas has no tool called `.sub()` for text. A piece of text is `text.slice(start, stop)`: the letters from `start` to `stop`, counted from 0, the stop included, so `"blåbær".slice(2, 3)` is `"åb"` and `name.slice(0, 2)` is the first three letters. The second number is where to stop, not how many.

@@ -524,21 +524,17 @@ end
 
 -- `text.slice(start, last)`: the letters from letter `start` to letter `last`, both included
 -- (counted from 0); up to the end when `last` runs past it, and "" when `last` comes before
--- `start`.
+-- `start` (even below 0, so `slice(0, n - 1)` is "" when n is 0).
 function V.text_slice(s: string, start: number, last: number, name: string): string
-	if start < 0 or last < 0 then
-		local which = if start < 0 then "start" else "stop"
-		local n = if start < 0 then start else last
+	if start < 0 then
 		stop(
 			name
 				.. ".slice("
 				.. V.int_text(start)
 				.. ", "
 				.. V.int_text(last)
-				.. ") has a "
-				.. which
-				.. " below 0 ("
-				.. V.int_text(n)
+				.. ") has a start below 0 ("
+				.. V.int_text(start)
 				.. "). Letters are counted from 0, and the stop is included: `"
 				.. name
 				.. ".slice(0, 2)` is the first three letters."

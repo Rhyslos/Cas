@@ -1,2 +1,2 @@
-[40, 10]
-stops_slice_below_zero.cas, line 4: scores.slice(0, -1) has a stop below 0 (-1). Positions are counted from 0, and the stop is included: `scores.slice(0, 2)` is the first three.
+[]
+stops_slice_below_zero.cas, line 4: scores.slice(-1, 1) has a start below 0 (-1). Positions are counted from 0, and the stop is included: `scores.slice(0, 2)` is the first three.

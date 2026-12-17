@@ -2186,11 +2186,12 @@ impl Checker<'_> {
             };
             self.mistakes.add(e_pos, message);
         }
-        for (arg, want) in args.iter_mut().zip(takes) {
+        for (at, (arg, want)) in args.iter_mut().zip(takes).enumerate() {
             self.expr(arg, Some(want.clone()));
             self.not_a_range(arg);
             self.fit(want, arg, &format!("The value in `.{name}()`"));
-            if matches!(name, "slice" | "repeat") {
+            // Only a slice's start can't be below 0: a stop before the start gives "".
+            if name == "repeat" || (name == "slice" && at == 0) {
                 let rule = if name == "slice" {
                     format!(
                         "letters are counted from 0: `{}.slice(0, 2)` is the first three, the \

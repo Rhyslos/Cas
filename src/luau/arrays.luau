@@ -1594,21 +1594,17 @@ end
 
 -- `list.slice(start, last)`: the items from position `start` to position `last`, both included
 -- (counted from 0, in the order added); up to the end when `last` runs past it, and none when
--- `last` comes before `start`. Items that are nothing stay.
+-- `last` comes before `start` (even below 0). Items that are nothing stay.
 function V.list_slice(t, start: number, last: number, name: string)
-	if start < 0 or last < 0 then
-		local which = if start < 0 then "start" else "stop"
-		local n = if start < 0 then start else last
+	if start < 0 then
 		stop(
 			name
 				.. ".slice("
 				.. V.int_text(start)
 				.. ", "
 				.. V.int_text(last)
-				.. ") has a "
-				.. which
-				.. " below 0 ("
-				.. V.int_text(n)
+				.. ") has a start below 0 ("
+				.. V.int_text(start)
 				.. "). Positions are counted from 0, and the stop is included: `"
 				.. name
 				.. ".slice(0, 2)` is the first three."
