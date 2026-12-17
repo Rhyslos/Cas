@@ -468,7 +468,7 @@ end
 
 ---------------------------------------------------------------------------------------------
 -- More text tools (0.38). Positions and counts are in letters, as `count()` counts them, not in
--- the bytes text is kept in underneath: "blåbær".slice(2, 3) is "åbæ". Text is matched as it's
+-- the bytes text is kept in underneath: "blåbær".slice(2, 3) is "åb". Text is matched as it's
 -- written, never as a pattern.
 
 -- `text.replace("a", "b")`: the first "a" replaced with "b". Empty text to look for is found
@@ -522,32 +522,32 @@ function V.index_of(s: string, part: string): number?
 	return utf8.len(s, 1, i - 1) or (i - 1)
 end
 
--- `text.slice(start, count)`: `count` letters from letter `start` (counted from 0), as many as
--- there are when it runs past the end.
-function V.text_slice(s: string, start: number, count: number, name: string): string
-	if start < 0 or count < 0 then
-		local which = if start < 0 then "start" else "count"
-		local n = if start < 0 then start else count
+-- `text.slice(start, last)`: the letters from letter `start` to letter `last`, both included
+-- (counted from 0); up to the end when `last` runs past it, and "" when `last` comes before
+-- `start` (even below 0, so `slice(0, n - 1)` is "" when n is 0).
+function V.text_slice(s: string, start: number, last: number, name: string): string
+	if start < 0 then
 		stop(
 			name
 				.. ".slice("
 				.. V.int_text(start)
 				.. ", "
-				.. V.int_text(count)
-				.. ") has a "
-				.. which
-				.. " below 0 ("
-				.. V.int_text(n)
-				.. "). Letters are counted from 0 and counts are 0 or more: `"
+				.. V.int_text(last)
+				.. ") has a start below 0 ("
+				.. V.int_text(start)
+				.. "). Letters are counted from 0, and the stop is included: `"
 				.. name
-				.. ".slice(0, 3)` is the first three letters."
+				.. ".slice(0, 2)` is the first three letters."
 		)
+	end
+	if last < start then
+		return ""
 	end
 	local from = utf8.offset(s, start + 1)
 	if from == nil or from > #s then
 		return ""
 	end
-	local to = utf8.offset(s, count + 1, from)
+	local to = utf8.offset(s, last - start + 2, from)
 	if to == nil then
 		return string.sub(s, from)
 	end

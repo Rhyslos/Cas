@@ -374,7 +374,10 @@ impl Checker<'_> {
             "join" => (&[1], format!("`{s}.join(\", \")`")),
             "slice" => (
                 &[2],
-                format!("`{s}.slice(0, 3)`, three items from the first (counted from 0)"),
+                format!(
+                    "`{s}.slice(0, 2)`, the items at positions 0 to 2 (counted from 0, the stop \
+                     included)"
+                ),
             ),
             "shuffle" => (
                 &[0, 1],
@@ -498,13 +501,21 @@ impl Checker<'_> {
             "slice" => {
                 for (arg, what) in args
                     .iter_mut()
-                    .zip(["Where the slice starts", "How many items"])
+                    .zip(["Where the slice starts", "Where the slice stops"])
                 {
                     self.expr(arg, Some(Type::Int));
                     self.not_a_range(arg);
                     self.fit(&Type::Int, arg, what);
-                    super::values::below_zero_written(self, arg, &format!("`{s}.slice(0, 3)`"));
                 }
+                // Only the start can't be below 0: a stop before the start gives an empty list.
+                super::values::below_zero_written(
+                    self,
+                    &args[0],
+                    &format!(
+                        "positions are counted from 0: `{s}.slice(0, 2)` is the first three, the \
+                         stop included"
+                    ),
+                );
                 (same_list, false)
             }
             "keyOf" => {
@@ -1162,8 +1173,11 @@ fn other_array_tool(name: &str) -> Option<&'static str> {
             "To make a new list of the items a rule says yes to, write \
              `list.find(Unit u => u.hp > 0)`."
         }
-        "part" | "sublist" | "take" => {
-            "A piece of a list is `list.slice(start, count)`: `list.slice(0, 3)` is the first three."
+        "part" | "sublist" | "subList" | "take" | "sub" | "getRange" | "GetRange" | "substring"
+        | "substr" | "Substring" => {
+            "A piece of a list is `list.slice(start, stop)`: the items from position `start` to \
+             position `stop`, counted from 0, the stop included, so `[10, 20, 30, 40].slice(1, 2)` \
+             is `[20, 30]`. The second number is where to stop, not how many."
         }
         "indexOf" | "index" | "findIndex" => {
             "To find the key of an item, write `list.keyOf(value)`, which gives its key, or \

@@ -912,7 +912,7 @@ Building the project lead's decisions 208 to 211 (2026-12-17): the missing every
 - **`reverse` and `slice` keep items that are `nothing`,** since they move items without looking at them; `sort` and `shuffle` still leave them out. Why: a list sliced in two and joined back should be the list it was. (0.38)
 - **`min` and `max` with a rule give the item, not the number,** the first of several that tie; `nothing` for an empty list. Why: the nearest enemy, the cheapest unit and the like are what's wanted, and the number is one call away. (0.38)
 - **`convert`'s new list takes its type from the rule,** or from the variable it goes into, so `Array(float) costs: units.convert(Unit u => u.cost);` holds floats. A rule in braces doesn't say what it gives, so without a variable's type that's a mistake showing both ways to write it. A rule giving `nothing` for every item is a mistake. (0.38)
-- **A start or count below 0** in `slice`, and a count below 0 in `repeat`, are mistakes when written out (`-1`) and stop the program when worked out, with the way to write it; going past the end gives as much as there is. `limitLength` below 0 and `Maths.snap` with a step of 0 or below stop the program the same way. (0.38)
+- **A start or count below 0** in `slice`, and a count below 0 in `repeat`, are mistakes when written out (`-1`) and stop the program when worked out, with the way to write it; going past the end gives as much as there is. (`slice`'s count became a stop in 0.39, decision 214.) `limitLength` below 0 and `Maths.snap` with a step of 0 or below stop the program the same way. (0.38)
 - **`keyOf` compares as `==` does,** a data block by its values, and gives a `key`. `join` shows text as it is, `nothing` as no text (as joining text does), and anything else as `print` would, in the order added. (0.38)
 - **`replace` and `replaceAll` with empty text to look for** give the text as it is; `indexOf` finds empty text at 0. (0.38)
 - **A list written out after a rotation's `*`** (`facing * [0, 0, 5]`) is a direction or a turn as the place it goes says (a `Vector3` or `Rotation` variable); where nothing says, it's a mistake showing both. Why: it could be either, and guessing would surprise someone half the time. (0.38)
@@ -925,6 +925,16 @@ Building the project lead's decisions 208 to 211 (2026-12-17): the missing every
 - **Speed:** the squared distance and length of each size, turning a direction (`facing * dir`: a rotation written in degrees works out its nine numbers once and keeps them; one put together, slid or turned towards something turns straight from its quaternion, 0.38.1), putting turns together (which works out a rotation's degrees only when they're read), `rotateTowards` (one arc cosine, 0.38.1), `convert`, and `min` and `max` with a rule are native code. `convert`, `sum`, `min` and `max` with a one-line rule on an array of a known type are written straight into the program's own loop, as a loop written by hand is, so no call is made for each item; like such a loop, a rule that destroys a module of the list it's going through then meets that module as `nothing`, where the runtime's helper would skip it. Measured against the loops they replace, each is as quick or quicker (the pull request has the table). (0.38)
 - **Other languages' names point to Cas's:** `map` on a list shows `convert`, `indexOf` on a list shows `keyOf`, `find` on text shows `indexOf`, `substring` shows `slice`, `flattened` shows `planeProjection([0, 1, 0])`, `then` on a rotation shows `*`, and the like. (0.38)
 - **Not done:** per-part `min` and `max` of vectors (not chosen), text back to front (not chosen), and `facing.turn(v)` (`facing * v` is the only way, the project lead's choice). (0.38)
+
+### Made in 0.39
+
+Building the project lead's decision 214 (2026-12-17): `slice(start, stop)`, the stop included. Each below is Claude's choice where the decision left a gap, and can be changed.
+
+- **A stop before the start gives an empty text or list,** never a mistake, even when the stop is below 0: `name.slice(i, i - 1)` is empty for every `i` of 0 or more, and `name.slice(0, n - 1)`, the first `n` letters, is `""` when `n` is 0. A stop below 0 written out is fine too (`name.slice(0, -1)` is `""`). (0.39)
+- **A stop past the end gives up to the end,** and a start past the end gives an empty text or list, as a start past the end did in 0.38. (0.39)
+- **Only a start below 0 is a problem:** a mistake when written out (`name.slice(-1, 2)`), and it stops the program with the way to write it when worked out while running, as in 0.38. (0.39)
+- **Letters and items are counted as before:** æ, ø, å and emoji are one letter each, and a list's positions go in the order added, keeping items that are `nothing`. (0.39)
+- **Other languages' words point to `slice(start, stop)`,** saying in plain words that the stop is included and the second number isn't a count, with an example: `substring`, `substr`, `Substring`, `sub`, `mid` and the like on text, and `sublist`, `take`, `GetRange` and the like on a list. (0.39)
 
 ## Set aside, to bring back if needed
 

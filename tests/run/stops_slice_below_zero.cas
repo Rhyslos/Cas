@@ -1,0 +1,6 @@
+Array(int) scores: [40, 10, 30];
+int first: scores.count() - 4;
+print(scores.slice(0, first));
+print(scores.slice(first, 1));
+print("not reached");
+end

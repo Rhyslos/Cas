@@ -631,7 +631,7 @@ After `+` or another sign, `either` goes in brackets: `"You feel " + (either hp 
 | `line.indexOf("cat")` | where that text first is: how many letters come before it, counted from 0, or `nothing` when it isn't there. `"the cat saw the cat".indexOf("cat")` is `4` |
 | `line.replace("cat", "dog")` | the first `"cat"` replaced with `"dog"`: `"the dog saw the cat"` |
 | `line.replaceAll("cat", "dog")` | every `"cat"` replaced with `"dog"`: `"the dog saw the dog"` |
-| `name.slice(start, count)` | `count` letters from letter `start`, counted from 0: `"blåbær".slice(2, 3)` is `"åbæ"` |
+| `name.slice(start, stop)` | the letters from letter `start` to letter `stop`, both included, counted from 0: `"blåbær".slice(2, 3)` is `"åb"`, letters 2 and 3 |
 | `"=".repeat(10)` | the text that many times over: `"=========="` |
 | `line.split(",")` | the pieces between the commas, as an `Array(string)` |
 | `name.trim()` | without spaces at either end |
@@ -640,9 +640,9 @@ After `+` or another sign, `either` goes in brackets: `"You feel " + (either hp 
 | `score.padded(3)` | a whole number as text, filled with zeros in front: `"007"` |
 
 - **Positions and counts are in letters,** as `count()` counts them: æ, ø, å and 😀 are one letter each, as they are for `upper` and `lower`.
-- **`slice` runs as far as the text goes:** `"blåbær".slice(4, 10)` is `"ær"`, and a start past the end gives `""`. A start or count below 0 is a mistake when written out (`name.slice(-1, 2)`), and stops the program when worked out, showing how to write it.
+- **`slice` cuts from `start` to `stop`, and the stop is included:** `"blåbær".slice(2, 3)` is letters 2 and 3, `"åb"`; `name.slice(0, 2)` is the first three letters, and `name.slice(4, 4)` the one letter at 4. The second number is where to stop, not how many. It runs as far as the text goes: `"blåbær".slice(4, 10)` is `"ær"`. A start past the end, or a stop before the start, gives `""`, even a stop below 0: `name.slice(i, i - 1)` is empty, and `name.slice(0, n - 1)`, the first `n` letters, is `""` when `n` is 0. A start below 0 is a mistake when written out (`name.slice(-1, 2)`), and stops the program when worked out, showing how to write it.
 - **`replace`, `replaceAll` and `indexOf` look for the text exactly as written,** capitals and all, never a pattern. Empty text to look for is found nowhere by `replace` and `replaceAll`, which give the text as it is, and at 0 by `indexOf`.
-- **`repeat`** a number of times below 0 is a mistake, or stops the program, as for `slice`.
+- **`repeat`** a number of times below 0 is a mistake, or stops the program, as a start below 0 does for `slice`.
 
 ## 10. Arrays
 
@@ -723,7 +723,7 @@ When every key is a module of one kind, the loop can name it so: `loop (Goblin g
 | `units.min(Unit u => u.at.distanceSquared(me))`, `.max(…)` | the item the rule gives the smallest (or largest) number for: the nearest unit; `nothing` when there are none |
 | `scores.reverse()` | a new list, back to front |
 | `owners.keyOf(goblin)` | the key of the first item, in the order added, that is that value, as `==` compares, or `nothing` |
-| `units.slice(start, count)` | a new list of `count` items from position `start`, counted from 0 in the order added |
+| `units.slice(start, stop)` | a new list of the items from position `start` to position `stop`, both included, counted from 0 in the order added: `[10, 20, 30, 40].slice(1, 2)` is `[20, 30]` |
 | `names.join(", ")` | every item as text, with `", "` between each two: `"Ann, Bo, Cy"` |
 
 ```
@@ -733,13 +733,14 @@ Unit nearest: units.min(Unit u => u.at.distanceSquared(me));
 print(names.join(", "));          -- Ann, Bo, Cy
 print(scores.reverse());          -- [30, 10, 40], and scores is still [40, 10, 30]
 print(scores.keyOf(30));          -- 2
-print(scores.slice(1, 5));        -- [10, 30]: as many as there are
+print(scores.slice(0, 1));        -- [40, 10]: positions 0 and 1
+print(scores.slice(1, 5));        -- [10, 30]: up to the end
 ```
 
 - **`convert` is what other languages call `map`.** Cas doesn't use that word, because a Cas array is already a map: every item has a key. `convert` says what it does: each item is converted into something else. The new list holds what the rule gives, so its type comes from the rule (`Array(Vector3)` for `u => u.at`), or from the variable it goes into. A rule written in braces doesn't say what it gives, so that list goes into a variable of its type: `Array(Vector3) spots: units.convert((Unit u) { return u.at; });`.
 - **Rules skip items that are `nothing`,** as `find` does. A rule that gives `nothing` for an item puts `nothing` in the new list. `sum`, `min` and `max` need a number from the rule for every item: `nothing` stops the program, and the message shows `?? 0`.
 - **`min` and `max` with a rule give the item, not the number,** so the nearest enemy is one line; the first of several that tie. Without a rule, they give the smallest and largest item, as before.
-- **`reverse` and `slice` move items without looking at them,** so items that are `nothing` stay, as `nothing`. Like `sort`, each gives a new list, and the original keeps its items, keys and order. `slice` runs as far as the list goes; a start or count below 0 is a mistake, or stops the program.
+- **`reverse` and `slice` move items without looking at them,** so items that are `nothing` stay, as `nothing`. Like `sort`, each gives a new list, and the original keeps its items, keys and order. `slice` includes its stop, as it does for text, and runs as far as the list goes; a start past the end, or a stop before the start (even one below 0), gives an empty list, and a start below 0 is a mistake, or stops the program.
 - **`keyOf`** gives a `key`; for a list, it's a whole number: `int at: scores.keyOf(30) ?? -1;`.
 - **`join`** puts text in as it is, `nothing` as no text (as joining text does), and anything else as `print` shows it: `[1, 2, 3].join("+")` is `"1+2+3"`. It works on every array, in the order added, whatever its keys.
 

@@ -1592,35 +1592,32 @@ function V.reverse(t)
 	return new_list(t, list)
 end
 
--- `list.slice(start, count)`: `count` items from position `start` (counted from 0, in the order
--- added), as many as there are when it runs past the end. Items that are nothing stay.
-function V.list_slice(t, start: number, count: number, name: string)
-	if start < 0 or count < 0 then
-		local which = if start < 0 then "start" else "count"
-		local n = if start < 0 then start else count
+-- `list.slice(start, last)`: the items from position `start` to position `last`, both included
+-- (counted from 0, in the order added); up to the end when `last` runs past it, and none when
+-- `last` comes before `start` (even below 0). Items that are nothing stay.
+function V.list_slice(t, start: number, last: number, name: string)
+	if start < 0 then
 		stop(
 			name
 				.. ".slice("
 				.. V.int_text(start)
 				.. ", "
-				.. V.int_text(count)
-				.. ") has a "
-				.. which
-				.. " below 0 ("
-				.. V.int_text(n)
-				.. "). Positions are counted from 0 and counts are 0 or more: `"
+				.. V.int_text(last)
+				.. ") has a start below 0 ("
+				.. V.int_text(start)
+				.. "). Positions are counted from 0, and the stop is included: `"
 				.. name
-				.. ".slice(0, 3)` is the first three."
+				.. ".slice(0, 2)` is the first three."
 		)
 	end
 	local list
 	if t.vs == nil then
-		list = table.create(math.max(0, math.min(count, #t - start)))
-		table.move(t, start + 1, math.min(start + count, #t), 1, list)
+		list = table.create(math.max(0, math.min(last + 1, #t) - start))
+		table.move(t, start + 1, math.min(last + 1, #t), 1, list)
 	else
 		local all = items(t)
-		list = table.create(math.max(0, math.min(count, #all - start)))
-		table.move(all, start + 1, math.min(start + count, #all), 1, list)
+		list = table.create(math.max(0, math.min(last + 1, #all) - start))
+		table.move(all, start + 1, math.min(last + 1, #all), 1, list)
 	end
 	return new_list(t, list)
 end

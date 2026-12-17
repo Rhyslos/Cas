@@ -13,13 +13,13 @@ tools_038_mistakes.cas, line 18: A `Rotation` turns `Vector3`s, and `p` is a `Ve
 tools_038_mistakes.cas, line 19: A rotation goes with `*` only: `tilt * spin` (one turn after another) and `facing * direction` (a `Vector3` turned), and `"a"` is text.
 tools_038_mistakes.cas, line 20: Cas has no tool called `.spin()` for rotations. A rotation has `forward`, `right` and `up` (the directions it turns those to), `lerp`, `rotateTowards`, `angleTo` and `inverse`; one turn after another is `tilt * spin`, and a direction turned is `r * direction`: `r.forward()`.
 tools_038_mistakes.cas, line 21: `forward` is a tool, used with brackets: `r.forward()`.
-tools_038_mistakes.cas, line 22: `-1` is below 0, and positions are counted from 0 and counts are 0 or more: `s.slice(0, 3)`.
-tools_038_mistakes.cas, line 23: `.slice()` takes 2 values, as in `name.slice(0, 3)`, three letters from the first (counted from 0).
+tools_038_mistakes.cas, line 22: `-1` is below 0, and letters are counted from 0: `s.slice(0, 2)` is the first three, the stop included.
+tools_038_mistakes.cas, line 23: `.slice()` takes 2 values, as in `name.slice(2, 3)`, letters 2 and 3 (counted from 0, the stop included).
 tools_038_mistakes.cas, line 24: Cas has no tool called `.find()` for text. To find where some text is, write `text.indexOf("x")`, which gives how many letters come before it, or `nothing`; to ask whether it's there, `text.contains("x")`.
 tools_038_mistakes.cas, line 25: Cas has no tool called `.positionOf()` for text. To find where some text is, write `text.indexOf("x")`, which gives how many letters come before it, or `nothing`; to ask whether it's there, `text.contains("x")`.
-tools_038_mistakes.cas, line 26: Cas has no tool called `.part()` for arrays. A piece of a list is `list.slice(start, count)`: `list.slice(0, 3)` is the first three.
+tools_038_mistakes.cas, line 26: Cas has no tool called `.part()` for arrays. A piece of a list is `list.slice(start, stop)`: the items from position `start` to position `stop`, counted from 0, the stop included, so `[10, 20, 30, 40].slice(1, 2)` is `[20, 30]`. The second number is where to stop, not how many.
 tools_038_mistakes.cas, line 27: The value in `.repeat()` is an `int`, but `"x"` is text. Give it an `int` instead, like `3`.
-tools_038_mistakes.cas, line 28: `-3` is below 0, and positions are counted from 0 and counts are 0 or more: `s.repeat(3)`.
+tools_038_mistakes.cas, line 28: `-3` is below 0, and counts are 0 or more: `s.repeat(3)`.
 tools_038_mistakes.cas, line 29: The value in `.startsWith()` is text, but `1` is an `int`. To make it text, put it in text: `"{1}"`.
 tools_038_mistakes.cas, line 30: Cas has no tool called `.map()` for arrays. To make a new list with each item turned into something else, write `list.convert(Unit u => u.at)`.
 tools_038_mistakes.cas, line 31: This rule gives `nothing` for every item, so the new list would hold only nothing. Give back what each item becomes: `l.convert(int x => …)`.
@@ -27,8 +27,8 @@ tools_038_mistakes.cas, line 32: A block in braces doesn't say what it gives bac
 tools_038_mistakes.cas, line 33: A rule takes an item and gives back what it becomes, and `5` is an `int`. Write one: `l.convert(int x => …)`.
 tools_038_mistakes.cas, line 34: `l` holds `int`s, so its rule takes one item, an `int`: `l.convert(int x => …)`.
 tools_038_mistakes.cas, line 35: The rule in `.sum()` gives a number for each item, to add up, and this rule gives text. Give back a number, as in `l.sum(int x => …)`.
-tools_038_mistakes.cas, line 36: `.slice()` takes two values: `l.slice(0, 3)`, three items from the first (counted from 0).
-tools_038_mistakes.cas, line 37: `-2` is below 0, and positions are counted from 0 and counts are 0 or more: `l.slice(0, 3)`.
+tools_038_mistakes.cas, line 36: `.slice()` takes two values: `l.slice(0, 2)`, the items at positions 0 to 2 (counted from 0, the stop included).
+tools_038_mistakes.cas, line 37: `-2` is below 0, and positions are counted from 0: `l.slice(0, 2)` is the first three, the stop included.
 tools_038_mistakes.cas, line 38: The value in `.keyOf()` is an `int`, but `"a"` is text. Give it an `int` instead, like `3`.
 tools_038_mistakes.cas, line 39: What goes between the items in `.join()` is text, but `3` is an `int`. To make it text, put it in text: `"{3}"`.
 tools_038_mistakes.cas, line 40: `s.replace(…)` gives back new text, but doesn't change `s`. To keep it, put it in a variable: `string changed: s.replace("a", "b");`, or give it back to `s`: `s: s.replace("a", "b");`.
@@ -43,9 +43,16 @@ tools_038_mistakes.cas, line 48: `Maths.infinity` is a value, used without brack
 tools_038_mistakes.cas, line 49: `.rotated()` turns a `Vector2` by some degrees, and `v` is a `Vector3`, which can turn about three ways. A `Rotation` turns a `Vector3` with `*`: `Rotation.around(Vector3.up, 90) * v`, or `facing * v` with a rotation you have.
 tools_038_mistakes.cas, line 51: Cas has no tool called `.join()` for text. `join` is a tool of a list of text: `words.join(", ")` joins every word, with ", " between each two.
 tools_038_mistakes.cas, line 52: Cas has no tool called `.indexOf()` for arrays. To find the key of an item, write `list.keyOf(value)`, which gives its key, or `nothing`.
-tools_038_mistakes.cas, line 53: Cas has no tool called `.substring()` for text. A piece of text is `text.slice(start, count)`: `name.slice(0, 3)` is the first three letters.
+tools_038_mistakes.cas, line 53: Cas has no tool called `.substring()` for text. A piece of text is `text.slice(start, stop)`: the letters from `start` to `stop`, counted from 0, the stop included, so `"blåbær".slice(2, 3)` is `"åb"` and `name.slice(0, 2)` is the first three letters. The second number is where to stop, not how many.
 tools_038_mistakes.cas, line 54: `.limitLength()` takes one value, as in `v.limitLength(5)`.
 tools_038_mistakes.cas, line 55: The value in `.planeProjection()` is a `Vector3`, but `p` is a `Vector2`.
 tools_038_mistakes.cas, line 56: The value in `Maths.min()` is a `float`, but `v` is a `Vector3`. Give it a `float` instead, like `1.5`.
 tools_038_mistakes.cas, line 57: `.replaceAll()` takes 2 values, as in `line.replaceAll("cat", "dog")`, every cat.
+tools_038_mistakes.cas, line 58: `-2` is below 0, and letters are counted from 0: `s.slice(0, 2)` is the first three, the stop included.
+tools_038_mistakes.cas, line 59: Cas has no tool called `.substr()` for text. A piece of text is `text.slice(start, stop)`: the letters from `start` to `stop`, counted from 0, the stop included, so `"blåbær".slice(2, 3)` is `"åb"` and `name.slice(0, 2)` is the first three letters. The second number is where to stop, not how many.
+tools_038_mistakes.cas, line 60: Cas has no tool called `.Substring()` for text. A piece of text is `text.slice(start, stop)`: the letters from `start` to `stop`, counted from 0, the stop included, so `"blåbær".slice(2, 3)` is `"åb"` and `name.slice(0, 2)` is the first three letters. The second number is where to stop, not how many.
+tools_038_mistakes.cas, line 61: Cas has no tool called `.sub()` for text. A piece of text is `text.slice(start, stop)`: the letters from `start` to `stop`, counted from 0, the stop included, so `"blåbær".slice(2, 3)` is `"åb"` and `name.slice(0, 2)` is the first three letters. The second number is where to stop, not how many.
+tools_038_mistakes.cas, line 62: Cas has no tool called `.sublist()` for arrays. A piece of a list is `list.slice(start, stop)`: the items from position `start` to position `stop`, counted from 0, the stop included, so `[10, 20, 30, 40].slice(1, 2)` is `[20, 30]`. The second number is where to stop, not how many.
+tools_038_mistakes.cas, line 63: Cas has no tool called `.substring()` for arrays. A piece of a list is `list.slice(start, stop)`: the items from position `start` to position `stop`, counted from 0, the stop included, so `[10, 20, 30, 40].slice(1, 2)` is `[20, 30]`. The second number is where to stop, not how many.
+tools_038_mistakes.cas, line 64: `-3` is below 0, and positions are counted from 0: `l.slice(0, 2)` is the first three, the stop included.
 Nothing was run.

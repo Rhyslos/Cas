@@ -4,6 +4,25 @@ What each version of Cas added, newest first.
 
 The language was called Veer until version 0.35, when it was renamed Cas. The entries before 0.35 keep the name they were written under: there, Veer means Cas, `veer` the `cas` command, `.vr` files `.cas` files, and Veer Game Engine Cascade Engine.
 
+## 0.39.0: slice from start to stop, the stop included
+
+Decision 214 (2026-12-17), the project lead's, with Claude's choices for the edges (OPEN.md, "Made in 0.39"). `slice`'s second number is now **where to stop, not how many**, and the stop is included, for text and lists alike:
+
+```
+print("blåbær".slice(2, 3));          -- åb: letters 2 and 3
+print("blåbær".slice(4, 10));         -- ær: up to the end
+print([10, 20, 30, 40].slice(1, 2));  -- [20, 30]: positions 1 and 2
+```
+
+**Old code gives something different, with no mistake shown.** A `slice(a, b)` written for 0.38 meant "`b` letters (or items) from `a`"; it now means "from `a` to `b`". Check every `slice` in your code: **`x.slice(start, count)` becomes `x.slice(start, start + count - 1)`**, so `name.slice(0, 3)`, the first three letters, becomes `name.slice(0, 2)`, and `name.slice(2, 3)` becomes `name.slice(2, 4)`. A slice that starts at 0 just needs its second number one smaller. Only `slice` changes; every other program prints exactly what it did.
+
+- **Edges:** a stop past the end gives up to the end; a start past the end, or a stop before the start, gives empty text or an empty list, even when the stop is below 0 (so `name.slice(i, i - 1)` is always empty, and `name.slice(0, n - 1)`, the first `n` letters, is `""` when `n` is 0); only a start below 0 is a mistake when written out, and stops the program, with the way to write it, when worked out while running. Letters are counted as before (æ, ø, å and 😀 one each), and lists by position in the order added, keeping items that are `nothing`.
+- **Why the stop is included:** `slice(2, 3)` reads as "letters 2 and 3", the plainest reading. JavaScript's and Python's `slice` leave the stop out, C#'s `Substring` and Godot's `substr` take a count, and Lua's `sub` includes the stop but counts from 1, so someone coming from another language should check their slices.
+- **Mistakes and hints** say "the stop included" with an example, and other languages' words point to `slice(start, stop)` saying the second number is where to stop: `substring`, `substr`, `Substring`, `sub` and `mid` on text, `sublist`, `take` and `GetRange` on a list.
+- **`cas info`** shows `slice(int start, int stop)` for text and lists, with the new help.
+- **Speed:** as quick as before (`cargo test --release --test speed new_tools_timed -- --ignored --nocapture`, the slice row).
+- **Tests:** `tests/run/tools_text.cas` and `tools_lists.cas` (letters 2 and 3, one letter or item when start and stop are the same, a stop past the end, a start past the end, a stop before the start, `slice(i, i - 1)`, the first `n`, the last three, æøå and emoji, keyed lists and `nothing` items, and a stop below 0 written out and worked out, the first `n` for `n` of 0 to 3, and a start below 0 worked out, caught by `try`); `tests/run/stops_slice_below_zero.cas`; new lines in `tests/mistakes/tools_038_mistakes.cas` (a start below 0 written out on text and on a list, `substr`, `Substring`, `sub`, `sublist`, `substring` on a list); and new slices in `tests/fuzz.rs`.
+
 ## 0.38.1: quicker turning, every frame
 
 Decision 213 (2026-12-17), the project lead's. A check of every 0.38 tool against how an RTS uses them found two slow spots, timed with a thousand units for a thousand frames:
