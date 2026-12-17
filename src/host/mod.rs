@@ -12,13 +12,19 @@
 //!   fields, checked as [`Fields::set`] checks them, before its `init` runs.
 //! - [`Hosted::link`] links one thing's event to another's method from the host, as `link`
 //!   written in the receiver's code does, checked first and kept through reloads while it fits.
+//! - [`Hosted::later`] marks the host's version of an `async` method as answered later: the
+//!   engine does the work on its own threads, carrying a [`Pending`], and answers with
+//!   [`Hosted::finish`] or [`Hosted::fail`]; [`Hosted::take_cancelled`] lists the calls Cas
+//!   stopped waiting for. Since 0.37.
 //! - [`Fields`] reads and writes a module's fields by name, with Cas's types ([`Value`]), for
 //!   a Properties panel and for saving a game ([`Snapshot`]).
 
 mod fields;
+mod later;
 mod value;
 
 pub use fields::{Field, Fields, Hints, Refused, Snapshot};
+pub use later::{Answers, Pending};
 pub use value::{Module, Value};
 
 use std::cell::RefCell;
@@ -136,6 +142,8 @@ pub struct Hosted {
     program: Translated,
     debug: Option<Rc<RefCell<Core>>>,
     started: bool,
+    /// Answers to calls marked with [`Hosted::later`].
+    answers: later::Answers,
 }
 
 impl Hosted {
@@ -159,7 +167,7 @@ impl Hosted {
         let problems: Rc<RefCell<Vec<Stop>>> = Rc::default();
         let debug =
             debugging.then(|| Rc::new(RefCell::new(Core::new(names, program, options.steer))));
-        let made = (|| -> mlua::Result<(Table, Function, Function)> {
+        let made = (|| -> mlua::Result<(Table, Function, Function, later::Answers)> {
             let mut print = options.print;
             let write = lua.create_function_mut(move |_, text: mlua::LuaString| {
                 print(&text.to_string_lossy());
@@ -231,13 +239,18 @@ impl Hosted {
                 let control: Table = start.call((hit, on_problem))?;
                 core.borrow_mut().connect(control)?;
             }
+            // The thread frames run on, where a call of the host's `async` methods answered
+            // later finds the line that called it (host.luau).
+            helpers.raw_set("main_thread", lua.current_thread())?;
+            let answers = later::Answers::new(&lua, &helpers)?;
             Ok((
                 helpers.clone(),
                 helpers.get("frame")?,
                 helpers.get("status")?,
+                answers,
             ))
         })();
-        let (helpers, frame, status) = made.map_err(|e| problem(e, &program.renamed))?;
+        let (helpers, frame, status, answers) = made.map_err(|e| problem(e, &program.renamed))?;
         // The program, and code loaded after (a reload's, the host's own), is native code,
         // unless debugging: the debugger reads each piece of code's place on the call stack,
         // which only plain Luau keeps exactly.
@@ -254,6 +267,7 @@ impl Hosted {
             program: program.clone(),
             debug,
             started: false,
+            answers,
         };
         hosted.know_host_modules(program)?;
         hosted

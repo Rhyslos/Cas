@@ -69,6 +69,9 @@ impl Writer {
         if let Some(methods) = self.methods_about(d) {
             self.put(d.pos.line, &methods);
         }
+        if let Some(gives) = self.gives_about(d) {
+            self.put(d.pos.line, &gives);
+        }
         // What each run of fields writes, line by line: written below in the order the module
         // is written, so a run sharing a line with a method's `}` or `{` comes after or before
         // it, as written.
@@ -409,6 +412,29 @@ impl Writer {
             })
             .collect();
         Some(format!("M.__methods = {{{}}};", methods.join(", ")))
+    }
+
+    /// What each of a module's own `async` methods gives back, for a host answering one later
+    /// (host.luau, `V.later`): `M.__gives`, a function giving the kind (as `M.__about`'s) by
+    /// the method's name, for those that give something back. A function, for the same reason
+    /// as `M.__about`. Nothing for a module with no such method. Since 0.37.
+    fn gives_about(&self, d: &ModuleDef) -> Option<String> {
+        let gives: Vec<String> = d
+            .methods
+            .iter()
+            .filter(|m| m.is_async)
+            .filter_map(|m| {
+                let (ty, _) = m.gives.as_ref()?;
+                Some(format!("[{}] = {}", luau_text(&m.name), self.host_kind(ty)))
+            })
+            .collect();
+        if gives.is_empty() {
+            return None;
+        }
+        Some(format!(
+            "M.__gives = function() return {{{}}} end;",
+            gives.join(", ")
+        ))
     }
 
     /// A module's value, stopping the program when it's `nothing` (or destroyed), for

@@ -23,6 +23,10 @@ W.conds = {} -- waits for a question to say yes, in the order they began
 W.tweens = {} -- tweens sliding, in the order they started
 W.updaters = {} -- modules with `update` blocks, in the order they were made
 W.tasks = {} -- every task that hasn't finished, as a set
+-- Work the engine does (0.37, host.luau's `V.later`): waits the host has answered, in the order
+-- it answered them, which go on as the next frame begins; and how many it hasn't answered yet.
+W.answers = {}
+W.host_waits = 0
 V.delta = 0 -- `delta`: the seconds since the last frame
 -- Every task gets a coroutine of its own, never a kept one: for the debugger, and for
 -- tests/speed.rs's old way (as before 0.31).
@@ -478,6 +482,11 @@ do
 	-- `V.fresh_tasks`: the debugger (whose stepping keeps to the coroutine it started in) and
 	-- tests/speed.rs's old way make a new coroutine for each task, as before.
 	local FINISHED = table.freeze({})
+	-- Given back by a host's method answered later (0.37, host.luau's `V.later`) as it starts
+	-- the work: the task stays open, waiting for the host's answer, without its coroutine, which
+	-- runs the next task. The answer finishes it (`W.finish`).
+	local LATER = table.freeze({})
+	W.LATER = LATER
 	local MOST_SPARE = 64
 	local spare = {}
 	@native local function worker(t)
@@ -500,6 +509,12 @@ do
 	-- What happens when a task ends, finished or stopped.
 	@native local function task_ended(t)
 		W.tasks[t] = nil
+		local w = t.waiting
+		if w ~= nil and w.kind == "host" then
+			-- Stopped while waiting for the host's answer: the host is told, so it can drop
+			-- the work (host.luau).
+			W.host_dropped(w)
+		end
 		t.waiting = nil
 		W.settle(t)
 	end
@@ -523,6 +538,9 @@ do
 			t.co = nil
 			if #spare < MOST_SPARE then
 				table.insert(spare, co)
+			end
+			if value == LATER then
+				return
 			end
 			W.finish(t, value)
 			return
@@ -563,6 +581,10 @@ do
 			return
 		end
 		if coroutine.status(t.co) == "dead" then
+			if err == LATER then
+				t.co = nil
+				return
+			end
 			W.finish(t, err)
 		end
 	end
@@ -852,6 +874,11 @@ do
 	local function hand_on(things)
 		for _, thing in things do
 			if thing.failed then
+				if thing.host_failed then
+					-- The host's answer was a failure, or didn't fit (0.37): a problem on the
+					-- line of the code waiting for it.
+					V.stop(thing.failed)
+				end
 				error(thing.failed, 0)
 			end
 		end

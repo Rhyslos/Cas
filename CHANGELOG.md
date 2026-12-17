@@ -4,6 +4,25 @@ What each version of Cas added, newest first.
 
 The language was called Veer until version 0.35, when it was renamed Cas. The entries before 0.35 keep the name they were written under: there, Veer means Cas, `veer` the `cas` command, `.vr` files `.cas` files, and Veer Game Engine Cascade Engine.
 
+## 0.37.0: work the engine does, awaited by game code
+
+Decision 207 (2026-12-17), the project lead's, with Claude's choices while building it (OPEN.md, "Made in 0.37"). Cascade Engine moves to 3D, and its first test game is a small RTS, with about a thousand units finding paths at once: work for the engine, on all its cores. Now game code can wait for it like any `async` method, and only that code waits:
+
+```
+Array(Vector3) path: await World.findPath(at, target);
+```
+
+**Nothing is new for game code,** and nothing changes for a host that doesn't use it. For hosts (docs/host-api.md, "Work the engine does"):
+
+- **`Hosted::later(f)`** (`V.later(f)` in Luau) marks the host's version of an `async` method in `V.hosted` as answered later. Each call gives `f` a new **`Pending`**, a small number the engine's worker threads can carry (`Send + Copy`), then the module and what the method takes; `f` starts the work and gives back nothing. `V.later` on a method that isn't `async` is a problem as the program starts.
+- **`Hosted::finish(pending, &value)`** answers with a `Value` of the method's type, checked and made as `Fields::set` does; **`finish_lua`** (`V.finish` in Luau) with Cas's own Luau value, checked only for what it is, about three times as quick; **`fail(pending, message)`** when the work can't be done. Each says whether Cas took it: finishing a call cancelled, already answered or never made is quietly passed over. **`Hosted::answers()`** gives the same three to keep where there's no `Hosted` at hand.
+- **The waiting code goes on as the next frame begins,** in the order the host answered; an answer for held code (`Hosted::hold`) waits until it's let go. `nothing` is always an answer. A failure, or an answer of the wrong type, is a problem on the line of the code awaiting it, which `try` catches.
+- **`Hosted::take_cancelled()`** (`V.take_cancelled()`) lists, once each, the calls Cas stopped waiting for: the waiting code stopped, its state left, its module destroyed, a reload that took its state away, or `quit`. **`Hosted::is_waiting(pending)`** asks about one.
+- `await all(…)`, `await first(…)`, kept `Task`s, the debugger's stepping over (`waiting(file, line)`) and reloading all work with these as with any task. `Hosted::status()` is `Busy` while a call waits.
+- **Speed:** starting 1,000 waits takes about 8 ms, less than awaiting a method of Cas's own that waits; answering them about 5 ms with `Value`s or 1.5 ms with `finish_lua`; and the frame they go on in about 1.7 ms (5,000: 55, 23 or 10, and 12 ms). A waiting call has no coroutine of its own.
+- **Inside:** the Luau Cas writes gives a module with `async` methods that give something back an `M.__gives` (their types, for checking answers), and `Value`s are made into plain tables a little quicker, for `Fields` and the rest too.
+- **Tests:** `tests/host_await.rs` (every kind of answer and its order, worker threads, a host in Luau, every way of cancelling, finishing twice and after a cancel, failures and wrong answers word for word, `strict;`, holding, a reload, `all` and `first`, a stand-in's method, the debugger stepping over, and random orders of starting, answering, failing, stopping and holding that must never leave code stuck or a call ended twice), and in `tests/speed.rs` the memory a wait takes (`tests/speed/host`, a frame where every unit asks at once) and `engine_waits_timed` for the numbers.
+
 ## 0.36.0: Json, values as JSON text and back
 
 Decisions 203 to 205 (2026-12-16), the project lead's, and 206, Claude's choices while building it (OPEN.md, "Made in 0.36"). **`Json`** is a new ready-made tool, beside `Save`, `Maths` and `Random`, for data files, settings, mods and, later, the web (RULEBOOK section 15).

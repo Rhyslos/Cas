@@ -18,4 +18,6 @@ tools/speed/big.sh                         # times target/release/cas
 tools/speed/big.sh old/cas new/cas       # both, side by side
 ```
 
+The engine's waits (0.37) need a host, so they're timed by a test rather than `speed.sh`: `cargo test --release --test speed engine_waits_timed -- --ignored --nocapture` prints how long starting and answering 1,000 and 5,000 waits take, and the frame they go on in.
+
 Times change from one computer to another, and from run to run on a busy one, so they're for comparing, not for tests. `tests/speed.rs` guards against slowdowns by counting calls instead.
