@@ -30,7 +30,8 @@ print(east.signedAngleTo([0, 1]), east.signedAngleTo([0, -1]), east.signedAngleT
 print(Vector3.forward.signedAngleTo(Vector3.right, Vector3.up), Vector3.forward.signedAngleTo(Vector3.left, Vector3.up), Vector3.forward.signedAngleTo(Vector3.right, Vector3.down));
 print(Vector3.forward.signedAngleTo(Vector3.forward, Vector3.up), Vector3.forward.signedAngleTo(zero, Vector3.up));
 float turn: Vector3.forward.signedAngleTo([1, 0, 1], Vector3.up);
-print(turn, Rotation.around(Vector3.up, turn) * Vector3.forward);
+Vector3 halfway: [1, 0, 1];
+print(turn, (Rotation.around(Vector3.up, turn) * Vector3.forward).distanceTo(halfway.normalized()) < 0.000001);
 
 -- Each part snapped to a grid.
 Vector3 loose: [1.2, 2.6, -0.7];
