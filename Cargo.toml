@@ -1,6 +1,6 @@
 [package]
 name = "cas"
-version = "0.37.0"
+version = "0.38.0"
 edition = "2021"
 description = "Cas, a game-first scripting language: its translator into Luau, and the cas command"
 repository = "https://github.com/Rhyslos/Cas"

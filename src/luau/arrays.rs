@@ -7,7 +7,7 @@
 //! and switches from the fast one in place.
 
 use super::{luau_text, Writer};
-use crate::ast::{shown, Arg, Expr, ExprKind, ListItem, LoopVar, Type};
+use crate::ast::{shown, Arg, BlockBody, Expr, ExprKind, ListItem, LoopVar, Type};
 
 impl Writer {
     /// `[ … ]`, as the array, vector, rotation or colour the checker found it to be.
@@ -191,6 +191,11 @@ impl Writer {
             w.checked(&args[i].value, &message)
         };
         let rule = |w: &mut Writer, i: usize| w.rule(&s, name, &item, &args[i].value);
+        if matches!(name, "convert" | "sum" | "min" | "max") && args.len() == 1 {
+            if let Some(inline) = self.rule_in_place(&a, name, &item, &args[0].value) {
+                return inline;
+            }
+        }
         match (name, args.len()) {
             ("add", _) => format!("V.add({a}, {})", self.value(&args[0].value)),
             ("remove", _) if by_value(args) => {
@@ -227,9 +232,62 @@ impl Writer {
             ("all", _) => format!("V.all({a}, {})", rule(self, 0)),
             ("sort", _) => format!("V.sort({a})"),
             ("sortBy", _) => format!("V.sort_by({a}, {})", rule(self, 0)),
-            ("sum", _) => format!("V.sum({a}, {})", luau_text(&item.word())),
-            ("min", _) => format!("V.min({a})"),
-            ("max", _) => format!("V.max({a})"),
+            ("sum", 0) => format!("V.sum({a}, {})", luau_text(&item.word())),
+            ("min", 0) => format!("V.min({a})"),
+            ("max", 0) => format!("V.max({a})"),
+            ("sum", _) => {
+                let kind = match &args[0].value.ty {
+                    Type::Method(m) if m.gives == Some(Type::Int) => "int",
+                    _ => "float",
+                };
+                format!("V.sum_by({a}, {}, {})", rule(self, 0), luau_text(kind))
+            }
+            ("min", _) => format!("V.best_by({a}, {}, false)", rule(self, 0)),
+            ("max", _) => format!("V.best_by({a}, {}, true)", rule(self, 0)),
+            ("convert", _) => {
+                let tag = match &args[0].value.ty {
+                    Type::Method(m) => m.gives.as_ref().map_or("any".to_string(), |t| t.tag()),
+                    _ => "any".to_string(),
+                };
+                format!("V.convert({a}, {}, {})", rule(self, 0), luau_text(&tag))
+            }
+            ("reverse", _) => format!("V.reverse({a})"),
+            ("slice", _) => {
+                let start = self.checked(
+                    &args[0].value,
+                    &format!(
+                        "{} is nothing, so slice() can't use it.",
+                        shown(&args[0].value)
+                    ),
+                );
+                let count = self.checked(
+                    &args[1].value,
+                    &format!(
+                        "{} is nothing, so slice() can't use it.",
+                        shown(&args[1].value)
+                    ),
+                );
+                format!("V.list_slice({a}, {start}, {count}, {})", luau_text(&s))
+            }
+            ("keyOf", _) => {
+                let tool = if compared_as_they_are(&item) {
+                    "V.key_of_plain"
+                } else {
+                    "V.key_of"
+                };
+                format!("{tool}({a}, {})", self.value(&args[0].value))
+            }
+            ("join", _) => {
+                let between = self.checked(
+                    &args[0].value,
+                    &format!(
+                        "{} is nothing, so join() can't use it.",
+                        shown(&args[0].value)
+                    ),
+                );
+                let floats = item == Type::Float;
+                format!("V.join_list({a}, {between}, {floats})")
+            }
             ("shuffle", 0) => format!("V.shuffle({a})"),
             ("shuffle", _) => {
                 let message = format!(
@@ -242,6 +300,107 @@ impl Writer {
             }
             _ => unreachable!("the checker lets only known tools through"),
         }
+    }
+
+    /// `convert`, `sum`, `min` and `max` with a one-line rule, on an array whose items have a
+    /// type (0.38): the rule's value is written into a loop of the tool's own, which goes
+    /// through the array as `V.convert` and the rest do (`V.walk`, skipping items that are
+    /// nothing), so no call is made for each item, as a loop written by hand makes none. `None`
+    /// for any other rule, and when writing the old way (tests/speed.rs), which calls the
+    /// runtime's helper, so the two are compared.
+    fn rule_in_place(&mut self, a: &str, name: &str, item: &Type, rule: &Expr) -> Option<String> {
+        if super::checks_as_calls() || matches!(item, Type::Any | Type::Unknown) {
+            return None;
+        }
+        let ExprKind::Block {
+            params,
+            body: BlockBody::Value(value),
+        } = &rule.kind
+        else {
+            return None;
+        };
+        let [param] = params.as_slice() else {
+            return None;
+        };
+        let line = rule.pos.line;
+        self.note_variable(line, &param.name, &param.ty);
+        let mut inner = self.inner(line);
+        inner.hot = true;
+        inner.naming = self.naming.take();
+        let v = if name == "convert" {
+            inner.value(value)
+        } else {
+            let doing = if name == "sum" {
+                "added up"
+            } else {
+                "compared"
+            };
+            let message = format!(
+                "{} is nothing, so it can't be {doing} in .{name}(). Give back a number for \
+                 every item, like `{} ?? 0`.",
+                shown(value),
+                shown(value)
+            );
+            inner.checked(value, &message)
+        };
+        self.hidden = inner.hidden;
+        let item_var = format!("v_{}", param.name);
+        let [t, w, full, i, k, out, n, y] =
+            ["t", "w", "full", "i", "k", "out", "n", "y"].map(|h| self.hidden(h));
+        // The item is read straight into the rule's own variable, as a loop's is.
+        let x = item_var.clone();
+        // Items that are nothing are skipped. A destroyed module has left every array, so one
+        // is only met in the copy a walk goes on through when the rule itself destroyed it:
+        // then, as in a loop written by hand, the rule meets it as nothing.
+        let [none, from] = ["none", "from"].map(|h| self.hidden(h));
+        let present = format!("{x} ~= {none}");
+        let (start, step, result) = match name {
+            "convert" => {
+                let tag = match &rule.ty {
+                    Type::Method(m) => m.gives.as_ref().map_or("any".to_string(), |t| t.tag()),
+                    _ => "any".to_string(),
+                };
+                (
+                    format!("local {out} = table.create({t}.n or #{t}); local {n} = 0;"),
+                    format!(
+                        "{n} += 1; local {y} = {v}; if {y} == nil then {y} = {none} end; \
+                         {out}[{n}] = {y};"
+                    ),
+                    format!("V.list({out}, {})", luau_text(&tag)),
+                )
+            }
+            "sum" => {
+                let whole = matches!(&rule.ty, Type::Method(m) if m.gives == Some(Type::Int));
+                (
+                    format!("local {out} = 0;"),
+                    format!("{out} += {v};"),
+                    if whole {
+                        format!("V.whole({out})")
+                    } else {
+                        out.clone()
+                    },
+                )
+            }
+            _ => {
+                let better = if name == "min" { "<" } else { ">" };
+                (
+                    format!("local {out}, {n} = nil, 0;"),
+                    format!(
+                        "local {y} = {v}; if {out} == nil or {y} {better} {n} then {out}, {n} = \
+                         {x}, {y} end;"
+                    ),
+                    out.clone(),
+                )
+            }
+        };
+        Some(format!(
+            "({}function({t}) local {w} = V.walk({t}); local {full}, {i}, {none} = {w}.full, 0, \
+             V.NONE; {start} while true do {i} += 1; local {k}, {x}; local {from} = {w}.copy or \
+             {t}; if {full} then {k}, {x}, {i} = V.walk_full({w}, {t}, {i}) else {x} = \
+             {from}[{i}] end; if {x} == nil then break end; if {present} then {step} end end; \
+             V.walk_end({w}); return {result} end)({a})",
+            self.native()
+        ))
     }
 
     /// A rule handed to an array's tool. For a plain `Array`, each item is checked to be the

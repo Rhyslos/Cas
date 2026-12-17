@@ -32,10 +32,12 @@ impl Writer {
         }
         let sized = match name {
             "length" => Some("length"),
+            "lengthSquared" => Some("lengthsq"),
             "normalized" => Some("normalized"),
             "distanceTo" => Some("distance"),
+            "distanceSquared" => Some("distsq"),
             "dot" => Some("dot"),
-            "lerp" if of.ty != Type::Colour => Some("lerp"),
+            "lerp" if of.ty.is_vector() => Some("lerp"),
             _ => None,
         };
         if let Some(size) = sized.and_then(|tool| sized_helper(&of.ty, tool)) {
@@ -44,8 +46,40 @@ impl Writer {
             all.extend(names);
             return format!("{size}({})", all.join(", "));
         }
+        if of.ty == Type::Rotation {
+            let helper = match name {
+                "forward" => "V.forward",
+                "right" => "V.right",
+                "up" => "V.up",
+                "lerp" => "V.rot_lerp",
+                "rotateTowards" => "V.rot_move",
+                "angleTo" => "V.rot_angle",
+                "inverse" => "V.rot_inverse",
+                _ => unreachable!("the checker lets only known tools through"),
+            };
+            let mut all = vec![v];
+            all.extend(values);
+            return format!("{helper}({})", all.join(", "));
+        }
+        if name == "signedAngleTo" {
+            // The axis (nil for a `Vector2`) comes before the vectors' names.
+            let mut all = vec![v];
+            all.extend(values);
+            if all.len() == 2 {
+                all.push("nil".to_string());
+            }
+            all.extend(names);
+            if let Some(axis) = args.get(1) {
+                all.push(luau_text(&shown(&axis.value)));
+            }
+            return format!("V.signed_angle({})", all.join(", "));
+        }
         let helper = match name {
             "length" => "V.length",
+            "lengthSquared" => "V.lengthsq",
+            "distanceSquared" => "V.distsq",
+            "limitLength" => "V.limit_length",
+            "planeProjection" => "V.plane_projection",
             "normalized" => "V.normalized",
             "distanceTo" => "V.distance",
             "dot" => "V.dot",
@@ -86,8 +120,25 @@ impl Writer {
             ("Maths", "pow") => format!("V.fpow({}, {})", v[0], v[1]),
             ("Maths", "abs") => format!("math.abs({})", v[0]),
             ("Maths", "sign") => format!("math.sign({})", v[0]),
+            ("Maths", "snap") if args[0].value.ty.is_vector() => {
+                let helper = "V.vsnap";
+                let mut all = v;
+                all.extend(
+                    args.iter()
+                        .filter(|a| a.value.ty.is_vector())
+                        .map(|a| luau_text(&shown(&a.value))),
+                );
+                format!("{helper}({})", all.join(", "))
+            }
             ("Maths", "min") => format!("math.min({}, {})", v[0], v[1]),
             ("Maths", "max") => format!("math.max({}, {})", v[0], v[1]),
+            ("Maths", "snap") => format!("V.snap({}, {})", v[0], v[1]),
+            ("Maths", "tan") => format!("V.tan({})", v[0]),
+            ("Maths", "asin") => format!("V.asin({})", v[0]),
+            ("Maths", "acos") => format!("V.acos({})", v[0]),
+            ("Maths", "atan") => format!("V.atan({})", v[0]),
+            ("Maths", "exp") => format!("V.exp({})", v[0]),
+            ("Maths", "log") => format!("V.log({})", v.join(", ")),
             ("Maths", "clamp") => format!("V.clamp({})", v.join(", ")),
             ("Maths", "lerp") => format!("V.lerp({})", v.join(", ")),
             ("Maths", "inverseLerp") => format!("V.inverse_lerp({})", v.join(", ")),
@@ -129,6 +180,28 @@ impl Writer {
             ("Random", "weighted") => format!("V.weighted({})", v[0]),
             ("Random", "direction") => "V.direction()".to_string(),
             ("Random", "seed") => format!("V.seed({})", v[0]),
+            ("Rotation", "lookAt") if args.len() == 3 => format!(
+                "V.look_at_up({}, {}, {}, {}, {}, {})",
+                v[0],
+                v[1],
+                v[2],
+                luau_text(&shown(&args[0].value)),
+                luau_text(&shown(&args[1].value)),
+                luau_text(&shown(&args[2].value))
+            ),
+            ("Rotation", "around") => format!(
+                "V.rot_around({}, {}, {})",
+                v[0],
+                v[1],
+                luau_text(&shown(&args[0].value))
+            ),
+            ("Rotation", "between") => format!(
+                "V.rot_from_to({}, {}, {}, {})",
+                v[0],
+                v[1],
+                luau_text(&shown(&args[0].value)),
+                luau_text(&shown(&args[1].value))
+            ),
             ("Rotation", "lookAt") => format!(
                 "V.look_at({}, {}, {}, {})",
                 v[0],
@@ -209,6 +282,7 @@ impl Writer {
             ("Vector2", "down") => "V.v2(0, -1)".to_string(),
             ("Vector2", "left") => "V.v2(-1, 0)".to_string(),
             ("Vector2", "right") => "V.v2(1, 0)".to_string(),
+            ("Maths", "infinity") => "math.huge".to_string(),
             _ => "math.pi".to_string(),
         }
     }
@@ -247,7 +321,9 @@ impl Writer {
             sized(if sign == "+" { "addmul" } else { "submul" }),
             &right.kind,
         ) {
-            if matches!(sign, "+" | "-") && links(right) <= 1 {
+            // `a + facing * v` turns `v` first: that `*` isn't a vector scaled by a number.
+            let turned = bl.ty == Type::Rotation || br.ty == Type::Rotation;
+            if matches!(sign, "+" | "-") && links(right) <= 1 && !turned {
                 let (v, n) = self.product(bl, br);
                 let named_v = if bl.ty.is_vector() { bl } else { br };
                 return format!(

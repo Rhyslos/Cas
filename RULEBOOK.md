@@ -290,8 +290,25 @@ int boxes: (23 / 10).ceil();    -- 3 boxes to hold 23 items
 | `Maths.lerpAngle(a, b, t)` | an angle between `a` and `b`, the short way round: `Maths.lerpAngle(350, 10, 0.5)` is `360` |
 | `Maths.bezier(start, bend, end, t)` | a point along a curve from `start` to `end`, pulled towards `bend`, `t` of the way along; with two bends, `Maths.bezier(start, bendA, bendB, end, t)`. For numbers and vectors |
 | `Maths.sin(x)`, `Maths.cos(x)`, `Maths.atan2(y, x)` | angles' maths, in degrees |
+| `Maths.tan(x)` | a slope's steepness at an angle in degrees: `Maths.tan(45)` is `1.0` |
+| `Maths.asin(x)`, `Maths.acos(x)`, `Maths.atan(x)` | the angle, in degrees, whose sine, cosine or tangent is `x`: `Maths.asin(0.5)` is `30.0`, `Maths.acos(0)` is `90.0`, `Maths.atan(1)` is `45.0` |
+| `Maths.log(x)`, `Maths.log(x, base)` | the logarithm: how many times `e` (or `base`) multiplies up to `x`. `Maths.log(1000, 10)` is `3.0`, `Maths.log(8, 2)` is `3.0` |
+| `Maths.exp(x)` | `e` (2.71828…) to the power `x`, the other way round from `Maths.log`: `Maths.log(Maths.exp(2))` is `2.0` |
+| `Maths.snap(x, step)` | `x` rounded to the nearest step, for grids: `Maths.snap(7.3, 0.5)` is `7.5`, `Maths.snap(23, 10)` is `20`. A vector snaps each part: `at` at `[1.2, 0, 3.8]` snaps to `[1.0, 0.0, 4.0]` with `Maths.snap(at, 1)` |
 | `Maths.noise(x)`, `Maths.noise(x, y)`, `Maths.noise(x, y, z)` | smooth noise: a number from -1 to 1 that changes smoothly from place to place, the same for the same place, along a line, across a plane or through a space |
 | `Maths.pi` | 3.14159… |
+| `Maths.infinity` | a number larger than every other; `-Maths.infinity` is smaller than every other |
+
+- **`Maths.tan` has no answer at 90 degrees,** nor every 180 from there, where a slope is straight up: it stops the program with a message showing how to keep the angle away. **`Maths.asin` and `Maths.acos`** take a number from -1 to 1, and stop the program for any other. **`Maths.log`** is only for numbers above 0, with a base above 0 other than 1, and **`Maths.exp`** stops the program when its answer is too big to be a number (above about 709). Answers in degrees a hair's breadth from a whole degree are made whole: `Maths.asin(0.5)` is `30.0`, not `30.000000000000004`.
+- **`Maths.snap`'s step** is a number above 0, for numbers and vectors alike; a step of 0 or below stops the program. Halfway rounds away from 0, as `.round()` does: `Maths.snap(2.5, 1)` is `3.0`. Between two `int`s it gives an `int`.
+- **`Maths.infinity`** is for "the closest so far": start with it, and anything found is closer. It's a `float`, shown as `inf` (and `-inf`), and it can't be saved or written as JSON, as any number too big to write down can't: that stops the program with a message.
+
+```
+float closest: Maths.infinity;
+loop (Vector3 e in enemies) {
+    closest: Maths.min(closest, e.distanceSquared(me));
+}
+```
 
 **Angles** are in degrees, and an angle and that angle plus 360 point the same way. The angle tools always take the short way round: turning from 350 to 10 is 20 degrees, not -340.
 
@@ -346,6 +363,12 @@ at.y: 0;
 | `a.lerp(b, t)` | a place between `a` and `b`: halfway when `t` is `0.5` |
 | `at.moveTowards(target, step)` | `at` moved towards `target` by at most `step`, never past it |
 | `a.angleTo(b)` | the angle between two directions, in degrees |
+| `a.signedAngleTo(b)` | for `Vector2`s, the turn from `a` to `b` in degrees, from -180 to 180: above 0 from x towards y, as `rotated` turns. from `[1, 0]` to `[0, -1]` is `-90.0` |
+| `a.signedAngleTo(b, axis)` | for `Vector3`s, the angle between, below 0 when it turns the other way round `axis` from `Rotation.around(axis, …)`: `Vector3.forward.signedAngleTo(Vector3.right, Vector3.up)` is `90.0`, and to the left `-90.0` |
+| `a.distanceSquared(b)` | how far apart, squared: `25.0` from `[3, 4, 0]` to `[0, 0, 0]` |
+| `v.lengthSquared()` | how long it is, squared: `25.0` for `[3, 4, 0]` |
+| `speed.limitLength(most)` | the same vector, shortened to `most` long if it's longer: `[6, 0, 8]` limited to 5 is `[3.0, 0.0, 4.0]`, and a shorter one comes back as it is |
+| `aim.planeProjection(normal)` | the vector lying flat on a surface facing `normal`, the part going along `normal` taken away: on the ground, `[3, -2, 4]` with `planeProjection([0, 1, 0])` is `[3.0, 0.0, 4.0]`; along a wall, a slide |
 | `heading.reflect(normal)` | the direction bounced off a surface facing `normal`, as a ball off a wall: `[1, -1].reflect([0, 1])` is `[1, 1]` |
 | `aim.rotated(90)` | a `Vector2` turned by that many degrees, from x towards y: `[1, 0]` turned 90 is `[0, 1]` |
 | `aim.perpendicular()` | a `Vector2`'s direction at right angles, turned a quarter from x towards y: the same as `.rotated(90)` |
@@ -353,7 +376,11 @@ at.y: 0;
 | `Vector2.up`, `Vector2.down`, `Vector2.left`, `Vector2.right` | ready-made directions, length 1: up is `[0, 1]` |
 
 - **`reflect`'s normal** is the way the surface faces, out from it. It's made length 1 first, so any length will do; one of length 0 faces nowhere, and the direction comes back as it is.
-- **`rotated` and `perpendicular` are for `Vector2`s,** which can only turn one way round. A `Vector3` can turn about three ways: a `Rotation` turns it.
+- **`rotated` and `perpendicular` are for `Vector2`s,** which can only turn one way round. A `Vector3` can turn about three ways: a `Rotation` turns it, with `*` (below).
+- **`distanceSquared` and `lengthSquared` are the quick range check.** A distance is worked out with a square root, which takes time; the distance squared skips it, and compares the same way, as long as the range is squared too: `a.distanceSquared(b) < 6 * 6` asks whether `a` is within 6 of `b`. A thousand units checking a thousand others is a million checks a frame, so it adds up. For how far apart, as a number to show or move by, `distanceTo` is the one.
+- **`limitLength`** keeps a speed under a limit: `velocity: velocity.limitLength(maxSpeed);`. A limit below 0 stops the program.
+- **`planeProjection`'s normal** faces out from the surface, as `reflect`'s does, and any length will do; one of length 0 faces nowhere, and the vector comes back as it is.
+- **`signedAngleTo` is 0** when either direction has no length.
 
 **Rotations** are written in degrees around x, y and z. The engine stores them in a safer form underneath, so they never get stuck:
 
@@ -362,6 +389,54 @@ Rotation facing: [0, 90, 0];
 Vector3 ahead: facing.forward();              -- the direction it faces
 Rotation aim: Rotation.lookAt(at, target);    -- the turn needed to face target
 ```
+
+**`*` with rotations** turns things: a rotation times a direction is the direction turned, and a rotation times a rotation is one turn after another:
+
+```
+Rotation facing: [0, 90, 0];
+Vector3 step: facing * Vector3.forward;       -- [1.0, 0.0, 0.0]: forward, turned to face right
+Rotation tilt: [30, 0, 0];
+Rotation spin: [0, 90, 0];
+Rotation both: tilt * spin;                   -- turned by tilt, then by spin: [30.0, 90.0, 0.0]
+at +: facing * Vector3.forward * speed * delta;    -- walk the way it faces
+```
+
+- **`facing * dir`** is `dir` turned as `facing` turns things: `facing * Vector3.forward` is the same as `facing.forward()`. The rotation comes first; `dir * facing` is a mistake that shows it the right way round.
+- **`tilt * spin`** reads left to right: turned by `tilt`, then by `spin`, each about the world's own directions. **The order matters,** as with turning a box in your hands: `tilt * spin` is `[30.0, 90.0, 0.0]`, while `spin * tilt` is `[0.0, 90.0, 30.0]`. To turn a unit by its own up rather than the world's, put the new turn first: `Rotation.around(Vector3.up, 10) * facing`. A rotation written as degrees is the same as its three turns one after another, z, then x, then y: `[30, 60, 10]` is `Rotation.around(Vector3.forward, 10) * Rotation.around(Vector3.right, 30) * Rotation.around(Vector3.up, 60)`.
+- **`facing *: turn;`** adds a turn to a rotation kept in a variable, as `*:` does for numbers.
+- **A list written out after a rotation** could be either a direction or a turn, so the place it goes says which: `Vector3 ahead: facing * [0, 0, 5];` turns a direction, `Rotation turned: facing * [0, 90, 0];` adds a turn. Where nothing says (`print(facing * [0, 0, 5])`), it's a mistake showing both ways.
+- **Every other sign with a rotation is a mistake,** with what's meant: `+` between rotations shows `*`, and a rotation times a number shows `lerp`, to turn part of the way.
+
+| Tool | Gives |
+| --- | --- |
+| `facing.forward()`, `facing.right()`, `facing.up()` | the directions it turns forward, right and up to: for `[0, 90, 0]`, `[1.0, 0.0, 0.0]`, `[0.0, 0.0, -1.0]` and `[0.0, 1.0, 0.0]` |
+| `from.lerp(to, t)` | a rotation between, the short way round: halfway when `t` is `0.5` |
+| `now.rotateTowards(target, degrees)` | `now` turned towards `target` the short way, by at most that many degrees, never past it |
+| `a.angleTo(b)` | how far apart two rotations are, in degrees, from 0 to 180 |
+| `facing.inverse()` | the turn that undoes it: `facing * facing.inverse()` is no turn at all |
+| `Rotation.around(axis, degrees)` | a turn of that many degrees about `axis`, the way a screw goes into the way it points: `Rotation.around(Vector3.up, 90)` is `[0.0, 90.0, 0.0]` |
+| `Rotation.between(from, to)` | the shortest turn that takes direction `from` to direction `to` |
+| `Rotation.lookAt(at, target)`, `Rotation.lookAt(at, target, up)` | the turn needed to face `target` from `at`; given an `up`, rolled so its own up is as near `up` as it can be |
+
+```
+Rotation still: [0, 0, 0];
+Rotation facing: [0, 90, 0];
+print(still.lerp(facing, 0.5));              -- [0.0, 45.0, 0.0]
+print(still.rotateTowards(facing, 30));      -- [0.0, 30.0, 0.0]
+print(still.angleTo(facing));                -- 90.0
+print(facing.inverse());                     -- [0.0, -90.0, 0.0]
+print(Rotation.between(Vector3.forward, Vector3.right));     -- [0.0, 90.0, 0.0]
+print(Rotation.lookAt([0, 0, 0], [0, 0, 5], [1, 0, 0]));    -- [0.0, 0.0, -90.0]: rolled onto its side
+
+-- A unit turning to face its target, 90 degrees a second:
+facing: facing.rotateTowards(Rotation.lookAt(at, target.at), 90 * delta);
+```
+
+- **The degrees a rotation shows** are one way of writing its turn: z, then x, then y. Rotations worked out with these tools show the same turn, but may show it written another way, such as `[0.0, 180.0, 180.0]` for half a turn about up and down; `==` asks whether two turn things the same way, however they're written. A turn that comes out a hair's breadth from a whole degree shows the whole degree.
+- **`lerp`** takes the short way round, as a tween of a rotation does; between two rotations exactly half a turn apart, both ways are as short, and it takes one of them. **`rotateTowards`** gives `target` itself once it's there, and a step of 0 or below stays where it is.
+- **`Rotation.around`** with an axis of length 0 is no turn; so is **`Rotation.between`** with either direction of length 0. Between opposite directions, `Rotation.between` is half a turn about up (or, for straight up and down, about right).
+- **`Rotation.lookAt`'s `up`** says only which way is up for the roll; it needn't be at right angles to the way it faces. An `up` of length 0, or along the way it faces, faces as `Rotation.lookAt(at, target)` does, with no roll.
+- **Rotations turn the way game engines do:** y is up and z forward, and `[0, 90, 0]` faces right, x.
 
 **Colours** are red, green, blue and see-through, each from 0 to 1, or written as a web code. `Colour` and `Color` are the same type:
 
@@ -552,11 +627,22 @@ After `+` or another sign, `either` goes in brackets: `"You feel " + (either hp 
 | `name.count()` | how many letters |
 | `name.upper()`, `name.lower()` | in capitals, in small letters, for every letter: `"blåbær".upper()` is `"BLÅBÆR"` |
 | `name.contains("Ad")` | whether that text is in it |
+| `name.startsWith("Sir ")`, `file.endsWith(".png")` | whether it starts, or ends, with that text |
+| `line.indexOf("cat")` | where that text first is: how many letters come before it, counted from 0, or `nothing` when it isn't there. `"the cat saw the cat".indexOf("cat")` is `4` |
+| `line.replace("cat", "dog")` | the first `"cat"` replaced with `"dog"`: `"the dog saw the cat"` |
+| `line.replaceAll("cat", "dog")` | every `"cat"` replaced with `"dog"`: `"the dog saw the dog"` |
+| `name.slice(start, count)` | `count` letters from letter `start`, counted from 0: `"blåbær".slice(2, 3)` is `"åbæ"` |
+| `"=".repeat(10)` | the text that many times over: `"=========="` |
 | `line.split(",")` | the pieces between the commas, as an `Array(string)` |
 | `name.trim()` | without spaces at either end |
 | `"42".int()`, `"1.5".float()` | text read as a number, or `nothing` if it isn't one |
 | `speed.decimals(2)` | a number as text with that many decimals: `"3.14"` |
 | `score.padded(3)` | a whole number as text, filled with zeros in front: `"007"` |
+
+- **Positions and counts are in letters,** as `count()` counts them: æ, ø, å and 😀 are one letter each, as they are for `upper` and `lower`.
+- **`slice` runs as far as the text goes:** `"blåbær".slice(4, 10)` is `"ær"`, and a start past the end gives `""`. A start or count below 0 is a mistake when written out (`name.slice(-1, 2)`), and stops the program when worked out, showing how to write it.
+- **`replace`, `replaceAll` and `indexOf` look for the text exactly as written,** capitals and all, never a pattern. Empty text to look for is found nowhere by `replace` and `replaceAll`, which give the text as it is, and at 0 by `indexOf`.
+- **`repeat`** a number of times below 0 is a mistake, or stops the program, as for `slice`.
 
 ## 10. Arrays
 
@@ -632,6 +718,30 @@ When every key is a module of one kind, the loop can name it so: `loop (Goblin g
 | `scores.first()`, `scores.last()` | the first and last item, or `nothing` when it's empty |
 | `scores.shuffle()` | a new list in a random order; `scores.shuffle(dice)` with a generator of your own (section 9) |
 | `scores.has(value: 20)` | whether any item is that value (`has(key: 2)` asks about a key) |
+| `units.convert(Unit u => u.at)` | a new list of what the rule turns each item into, in order: every unit's place |
+| `units.sum(Unit u => u.cost)` | what the rule gives for each item, added up |
+| `units.min(Unit u => u.at.distanceSquared(me))`, `.max(…)` | the item the rule gives the smallest (or largest) number for: the nearest unit; `nothing` when there are none |
+| `scores.reverse()` | a new list, back to front |
+| `owners.keyOf(goblin)` | the key of the first item, in the order added, that is that value, as `==` compares, or `nothing` |
+| `units.slice(start, count)` | a new list of `count` items from position `start`, counted from 0 in the order added |
+| `names.join(", ")` | every item as text, with `", "` between each two: `"Ann, Bo, Cy"` |
+
+```
+Array(Vector3) spots: units.convert(Unit u => u.at);
+int total: units.sum(Unit u => u.cost);
+Unit nearest: units.min(Unit u => u.at.distanceSquared(me));
+print(names.join(", "));          -- Ann, Bo, Cy
+print(scores.reverse());          -- [30, 10, 40], and scores is still [40, 10, 30]
+print(scores.keyOf(30));          -- 2
+print(scores.slice(1, 5));        -- [10, 30]: as many as there are
+```
+
+- **`convert` is what other languages call `map`.** Cas doesn't use that word, because a Cas array is already a map: every item has a key. `convert` says what it does: each item is converted into something else. The new list holds what the rule gives, so its type comes from the rule (`Array(Vector3)` for `u => u.at`), or from the variable it goes into. A rule written in braces doesn't say what it gives, so that list goes into a variable of its type: `Array(Vector3) spots: units.convert((Unit u) { return u.at; });`.
+- **Rules skip items that are `nothing`,** as `find` does. A rule that gives `nothing` for an item puts `nothing` in the new list. `sum`, `min` and `max` need a number from the rule for every item: `nothing` stops the program, and the message shows `?? 0`.
+- **`min` and `max` with a rule give the item, not the number,** so the nearest enemy is one line; the first of several that tie. Without a rule, they give the smallest and largest item, as before.
+- **`reverse` and `slice` move items without looking at them,** so items that are `nothing` stay, as `nothing`. Like `sort`, each gives a new list, and the original keeps its items, keys and order. `slice` runs as far as the list goes; a start or count below 0 is a mistake, or stops the program.
+- **`keyOf`** gives a `key`; for a list, it's a whole number: `int at: scores.keyOf(30) ?? -1;`.
+- **`join`** puts text in as it is, `nothing` as no text (as joining text does), and anything else as `print` shows it: `[1, 2, 3].join("+")` is `"1+2+3"`. It works on every array, in the order added, whatever its keys.
 
 **Tables** are arrays of data blocks: each item is a row, and each value in the data block a column.
 

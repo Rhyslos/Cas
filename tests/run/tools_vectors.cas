@@ -1,0 +1,40 @@
+-- Vectors' tools (0.38): squared distances and lengths, shortening, lying flat, and angles.
+Vector3 v: [3, 4, 12];
+Vector3 zero: [0, 0, 0];
+print(v.lengthSquared(), v.length(), zero.lengthSquared());
+Vector3 ones: [1, 1, 1];
+print(v.distanceSquared(zero), ones.distanceSquared(v), v.distanceSquared(v));
+Vector2 p: [3, 4];
+Vector2 q: [-1, 2];
+print(p.lengthSquared(), p.distanceSquared(q), p.distanceTo(q));
+
+-- In range, without a square root: within 13 of zero.
+float range: 13;
+print(v.distanceSquared(zero) <= range * range, v.distanceSquared(zero) < range * range);
+
+-- Never longer than a length.
+print(v.limitLength(6.5), v.limitLength(13), v.limitLength(100), v.limitLength(0), zero.limitLength(5));
+print(p.limitLength(1), q.limitLength(10));
+
+-- Lying flat: on the ground, and along a wall.
+Vector3 odd: [1.5, -2, 7];
+print(v.planeProjection(Vector3.up), odd.planeProjection([0, 1, 0]), v.planeProjection([0, 5, 0]), v.planeProjection(zero));
+print(p.planeProjection([1, 0]), p.planeProjection([1, 1]), zero.planeProjection(Vector3.up));
+Vector3 slide: [5, -3, 0];
+Vector3 wall: [-1, 0, 0];
+print(slide.planeProjection(wall));
+
+-- Signed angles: which way round, and how far.
+Vector2 east: [1, 0];
+print(east.signedAngleTo([0, 1]), east.signedAngleTo([0, -1]), east.signedAngleTo([-1, 0]), east.signedAngleTo([1, 1]), east.signedAngleTo([0, 0]));
+print(Vector3.forward.signedAngleTo(Vector3.right, Vector3.up), Vector3.forward.signedAngleTo(Vector3.left, Vector3.up), Vector3.forward.signedAngleTo(Vector3.right, Vector3.down));
+print(Vector3.forward.signedAngleTo(Vector3.forward, Vector3.up), Vector3.forward.signedAngleTo(zero, Vector3.up));
+float turn: Vector3.forward.signedAngleTo([1, 0, 1], Vector3.up);
+Vector3 halfway: [1, 0, 1];
+print(turn, (Rotation.around(Vector3.up, turn) * Vector3.forward).distanceTo(halfway.normalized()) < 0.000001);
+
+-- Each part snapped to a grid.
+Vector3 loose: [1.2, 2.6, -0.7];
+Vector2 near: [0.24, 0.26];
+print(Maths.snap(loose, 0.5), Maths.snap(q, 2), Maths.snap(near, 0.5));
+end

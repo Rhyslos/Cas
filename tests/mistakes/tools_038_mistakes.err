@@ -1,0 +1,51 @@
+tools_038_mistakes.cas, line 7: Cas has no tool called `.flattened()` for vectors. To lay it flat, write `p.planeProjection([0, 1, 0])`: on the ground, or on any surface facing the direction given.
+tools_038_mistakes.cas, line 8: A rotation turns a direction with `*`, the rotation first: `r * direction`, as in `r * Vector3.forward`.
+tools_038_mistakes.cas, line 9: A rotation turns towards another with `rotateTowards`: `r.rotateTowards(target, 90 * delta)` turns at most 90 degrees a second.
+tools_038_mistakes.cas, line 10: `.signedAngleTo()` takes 2 values, as in `v.signedAngleTo(other, Vector3.up)`.
+tools_038_mistakes.cas, line 11: A `Rotation` turns `Vector3`s, and `p` is a `Vector2`, which turns with `.rotated(degrees)`: `p.rotated(90)`.
+tools_038_mistakes.cas, line 12: Cas has no tool called `.distanceSquaredTo()` for vectors. The distance squared is `v.distanceSquared(other)`.
+tools_038_mistakes.cas, line 13: A rotation can't be multiplied by a number. To turn part of the way, slide towards it from no turn: `Rotation none: [0, 0, 0];` then `none.lerp(r, 0.5)` turns half as far.
+tools_038_mistakes.cas, line 14: `r * [0, 0, 5]` could turn a direction or add a turn, and `[0, 0, 5]` doesn't say which. Put it in a variable first: `Vector3 ahead: [0, 0, 5];` then `r * ahead`, or `Rotation turn: [0, 0, 5];` then `r * turn`.
+tools_038_mistakes.cas, line 15: One turn after another is written with `*`: `r * spin` is turned by `r`, then by `spin`.
+tools_038_mistakes.cas, line 16: A rotation turns a direction when it's written first: `r * v`.
+tools_038_mistakes.cas, line 17: Rotations are put together with `*`, one turn after another: `r * r` is turned by `r`, then by `r`. To undo a turn, use `r.inverse()`: `r * r.inverse()`.
+tools_038_mistakes.cas, line 18: A `Rotation` turns `Vector3`s, and `p` is a `Vector2`, which turns with `.rotated(degrees)`: `p.rotated(90)`.
+tools_038_mistakes.cas, line 19: A rotation goes with `*` only: `tilt * spin` (one turn after another) and `facing * direction` (a `Vector3` turned), and `"a"` is text.
+tools_038_mistakes.cas, line 20: Cas has no tool called `.spin()` for rotations. A rotation has `forward`, `right` and `up` (the directions it turns those to), `lerp`, `rotateTowards`, `angleTo` and `inverse`; one turn after another is `tilt * spin`, and a direction turned is `r * direction`: `r.forward()`.
+tools_038_mistakes.cas, line 21: `forward` is a tool, used with brackets: `r.forward()`.
+tools_038_mistakes.cas, line 22: `-1` is below 0, and positions are counted from 0 and counts are 0 or more: `s.slice(0, 3)`.
+tools_038_mistakes.cas, line 23: `.slice()` takes 2 values, as in `name.slice(0, 3)`, three letters from the first (counted from 0).
+tools_038_mistakes.cas, line 24: Cas has no tool called `.find()` for text. To find where some text is, write `text.indexOf("x")`, which gives how many letters come before it, or `nothing`; to ask whether it's there, `text.contains("x")`.
+tools_038_mistakes.cas, line 25: Cas has no tool called `.positionOf()` for text. To find where some text is, write `text.indexOf("x")`, which gives how many letters come before it, or `nothing`; to ask whether it's there, `text.contains("x")`.
+tools_038_mistakes.cas, line 26: Cas has no tool called `.part()` for arrays. A piece of a list is `list.slice(start, count)`: `list.slice(0, 3)` is the first three.
+tools_038_mistakes.cas, line 27: The value in `.repeat()` is an `int`, but `"x"` is text. Give it an `int` instead, like `3`.
+tools_038_mistakes.cas, line 28: `-3` is below 0, and positions are counted from 0 and counts are 0 or more: `s.repeat(3)`.
+tools_038_mistakes.cas, line 29: The value in `.startsWith()` is text, but `1` is an `int`. To make it text, put it in text: `"{1}"`.
+tools_038_mistakes.cas, line 30: Cas has no tool called `.map()` for arrays. To make a new list with each item turned into something else, write `list.convert(Unit u => u.at)`.
+tools_038_mistakes.cas, line 31: This rule gives `nothing` for every item, so the new list would hold only nothing. Give back what each item becomes: `l.convert(int x => …)`.
+tools_038_mistakes.cas, line 32: A block in braces doesn't say what it gives back, so the new list's type can't be known. Put the list in a variable of its type, like `Array(Vector3) spots: l.convert(…);`, or write a one-line rule: `l.convert(int x => …)`.
+tools_038_mistakes.cas, line 33: A rule takes an item and gives back what it becomes, and `5` is an `int`. Write one: `l.convert(int x => …)`.
+tools_038_mistakes.cas, line 34: `l` holds `int`s, so its rule takes one item, an `int`: `l.convert(int x => …)`.
+tools_038_mistakes.cas, line 35: The rule in `.sum()` gives a number for each item, to add up, and this rule gives text. Give back a number, as in `l.sum(int x => …)`.
+tools_038_mistakes.cas, line 36: `.slice()` takes two values: `l.slice(0, 3)`, three items from the first (counted from 0).
+tools_038_mistakes.cas, line 37: `-2` is below 0, and positions are counted from 0 and counts are 0 or more: `l.slice(0, 3)`.
+tools_038_mistakes.cas, line 38: The value in `.keyOf()` is an `int`, but `"a"` is text. Give it an `int` instead, like `3`.
+tools_038_mistakes.cas, line 39: What goes between the items in `.join()` is text, but `3` is an `int`. To make it text, put it in text: `"{3}"`.
+tools_038_mistakes.cas, line 40: `s.replace(…)` gives back new text, but doesn't change `s`. To keep it, put it in a variable: `string changed: s.replace("a", "b");`, or give it back to `s`: `s: s.replace("a", "b");`.
+tools_038_mistakes.cas, line 41: `l.reverse()` gives back a new list, but doesn't change `l`. To keep it, put it in a variable: `Array(int) reversed: l.reverse();`, or give it back to `l`: `l: l.reverse();`.
+tools_038_mistakes.cas, line 42: `Maths.snap()` rounds to a step that's a number, and `v` is a `Vector3`: the same step goes for every part of a vector, as in `Maths.snap(x, 0.5)`, or for a vector, `Maths.snap(at, 0.5)`.
+tools_038_mistakes.cas, line 43: The value in `Maths.min()` is a `float`, but `v` is a `Vector3`. Give it a `float` instead, like `1.5`.
+tools_038_mistakes.cas, line 44: The value in `Maths.min()` is a `float`, but `"a"` is text. Give it a `float` instead, like `1.5`.
+tools_038_mistakes.cas, line 45: `Maths.log()` takes one value, as in `Maths.log(x)`.
+tools_038_mistakes.cas, line 46: `Rotation.around()` takes 2 values, as in `Rotation.around(Vector3.up, 90)`.
+tools_038_mistakes.cas, line 47: The value in `Rotation.lookAt()` is a `Vector3`, but `3` is an `int`.
+tools_038_mistakes.cas, line 48: `Maths.infinity` is a value, used without brackets: `Maths.infinity`.
+tools_038_mistakes.cas, line 49: `.rotated()` turns a `Vector2` by some degrees, and `v` is a `Vector3`, which can turn about three ways. A `Rotation` turns a `Vector3` with `*`: `Rotation.around(Vector3.up, 90) * v`, or `facing * v` with a rotation you have.
+tools_038_mistakes.cas, line 51: Cas has no tool called `.join()` for text. `join` is a tool of a list of text: `words.join(", ")` joins every word, with ", " between each two.
+tools_038_mistakes.cas, line 52: Cas has no tool called `.indexOf()` for arrays. To find the key of an item, write `list.keyOf(value)`, which gives its key, or `nothing`.
+tools_038_mistakes.cas, line 53: Cas has no tool called `.substring()` for text. A piece of text is `text.slice(start, count)`: `name.slice(0, 3)` is the first three letters.
+tools_038_mistakes.cas, line 54: `.limitLength()` takes one value, as in `v.limitLength(5)`.
+tools_038_mistakes.cas, line 55: The value in `.planeProjection()` is a `Vector3`, but `p` is a `Vector2`.
+tools_038_mistakes.cas, line 56: The value in `Maths.min()` is a `float`, but `v` is a `Vector3`. Give it a `float` instead, like `1.5`.
+tools_038_mistakes.cas, line 57: `.replaceAll()` takes 2 values, as in `line.replaceAll("cat", "dog")`, every cat.
+Nothing was run.

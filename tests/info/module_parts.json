@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "cas": "0.37.0",
+  "cas": "0.38.0",
   "file": "module_parts.cas",
   "files": ["module_parts.cas"],
   "definitions": [

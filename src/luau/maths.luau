@@ -1045,3 +1045,488 @@ end
 function V.v3z(v, z: number)
 	return setmetatable({ x = v.x, y = v.y, z = z }, vector3_meta)
 end
+
+---------------------------------------------------------------------------------------------
+-- More vector tools (0.38). The two that a range check uses in every frame, `distanceSquared`
+-- and `lengthSquared`, have a helper for each size, like `distanceTo` (0.31); the rest ask the
+-- size themselves, and look for a part that's nothing first, as the general helpers do.
+
+-- How far apart, squared: the distance without its square root, so it's quicker to find, and
+-- compares the same way (`a.distanceSquared(b) < 10 * 10` when the distance is below 10).
+function V.distsq(a, b, na: string?, nb: string?): number
+	missing(a, na, "the distance can't be measured")
+	missing(b, nb, "the distance can't be measured")
+	local d = V.vsub(a, b)
+	return V.dot(d, d)
+end
+
+@native function V.v2distsq(a, b, na: string?, nb: string?): number
+	if a.x == nil or a.y == nil or b.x == nil or b.y == nil then
+		return V.distsq(a, b, na, nb)
+	end
+	local x, y = a.x - b.x, a.y - b.y
+	return x * x + y * y + 0
+end
+
+@native function V.v3distsq(a, b, na: string?, nb: string?): number
+	if a.x == nil or a.y == nil or a.z == nil or b.x == nil or b.y == nil or b.z == nil then
+		return V.distsq(a, b, na, nb)
+	end
+	local x, y, z = a.x - b.x, a.y - b.y, a.z - b.z
+	return x * x + y * y + z * z
+end
+
+function V.lengthsq(v, name: string?): number
+	missing(v, name, "{}'s length can't be found")
+	return V.dot(v, v)
+end
+
+@native function V.v2lengthsq(v, name: string?): number
+	local x, y = v.x, v.y
+	if x == nil or y == nil then
+		return V.lengthsq(v, name)
+	end
+	return x * x + y * y + 0
+end
+
+@native function V.v3lengthsq(v, name: string?): number
+	local x, y, z = v.x, v.y, v.z
+	if x == nil or y == nil or z == nil then
+		return V.lengthsq(v, name)
+	end
+	return x * x + y * y + z * z
+end
+
+-- Whether any part of `v` is nothing, without calling anything: the quick question asked before
+-- the work, so `missing` (which names the part) is called only when one is.
+local function has_hole(v): boolean
+	return v.x == nil or v.y == nil or (v.z == nil and getmetatable(v) == vector3_meta)
+end
+
+-- `v.limitLength(most)`: the same vector, shortened to `most` long if it's longer.
+function V.limit_length(v, most: number, name: string?)
+	if has_hole(v) then
+		missing(v, name, "{} can't be shortened")
+	end
+	if most < 0 then
+		local shown = name or "v"
+		stop(
+			shown
+				.. ".limitLength("
+				.. V.float_text(most)
+				.. ") can't shorten a vector to below 0 long. Give it a length of 0 or more, like `"
+				.. shown
+				.. ".limitLength(5)`."
+		)
+	end
+	local x, y, z = v.x, v.y, v.z
+	local squared = x * x + y * y + (z or 0) * (z or 0)
+	if squared <= most * most then
+		return v
+	end
+	local by = most / math.sqrt(squared)
+	if z ~= nil then
+		return setmetatable({ x = x * by, y = y * by, z = z * by }, vector3_meta)
+	end
+	return setmetatable({ x = x * by, y = y * by }, vector2_meta)
+end
+
+-- `v.planeProjection(normal)`: `v` with the part going along `normal` taken away, so it lies flat
+-- on a surface facing `normal`: a slope's direction, or sliding along a wall. A normal of length
+-- 0 faces nowhere, and `v` stays as it is.
+function V.plane_projection(v, normal, na: string?, nb: string?)
+	if has_hole(v) then
+		missing(v, na, "{} can't be laid on a surface")
+	end
+	if has_hole(normal) then
+		missing(normal, nb, "a surface facing {} can't be found")
+	end
+	local nx, ny, nz = normal.x, normal.y, normal.z or 0
+	local squared = nx * nx + ny * ny + nz * nz
+	if squared == 0 then
+		return v
+	end
+	local by = (v.x * nx + v.y * ny + (v.z or 0) * nz) / squared
+	if v.z ~= nil then
+		return setmetatable({ x = v.x - nx * by, y = v.y - ny * by, z = v.z - nz * by }, vector3_meta)
+	end
+	return setmetatable({ x = v.x - nx * by + 0, y = v.y - ny * by + 0 }, vector2_meta)
+end
+
+-- `a.signedAngleTo(b)` for Vector2s: the turn from `a` to `b` in degrees, from -180 to 180,
+-- above 0 from x towards y (as `rotated` turns). For Vector3s, `axis` says which way round is
+-- above 0: the way `Rotation.around(axis, degrees)` turns. 0 when either has no length.
+function V.signed_angle(a, b, axis, na: string?, nb: string?, nc: string?): number
+	if has_hole(a) then
+		missing(a, na, "the angle can't be measured")
+	end
+	if has_hole(b) then
+		missing(b, nb, "the angle can't be measured")
+	end
+	if axis == nil then
+		local cross = a.x * b.y - a.y * b.x
+		local dot = a.x * b.x + a.y * b.y
+		if cross == 0 and dot == 0 then
+			return 0
+		end
+		return math.deg(math.atan2(cross, dot)) + 0
+	end
+	if has_hole(axis) then
+		missing(axis, nc, "the angle can't be measured around {}")
+	end
+	local angle = V.angle(a, b)
+	local cx, cy, cz = a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x
+	if cx * axis.x + cy * axis.y + cz * axis.z < 0 then
+		return -angle
+	end
+	return angle
+end
+
+---------------------------------------------------------------------------------------------
+-- More maths (0.38), with angles in degrees.
+
+-- An answer in degrees, tidied when it's a hair's breadth from a whole degree, so
+-- `Maths.asin(0.5)` is 30.0, not 30.000000000000004.
+local function tidy_degrees(r: number): number
+	local d = math.deg(r)
+	local whole = math.round(d)
+	if math.abs(d - whole) < 1e-9 then
+		d = whole
+	end
+	if d == -180 then
+		return 180 -- half a turn either way: written the one way
+	end
+	return d + 0
+end
+
+-- Exact at every eighth of a turn: 0, 1, nothing (straight up), -1, and round again.
+local eighth_tangents = { [0] = 0, 1, false, -1 }
+
+function V.tan(x: number): number
+	local eighths = x / 45
+	if eighths == math.floor(eighths) then
+		local t = eighth_tangents[eighths % 4]
+		if t == false then
+			stop(
+				"Maths.tan("
+					.. V.float_text(x)
+					.. ") has no answer: at 90 degrees, and every 180 from there, a slope is straight up, too steep for a number. Keep the angle away from them, like `Maths.tan(Maths.clamp(angle, -89, 89))`."
+			)
+		end
+		return t
+	end
+	return math.tan(math.rad(x))
+end
+
+local function within_one(tool: string, x: number)
+	if x < -1 or x > 1 or x ~= x then
+		stop(
+			"Maths."
+				.. tool
+				.. " takes a number from -1 to 1, and "
+				.. V.float_text(x)
+				.. " is outside that. Keep it within with Maths.clamp: `Maths."
+				.. tool
+				.. "(Maths.clamp(x, -1, 1))`."
+		)
+	end
+end
+
+function V.asin(x: number): number
+	within_one("asin", x)
+	return tidy_degrees(math.asin(x))
+end
+
+function V.acos(x: number): number
+	within_one("acos", x)
+	return tidy_degrees(math.acos(x))
+end
+
+function V.atan(x: number): number
+	return tidy_degrees(math.atan(x))
+end
+
+-- Maths.log(x), the natural logarithm, or Maths.log(x, base).
+function V.log(x: number, base: number?): number
+	if x <= 0 then
+		stop(
+			"Maths.log("
+				.. V.float_text(x)
+				.. ") has no answer: a logarithm is only for numbers above 0. Ask first: `is x > 0? then { … }`."
+		)
+	end
+	if base == nil then
+		return math.log(x)
+	end
+	if base <= 0 or base == 1 then
+		stop(
+			"Maths.log counts in a base above 0 other than 1, and the base given is "
+				.. V.float_text(base)
+				.. ". Give it a base like 10 or 2: `Maths.log(x, 10)`."
+		)
+	end
+	return math.log(x, base)
+end
+
+function V.exp(x: number): number
+	local result = math.exp(x)
+	if result == math.huge then
+		stop(
+			"Maths.exp("
+				.. V.float_text(x)
+				.. ") is too big to be a number. Keep the number below about 709, like with `Maths.min(x, 700)`."
+		)
+	end
+	return result
+end
+
+local function step_above_zero(step: number)
+	if step <= 0 or step ~= step then
+		stop(
+			"Maths.snap rounds to the nearest step, and a step of "
+				.. V.float_text(step)
+				.. " can't be stepped along. Give it a step above 0, like `Maths.snap(x, 0.5)`."
+		)
+	end
+end
+
+-- Maths.snap(x, step): `x` rounded to the nearest whole number of steps.
+function V.snap(x: number, step: number): number
+	step_above_zero(step)
+	return math.round(x / step) * step + 0
+end
+
+function V.vsnap(v, step: number, name: string?)
+	if has_hole(v) then
+		missing(v, name, "{} can't be snapped")
+	end
+	step_above_zero(step)
+	local x, y = math.round(v.x / step) * step + 0, math.round(v.y / step) * step + 0
+	if v.z ~= nil then
+		return setmetatable({ x = x, y = y, z = math.round(v.z / step) * step + 0 }, vector3_meta)
+	end
+	return setmetatable({ x = x, y = y }, vector2_meta)
+end
+
+---------------------------------------------------------------------------------------------
+-- More rotation tools (0.38). A rotation keeps its degrees, and its quaternion (`qw`, `qx`,
+-- `qy`, `qz`) for turning one turn by another. Turning a direction uses the rotation's grid of
+-- nine numbers (the directions right, up and forward it turns to), worked out from its degrees
+-- the first time it's needed and kept in it, so each turn after is nine multiplications.
+
+-- A rotation from a quaternion of length 1, kept as it is. Its degrees (z, then x, then y, as
+-- V.rot makes them) are worked out the first time they're read, so turns put together one after
+-- another (`r * step` every frame) cost only the putting together.
+@native function V.rot_q(w: number, x: number, y: number, z: number)
+	return setmetatable({ qw = w, qx = x, qy = y, qz = z }, rotation_meta)
+end
+
+-- The degrees of a rotation made by V.rot_q, worked out from its quaternion and kept in it.
+local function degrees_of(r)
+	local w, x, y, z = r.qw, r.qx, r.qy, r.qz
+	local m12 = 2 * (y * z - w * x)
+	local pitch, yaw, roll
+	if math.abs(m12) < 0.9999999 then
+		pitch = math.asin(-m12)
+		yaw = math.atan2(2 * (x * z + w * y), 1 - 2 * (x * x + y * y))
+		roll = math.atan2(2 * (x * y + w * z), 1 - 2 * (x * x + z * z))
+	else
+		pitch = math.asin(math.clamp(-m12, -1, 1))
+		yaw = math.atan2(-2 * (x * z - w * y), 1 - 2 * (y * y + z * z))
+		roll = 0
+	end
+	rawset(r, "x", tidy_degrees(pitch))
+	rawset(r, "y", tidy_degrees(yaw))
+	rawset(r, "z", tidy_degrees(roll))
+end
+
+rotation_meta.__index = function(r, part)
+	if (part == "x" or part == "y" or part == "z") and rawget(r, "qw") ~= nil then
+		degrees_of(r)
+		return rawget(r, part)
+	end
+	return nil
+end
+
+-- The nine numbers that turn a direction: where right, up and forward go. Worked out once,
+-- from the degrees with V.sin and V.cos, which are exact at every quarter turn, so turning by
+-- [0, 90, 0] gives whole numbers, as `forward()` does.
+local function turning_grid(r)
+	local cx, sx = V.cos(r.x), V.sin(r.x)
+	local cy, sy = V.cos(r.y), V.sin(r.y)
+	local cz, sz = V.cos(r.z), V.sin(r.z)
+	-- Right ([1, 0, 0] turned), up ([0, 1, 0] turned) and forward ([0, 0, 1] turned).
+	r.rx, r.ry, r.rz = cz * cy + sz * sx * sy, sz * cx, -cz * sy + sz * sx * cy
+	r.ux, r.uy, r.uz = -sz * cy + cz * sx * sy, cz * cx, sz * sy + cz * sx * cy
+	r.fx, r.fy, r.fz = cx * sy, -sx, cx * cy
+end
+
+function V.right(r)
+	if r.rx == nil then
+		turning_grid(r)
+	end
+	return setmetatable({ x = r.rx + 0, y = r.ry + 0, z = r.rz + 0 }, vector3_meta)
+end
+
+function V.up(r)
+	if r.rx == nil then
+		turning_grid(r)
+	end
+	return setmetatable({ x = r.ux + 0, y = r.uy + 0, z = r.uz + 0 }, vector3_meta)
+end
+
+-- `facing * v`: the direction `v` turned by the rotation.
+@native function V.turn(r, v, name: string?)
+	local x, y, z = v.x, v.y, v.z
+	if x == nil or y == nil or z == nil then
+		missing(v, name, "{} can't be turned")
+	end
+	local rx = r.rx
+	if rx == nil then
+		turning_grid(r)
+		rx = r.rx
+	end
+	return setmetatable({
+		x = rx * x + r.ux * y + r.fx * z,
+		y = r.ry * x + r.uy * y + r.fy * z,
+		z = r.rz * x + r.uz * y + r.fz * z,
+	}, vector3_meta)
+end
+
+-- `a * b`: turned by `a`, then by `b`.
+@native function V.rot_then(a, b)
+	local aw, ax, ay, az = a.qw, a.qx, a.qy, a.qz
+	local bw, bx, by, bz = b.qw, b.qx, b.qy, b.qz
+	return V.rot_q(
+		bw * aw - bx * ax - by * ay - bz * az,
+		bw * ax + bx * aw + by * az - bz * ay,
+		bw * ay - bx * az + by * aw + bz * ax,
+		bw * az + bx * ay - by * ax + bz * aw
+	)
+end
+
+-- `facing.inverse()`: the turn that undoes it.
+function V.rot_inverse(r)
+	return V.rot_q(r.qw, -r.qx, -r.qy, -r.qz)
+end
+
+-- `a.angleTo(b)`: how far apart two rotations are, in degrees, the short way round (0 to 180).
+function V.rot_angle(a, b): number
+	local d = math.abs(a.qw * b.qw + a.qx * b.qx + a.qy * b.qy + a.qz * b.qz)
+	if d >= 1 then
+		return 0
+	end
+	return tidy_degrees(2 * math.acos(d))
+end
+
+-- `a.lerp(b, t)`: a rotation between, the short way round, as a tween of a rotation slides.
+function V.rot_lerp(a, b, t: number)
+	return V.rot_between(a, b, t)
+end
+
+-- `a.rotateTowards(b, step)`: turned towards `b` the short way, by at most `step` degrees.
+function V.rot_move(a, b, step: number)
+	local angle = V.rot_angle(a, b)
+	if angle <= step or angle == 0 then
+		return b
+	end
+	if step <= 0 then
+		return a
+	end
+	return V.rot_between(a, b, step / angle)
+end
+
+-- Rotation.around(axis, degrees): a turn of `degrees` about `axis`, the way a screw turns into
+-- the way the axis points. An axis of length 0 points nowhere: no turn.
+function V.rot_around(axis, degrees: number, name: string?)
+	if has_hole(axis) then
+		missing(axis, name, "Rotation.around can't turn around {}")
+	end
+	local x, y, z = axis.x, axis.y, axis.z
+	local length = math.sqrt(x * x + y * y + z * z)
+	if length == 0 then
+		return V.rot(0, 0, 0)
+	end
+	local s = V.sin(degrees / 2) / length
+	return V.rot_q(V.cos(degrees / 2), x * s, y * s, z * s)
+end
+
+-- Rotation.between(from, to): the shortest turn that takes direction `from` to direction `to`.
+-- Either of length 0: no turn. Opposite ways: half a turn about up, or about right when they
+-- point straight up and down.
+function V.rot_from_to(from, to, na: string?, nb: string?)
+	if has_hole(from) then
+		missing(from, na, "Rotation.between can't turn from {}")
+	end
+	if has_hole(to) then
+		missing(to, nb, "Rotation.between can't turn to {}")
+	end
+	local fl, tl = V.v3length(from), V.v3length(to)
+	if fl == 0 or tl == 0 then
+		return V.rot(0, 0, 0)
+	end
+	local fx, fy, fz = from.x / fl, from.y / fl, from.z / fl
+	local tx, ty, tz = to.x / tl, to.y / tl, to.z / tl
+	local d = fx * tx + fy * ty + fz * tz
+	if d > 1 - 1e-12 then
+		return V.rot(0, 0, 0)
+	end
+	if d < -1 + 1e-12 then
+		-- Half a turn about an axis at right angles to `from`: up, as near as it can be (up with
+		-- the part along `from` taken away), or right when `from` points straight up or down.
+		local ax, ay, az = -fy * fx, 1 - fy * fy, -fy * fz
+		if ax * ax + ay * ay + az * az < 1e-12 then
+			ax, ay, az = 1 - fx * fx, -fx * fy, -fx * fz
+		end
+		local l = math.sqrt(ax * ax + ay * ay + az * az)
+		return V.rot_q(0, ax / l, ay / l, az / l)
+	end
+	local w, x, y, z = 1 + d, fy * tz - fz * ty, fz * tx - fx * tz, fx * ty - fy * tx
+	local l = math.sqrt(w * w + x * x + y * y + z * z)
+	return V.rot_q(w / l, x / l, y / l, z / l)
+end
+
+-- Rotation.lookAt(from, to, up): facing from `from` towards `to`, rolled so its own up is as
+-- near `up` as it can be. An up of length 0, or along the way it faces, says nothing about
+-- roll: it faces as Rotation.lookAt(from, to) does.
+function V.look_at_up(from, to, up, na: string?, nb: string?, nc: string?)
+	if has_hole(up) then
+		missing(up, nc, "Rotation.lookAt can't keep {} up")
+	end
+	local face = V.look_at(from, to, na, nb)
+	local d = V.vsub(to, from)
+	local dl = V.v3length(d)
+	if dl == 0 then
+		return face
+	end
+	local fx, fy, fz = d.x / dl, d.y / dl, d.z / dl
+	-- Right is up crossed with forward, and the rotation's own up is forward crossed with right.
+	local rx, ry, rz = up.y * fz - up.z * fy, up.z * fx - up.x * fz, up.x * fy - up.y * fx
+	local rl = math.sqrt(rx * rx + ry * ry + rz * rz)
+	if rl < 1e-9 * math.max(1, V.v3length(up)) then
+		return face
+	end
+	rx, ry, rz = rx / rl, ry / rl, rz / rl
+	local ux, uy, uz = fy * rz - fz * ry, fz * rx - fx * rz, fx * ry - fy * rx
+	-- The quaternion of the grid whose columns are right, up and forward.
+	local m00, m01, m02 = rx, ux, fx
+	local m10, m11, m12 = ry, uy, fy
+	local m20, m21, m22 = rz, uz, fz
+	local trace = m00 + m11 + m22
+	local w, x, y, z
+	if trace > 0 then
+		local s = 0.5 / math.sqrt(trace + 1)
+		w, x, y, z = 0.25 / s, (m21 - m12) * s, (m02 - m20) * s, (m10 - m01) * s
+	elseif m00 > m11 and m00 > m22 then
+		local s = 2 * math.sqrt(1 + m00 - m11 - m22)
+		w, x, y, z = (m21 - m12) / s, 0.25 * s, (m01 + m10) / s, (m02 + m20) / s
+	elseif m11 > m22 then
+		local s = 2 * math.sqrt(1 + m11 - m00 - m22)
+		w, x, y, z = (m02 - m20) / s, (m01 + m10) / s, 0.25 * s, (m12 + m21) / s
+	else
+		local s = 2 * math.sqrt(1 + m22 - m00 - m11)
+		w, x, y, z = (m10 - m01) / s, (m02 + m20) / s, (m12 + m21) / s, 0.25 * s
+	end
+	local l = math.sqrt(w * w + x * x + y * y + z * z)
+	return V.rot_q(w / l, x / l, y / l, z / l)
+end

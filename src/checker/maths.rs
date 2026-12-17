@@ -14,7 +14,8 @@ fn library_holds(lib: &str) -> &'static str {
         "Maths" => {
             "`sqrt`, `pow`, `abs`, `sign`, `min`, `max`, `clamp`, `lerp`, `inverseLerp`, `remap`, \
              `moveTowards`, `wrap`, `smoothStep`, `deltaAngle`, `moveTowardsAngle`, `lerpAngle`, \
-             `bezier`, `sin`, `cos`, `atan2`, `noise` and `pi`"
+             `bezier`, `snap`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `log`, \
+             `exp`, `noise`, `pi` and `infinity`"
         }
         "Random" => {
             "`int`, `float`, `range`, `chance`, `pick`, `weighted`, `direction`, `insideCircle`, \
@@ -27,7 +28,7 @@ fn library_holds(lib: &str) -> &'static str {
             "the ways to slide, each a tool too: `Linear`, `In`, `Out`, `InOut`, `Bounce`, \
              `Elastic` and `Back`"
         }
-        "Rotation" => "`lookAt`",
+        "Rotation" => "`lookAt`, `around` and `between`",
         "Grid" => "`filled`",
         _ => "no ready-made values: write the one you need, like `[0, 1]`",
     }
@@ -116,6 +117,13 @@ impl Checker<'_> {
             Type::Vector2 => &["x", "y"],
             Type::Vector3 => &["x", "y", "z"],
             Type::Colour => &["r", "g", "b", "a"],
+            Type::Rotation if crate::words::TOOLS.contains(&name) => {
+                self.mistakes.add(
+                    name_pos,
+                    format!("`{name}` is a tool, used with brackets: `{s}.{name}()`."),
+                );
+                return Some((Type::Unknown, false));
+            }
             Type::Rotation => {
                 self.mistakes.add(
                     name_pos,
@@ -222,9 +230,13 @@ impl Checker<'_> {
         // The values each tool takes (`V` for a vector of the same size, `N` for a number),
         // and what it gives back (`V` for a vector of the same size).
         let (takes, gives): (&str, Type) = match name {
-            "length" => ("", Type::Float),
+            "length" | "lengthSquared" => ("", Type::Float),
             "normalized" => ("", ty.clone()),
-            "distanceTo" | "dot" | "angleTo" => ("V", Type::Float),
+            "distanceTo" | "distanceSquared" | "dot" | "angleTo" => ("V", Type::Float),
+            "limitLength" => ("N", ty.clone()),
+            "planeProjection" => ("V", ty.clone()),
+            "signedAngleTo" if ty == Type::Vector3 => ("VV", Type::Float),
+            "signedAngleTo" => ("V", Type::Float),
             "cross" if ty == Type::Vector3 => ("V", Type::Vector3),
             "lerp" | "moveTowards" => ("VN", ty.clone()),
             "reflect" => ("V", ty.clone()),
@@ -237,9 +249,9 @@ impl Checker<'_> {
                 let message = if name == "rotated" {
                     format!(
                         "`.rotated()` turns a `Vector2` by some degrees, and `{s}` is a \
-                         `Vector3`, which can turn about three ways. To face a `Vector3` along a \
-                         turn, use a `Rotation`: `Rotation turn: [0, 90, 0];` then \
-                         `turn.forward()`."
+                         `Vector3`, which can turn about three ways. A `Rotation` turns a \
+                         `Vector3` with `*`: `Rotation.around(Vector3.up, 90) * {s}`, or \
+                         `facing * {s}` with a rotation you have."
                     )
                 } else {
                     format!(
@@ -265,14 +277,35 @@ impl Checker<'_> {
                 for arg in args.iter_mut() {
                     self.expr(arg, None);
                 }
+                let other = match name {
+                    "flattened" | "flatten" | "projectOnPlane" | "slide" => Some(format!(
+                        "To lay it flat, write `{s}.planeProjection([0, 1, 0])`: on the ground, \
+                         or on any surface facing the direction given."
+                    )),
+                    "distanceSquaredTo" | "sqrDistance" | "distanceToSquared" => Some(format!(
+                        "The distance squared is `{s}.distanceSquared(other)`."
+                    )),
+                    "sqrMagnitude" | "lengthSq" | "magnitudeSquared" => {
+                        Some(format!("The length squared is `{s}.lengthSquared()`."))
+                    }
+                    "clampLength" | "clampMagnitude" | "limit" => Some(format!(
+                        "To keep it no longer than a length, write `{s}.limitLength(5)`."
+                    )),
+                    "magnitude" | "size" | "len" => Some(format!("Its length is `{s}.length()`.")),
+                    _ => None,
+                };
                 let message = if ["x", "y", "z"].contains(&name) {
                     format!("A vector's parts are read without brackets: `{s}.{name}`.")
+                } else if let Some(other) = other {
+                    format!("Cas has no tool called `.{name}()` for vectors. {other}")
                 } else {
                     format!(
                         "Cas has no tool called `.{name}()` for vectors. Their tools: \
-                         `length`, `normalized`, `distanceTo`, `dot`, `cross`, `lerp`, \
-                         `moveTowards`, `angleTo`, `reflect`, and for a `Vector2`, `rotated` \
-                         and `perpendicular`; their parts are `x`, `y` and `z`."
+                         `length`, `lengthSquared`, `normalized`, `distanceTo`, \
+                         `distanceSquared`, `dot`, `cross`, `lerp`, `moveTowards`, `angleTo`, \
+                         `signedAngleTo`, `reflect`, `limitLength`, `planeProjection`, and for a \
+                         `Vector2`, `rotated` and `perpendicular`; their parts are `x`, `y` and \
+                         `z`."
                     )
                 };
                 self.mistakes.add(pos, message);
@@ -284,6 +317,11 @@ impl Checker<'_> {
             "moveTowards" => format!("`{s}.moveTowards(target, 2)`"),
             "rotated" => format!("`{s}.rotated(90)`"),
             "reflect" => format!("`{s}.reflect(normal)`"),
+            "limitLength" => format!("`{s}.limitLength(5)`"),
+            "planeProjection" => format!("`{s}.planeProjection([0, 1, 0])`"),
+            "signedAngleTo" if ty == Type::Vector3 => {
+                format!("`{s}.signedAngleTo(other, Vector3.up)`")
+            }
             _ if takes.is_empty() => format!("`{s}.{name}()`"),
             _ => format!("`{s}.{name}(other)`"),
         };
@@ -342,10 +380,32 @@ impl Checker<'_> {
         pos: Pos,
     ) -> (Type, bool) {
         let s = shown(of);
-        if of.ty == Type::Rotation && name == "forward" {
-            let example = format!("`{s}.forward()`");
-            self.tool_values(".forward", "", &Type::Rotation, args, pos, &example);
-            return (Type::Vector3, false);
+        if of.ty == Type::Rotation {
+            // What each tool takes (`V` another rotation, `3` a `Vector3`, `N` a number), what
+            // it gives, and how it's written, for mistakes.
+            let shape: Option<(&str, Type, String)> = match name {
+                "forward" | "right" | "up" => Some(("", Type::Vector3, format!("`{s}.{name}()`"))),
+                "lerp" => Some(("VN", Type::Rotation, format!("`{s}.lerp(other, 0.5)`"))),
+                "rotateTowards" => Some((
+                    "VN",
+                    Type::Rotation,
+                    format!("`{s}.rotateTowards(target, 90 * delta)`"),
+                )),
+                "angleTo" => Some(("V", Type::Float, format!("`{s}.angleTo(other)`"))),
+                "inverse" => Some(("", Type::Rotation, format!("`{s}.inverse()`"))),
+                _ => None,
+            };
+            if let Some((takes, gives, example)) = shape {
+                self.tool_values(
+                    &format!(".{name}"),
+                    takes,
+                    &Type::Rotation,
+                    args,
+                    pos,
+                    &example,
+                );
+                return (gives, false);
+            }
         }
         if of.ty == Type::Colour && (name == "lerp" || name == "withAlpha") {
             let (takes, example) = if name == "lerp" {
@@ -366,10 +426,27 @@ impl Checker<'_> {
         for arg in args.iter_mut() {
             self.expr(arg, None);
         }
-        let message = if of.ty == Type::Rotation {
+        let message = if of.ty == Type::Rotation && matches!(name, "turn" | "rotate") {
             format!(
-                "Cas has no tool called `.{name}()` for rotations. A rotation has \
-                 `.forward()`, the direction it faces: `{s}.forward()`."
+                "A rotation turns a direction with `*`, the rotation first: `{s} * direction`, \
+                 as in `{s} * Vector3.forward`."
+            )
+        } else if of.ty == Type::Rotation && matches!(name, "then" | "combine" | "multiply") {
+            format!(
+                "One turn after another is written with `*`: `{s} * spin` is turned by `{s}`, \
+                 then by `spin`."
+            )
+        } else if of.ty == Type::Rotation && name == "moveTowards" {
+            format!(
+                "A rotation turns towards another with `rotateTowards`: \
+                 `{s}.rotateTowards(target, 90 * delta)` turns at most 90 degrees a second."
+            )
+        } else if of.ty == Type::Rotation {
+            format!(
+                "Cas has no tool called `.{name}()` for rotations. A rotation has `forward`, \
+                 `right` and `up` (the directions it turns those to), `lerp`, `rotateTowards`, \
+                 `angleTo` and `inverse`; one turn after another is `tilt * spin`, and a \
+                 direction turned is `{s} * direction`: `{s}.forward()`."
             )
         } else {
             format!(
@@ -450,12 +527,15 @@ impl Checker<'_> {
         let maths = |takes: &'static str, whole_if_all_int: bool, gives: Type| {
             (takes, whole_if_all_int, gives)
         };
+        if (lib, name) == ("Maths", "snap") {
+            return self.numbers_or_vectors(name, args, pos);
+        }
         let shape = match (lib, name) {
             ("Maths", "sqrt") => Some(maths("N", false, Type::Float)),
             ("Maths", "pow") => Some(maths("NN", true, Type::Float)),
+            ("Maths", "min" | "max") => Some(maths("NN", true, Type::Float)),
             ("Maths", "abs") => Some(maths("N", true, Type::Float)),
             ("Maths", "sign") => Some(maths("N", false, Type::Int)),
-            ("Maths", "min" | "max") => Some(maths("NN", true, Type::Float)),
             ("Maths", "clamp") => Some(maths("NNN", true, Type::Float)),
             ("Maths", "lerp") => Some(maths("NNN", false, Type::Float)),
             ("Maths", "inverseLerp") => Some(maths("NNN", false, Type::Float)),
@@ -483,7 +563,15 @@ impl Checker<'_> {
             ("Random", "float") => Some(maths("", false, Type::Float)),
             ("Random", "chance") => Some(maths("N", false, Type::Bool)),
             ("Random", "direction") => Some(maths("", false, Type::Vector3)),
+            ("Rotation", "lookAt") if args.len() == 3 => Some(maths("333", false, Type::Rotation)),
             ("Rotation", "lookAt") => Some(maths("33", false, Type::Rotation)),
+            ("Rotation", "around") => Some(maths("3N", false, Type::Rotation)),
+            ("Rotation", "between") => Some(maths("33", false, Type::Rotation)),
+            ("Maths", "tan" | "asin" | "acos" | "atan" | "exp") => {
+                Some(maths("N", false, Type::Float))
+            }
+            ("Maths", "log") if args.len() == 2 => Some(maths("NN", false, Type::Float)),
+            ("Maths", "log") => Some(maths("N", false, Type::Float)),
             _ => None,
         };
         if let Some((takes, whole_if_all_int, gives)) = shape {
@@ -637,7 +725,7 @@ impl Checker<'_> {
         name_pos: Pos,
     ) -> (Type, bool) {
         let ty = match (lib, name) {
-            ("Maths", "pi") => Type::Float,
+            ("Maths", "pi" | "infinity") => Type::Float,
             ("Vector3", _) if is_library_value(lib, name) => Type::Vector3,
             ("Vector2", _) if is_library_value(lib, name) => Type::Vector2,
             ("Ease", _) if crate::parser::EASES.contains(&name) => {
@@ -780,6 +868,15 @@ fn library_example(lib: &str, name: &str) -> String {
         ("Random", "direction") => "Random.direction()",
         ("Random", "seed") => "Random.seed(42)",
         ("Rotation", "lookAt") => "Rotation.lookAt(at, target)",
+        ("Rotation", "around") => "Rotation.around(Vector3.up, 90)",
+        ("Rotation", "between") => "Rotation.between(Vector3.forward, heading)",
+        ("Maths", "tan") => "Maths.tan(45)",
+        ("Maths", "asin") => "Maths.asin(0.5)",
+        ("Maths", "acos") => "Maths.acos(0.5)",
+        ("Maths", "atan") => "Maths.atan(1)",
+        ("Maths", "log") => "Maths.log(x)",
+        ("Maths", "exp") => "Maths.exp(x)",
+        ("Maths", "snap") => "Maths.snap(x, 0.5)",
         ("Grid", "filled") => "Grid.filled(20, 10, 0)",
         ("Maths", "smoothStep") => "Maths.smoothStep(0, 10, x)",
         ("Maths", "deltaAngle") => "Maths.deltaAngle(facing, target)",
@@ -800,7 +897,7 @@ fn library_example(lib: &str, name: &str) -> String {
 pub(super) fn is_library_value(lib: &str, name: &str) -> bool {
     matches!(
         (lib, name),
-        ("Maths", "pi")
+        ("Maths", "pi" | "infinity")
             | (
                 "Vector3",
                 "up" | "down" | "left" | "right" | "forward" | "back"
@@ -880,5 +977,141 @@ impl Checker<'_> {
             self.fit(&want, arg, "The value in `Maths.bezier()`");
         }
         (gives, false)
+    }
+}
+
+impl Checker<'_> {
+    /// `Maths.snap(x, step)`: a number, or a vector, each part on its own, rounded to the
+    /// nearest step, which is a number. Between two `int`s, an `int`.
+    fn numbers_or_vectors(&mut self, name: &str, args: &mut [Expr], pos: Pos) -> (Type, bool) {
+        let example = "`Maths.snap(x, 0.5)`, or for a vector, `Maths.snap(at, 0.5)`";
+        let call = format!("Maths.{name}");
+        if args.len() != 2 {
+            self.mistakes
+                .add(pos, format!("`{call}()` takes two values: {example}."));
+            for arg in args.iter_mut() {
+                self.expr(arg, None);
+            }
+            return (Type::Unknown, false);
+        }
+        self.expr(&mut args[0], None);
+        self.not_a_range(&args[0]);
+        let first = args[0].ty.clone();
+        if !first.is_vector() && !matches!(first, Type::Int | Type::Float | Type::Unknown) {
+            self.mistakes.add(
+                args[0].pos,
+                format!(
+                    "`{call}()` works on numbers and vectors, and `{}` is {}: {example}.",
+                    shown(&args[0]),
+                    first.plain()
+                ),
+            );
+            self.expr(&mut args[1], None);
+            return (Type::Unknown, false);
+        }
+        if !first.is_vector() {
+            self.fit(
+                &Type::Float,
+                &mut args[0],
+                &format!("The value in `{call}()`"),
+            );
+        }
+        self.expr(&mut args[1], Some(Type::Float));
+        self.not_a_range(&args[1]);
+        if args[1].ty.is_vector() {
+            self.mistakes.add(
+                args[1].pos,
+                format!(
+                    "`{call}()` rounds to a step that's a number, and `{}` is {}: the same step \
+                     goes for every part of a vector, as in {example}.",
+                    shown(&args[1]),
+                    args[1].ty.plain()
+                ),
+            );
+            return (Type::Unknown, false);
+        }
+        if !matches!(args[1].ty, Type::Int | Type::Float) {
+            self.fit(
+                &Type::Float,
+                &mut args[1],
+                &format!("The value in `{call}()`"),
+            );
+        }
+        if first.is_vector() {
+            return (first, false);
+        }
+        if args[0].ty == Type::Int && args[1].ty == Type::Int {
+            return (Type::Int, false);
+        }
+        (Type::Float, false)
+    }
+}
+
+impl Checker<'_> {
+    /// `tilt * spin`, one turn after another (turned by `tilt`, then by `spin`), and
+    /// `facing * v`, a `Vector3` turned (0.38). Any other sign or value with a rotation is a
+    /// mistake showing what's meant.
+    pub(super) fn rotation_maths(&mut self, sign: &str, left: &Expr, right: &Expr) -> (Type, bool) {
+        let (l, r) = (shown(left), shown(right));
+        let message =
+            match (&left.ty, &right.ty) {
+                (Type::Rotation, Type::Array(_)) if matches!(right.kind, ExprKind::List(_)) => {
+                    let r = match &right.kind {
+                        ExprKind::List(items) => {
+                            let parts: Vec<String> =
+                                items.iter().map(|i| shown(&i.value)).collect();
+                            format!("[{}]", parts.join(", "))
+                        }
+                        _ => r,
+                    };
+                    format!(
+                        "`{l} * {r}` could turn a direction or add a turn, and `{r}` doesn't say \
+                         which. Put it in a variable first: `Vector3 ahead: {r};` then \
+                         `{l} * ahead`, or `Rotation turn: {r};` then `{l} * turn`."
+                    )
+                }
+                (Type::Rotation, Type::Rotation) if sign == "*" => return (Type::Rotation, false),
+                (Type::Rotation, Type::Vector3) if sign == "*" => return (Type::Vector3, false),
+                (Type::Unknown, _) | (_, Type::Unknown) => return (Type::Unknown, false),
+                (Type::Rotation, Type::Rotation) => format!(
+                    "Rotations are put together with `*`, one turn after another: `{l} * {r}` is \
+                 turned by `{l}`, then by `{r}`. To undo a turn, use `{r}.inverse()`: \
+                 `{l} * {r}.inverse()`."
+                ),
+                (Type::Vector3, Type::Rotation) if sign == "*" => {
+                    format!("A rotation turns a direction when it's written first: `{r} * {l}`.")
+                }
+                (Type::Vector2, _) | (_, Type::Vector2) => {
+                    let v = if left.ty == Type::Vector2 { &l } else { &r };
+                    format!(
+                    "A `Rotation` turns `Vector3`s, and `{v}` is a `Vector2`, which turns with \
+                     `.rotated(degrees)`: `{v}.rotated(90)`."
+                )
+                }
+                (Type::Rotation, Type::Int | Type::Float)
+                | (Type::Int | Type::Float, Type::Rotation) => {
+                    let rot = if left.ty == Type::Rotation { &l } else { &r };
+                    format!(
+                    "A rotation can't be {} by a number. To turn part of the way, slide towards \
+                     it from no turn: `Rotation none: [0, 0, 0];` then `none.lerp({rot}, 0.5)` \
+                     turns half as far.",
+                    if sign == "*" { "multiplied" } else { "used with a number in maths" }
+                )
+                }
+                (a, b) => {
+                    let (other, ty) = if *a == Type::Rotation {
+                        (&r, b)
+                    } else {
+                        (&l, a)
+                    };
+                    format!(
+                    "A rotation goes with `*` only: `tilt * spin` (one turn after another) and \
+                     `facing * direction` (a `Vector3` turned), and `{other}` is {}.",
+                    ty.plain()
+                )
+                }
+            };
+        self.mistakes.add(left.pos, message);
+        (Type::Unknown, false)
     }
 }

@@ -1,4 +1,4 @@
-tool_mistakes.cas, line 3: Cas has no tool called `.shout()` for text. Its tools: `count`, `upper`, `lower`, `contains`, `split`, `trim`, `int` and `float`.
+tool_mistakes.cas, line 3: Cas has no tool called `.shout()` for text. Its tools: `count`, `upper`, `lower`, `contains`, `startsWith`, `endsWith`, `indexOf`, `slice`, `replace`, `replaceAll`, `repeat`, `split`, `trim`, `int` and `float`.
 tool_mistakes.cas, line 4: `.upper()` works on text, and `speed` is a `float`. Put it in text first: `"{speed}".upper()`.
 tool_mistakes.cas, line 5: `.round()` works on an `int` or a `float`, and `name` is text. Read it as a number first: `name.int().round()`.
 tool_mistakes.cas, line 6: `.padded()` works on an `int`, and `speed` is a `float`. Round it first: `speed.round().padded( … )`.

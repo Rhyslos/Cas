@@ -517,6 +517,22 @@ impl Writer {
             "int" => format!("V.read_int({v})"),
             "float" => format!("V.read_float({v})"),
             "split" => format!("V.split({v}, {})", arg(self, 0)),
+            "replace" => format!("V.replace({v}, {}, {})", arg(self, 0), arg(self, 1)),
+            "replaceAll" => format!("V.replace_all({v}, {}, {})", arg(self, 0), arg(self, 1)),
+            "startsWith" => format!("V.starts_with({v}, {})", arg(self, 0)),
+            "endsWith" => format!("V.ends_with({v}, {})", arg(self, 0)),
+            "indexOf" => format!("V.index_of({v}, {})", arg(self, 0)),
+            "slice" => format!(
+                "V.text_slice({v}, {}, {}, {})",
+                arg(self, 0),
+                arg(self, 1),
+                luau_text(&shown(of))
+            ),
+            "repeat" => format!(
+                "V.repeat_text({v}, {}, {})",
+                arg(self, 0),
+                luau_text(&shown(of))
+            ),
             _ => unreachable!("the checker lets only known tools through"),
         }
     }
@@ -615,6 +631,21 @@ impl Writer {
                 let a = self.joined_text(left);
                 let b = self.joined_text(right);
                 format!("({a} .. {b})")
+            }
+            "*" if left.ty == Type::Rotation => {
+                let a = self.checked(
+                    left,
+                    &format!("{l} is nothing, so it can't be used with *."),
+                );
+                let b = self.checked(
+                    right,
+                    &format!("{r} is nothing, so it can't be used with *."),
+                );
+                if right.ty == Type::Rotation {
+                    format!("V.rot_then({a}, {b})")
+                } else {
+                    format!("V.turn({a}, {b}, {})", luau_text(&r))
+                }
             }
             _ if e.ty.is_vector() => self.vector_maths(&e.ty, sign, left, right),
             _ => {

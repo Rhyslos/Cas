@@ -10,7 +10,7 @@ array_mistakes.cas, line 11: `.add()` changes `scores` and gives nothing back, s
 array_mistakes.cas, line 12: `scores.sort()` gives back a new list, but doesn't change `scores`. To keep it, put it in a variable: `Array(int) sorted: scores.sort();`, or give it back to `scores`: `scores: scores.sort();`.
 array_mistakes.cas, line 13: This block is wanted as `method bool(int item)`, so it takes the same values: write `(int item) { … }`.
 array_mistakes.cas, line 14: What the block gives back is a `bool`, but `s + 1` is an `int`. Give it a `bool` instead, like `true`.
-array_mistakes.cas, line 15: Cas has no tool called `.flip()` for arrays. Their tools: `add`, `remove`, `count`, `has`, `get`, `clear`, `find`, `first`, `any`, `all`, `sort`, `sortBy`, `sum`, `min`, `max`, `last` and `shuffle`.
+array_mistakes.cas, line 15: Cas has no tool called `.flip()` for arrays. Their tools: `add`, `remove`, `count`, `has`, `get`, `clear`, `find`, `first`, `any`, `all`, `sort`, `sortBy`, `sum`, `min`, `max`, `last`, `shuffle`, `convert`, `reverse`, `keyOf`, `slice` and `join`.
 array_mistakes.cas, line 16: `.get()` takes a key, and a fallback if you like: `scores.get("pear")` or `scores.get("pear", …)`.
 array_mistakes.cas, line 17: `.sum()` adds up numbers, and `names` holds text. To count the items a rule says yes to, write `names.count(string x => …)`.
 array_mistakes.cas, line 19: `.sort()` goes from smallest to largest, or A to Z, so it works on numbers and text, and `stuff` holds values of any type. A plain `Array` could hold anything: use an `Array(int)`, `Array(float)` or `Array(string)` instead.

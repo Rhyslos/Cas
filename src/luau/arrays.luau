@@ -1480,3 +1480,216 @@ function V.same_held(a, b): boolean
 	return true
 end
 V.is_held = is_held
+
+---------------------------------------------------------------------------------------------
+-- More list tools (0.38). Like `find`, each gives a new list, positions from 0, and never
+-- changes the one it's used on. Those with a rule go through the array as a loop does (0.32):
+-- without copying it unless the rule changes it, and skipping items that are nothing.
+
+-- `units.convert(Unit u => u.at)`: each item turned into what the rule gives, in order. `of` is
+-- what the new list holds, as the translator knows it. What the rule gives may be nothing.
+@native function V.convert(t, rule, of: string)
+	local made = table.create(t.n or #t)
+	local n = 0
+	local w = V.walk(t)
+	local full, i = w.full, 0
+	while true do
+		i += 1
+		local k, v
+		if full then
+			k, v, i = V.walk_full(w, t, i)
+		else
+			v = (w.copy or t)[i]
+		end
+		if v == nil then
+			break
+		end
+		if present(v) then
+			n += 1
+			local x = rule(v)
+			if x == nil then
+				x = NONE
+			end
+			made[n] = x
+		end
+	end
+	V.walk_end(w)
+	return V.list(made, of)
+end
+
+-- `units.sum(Unit u => u.cost)`: what the rule gives for each item, added up. `kind` is "int"
+-- or "float", as the rule gives.
+function V.sum_by(t, rule, kind: string): number
+	local total = 0
+	local w = V.walk(t)
+	local full, i = w.full, 0
+	while true do
+		i += 1
+		local k, v
+		if full then
+			k, v, i = V.walk_full(w, t, i)
+		else
+			v = (w.copy or t)[i]
+		end
+		if v == nil then
+			break
+		end
+		if present(v) then
+			local n = rule(v)
+			if n == nil then
+				stop("The rule in .sum() gave nothing for an item, so it can't be added up. Give back a number for every item, like `u.cost ?? 0`.")
+			end
+			total += n
+		end
+	end
+	V.walk_end(w)
+	if kind == "int" then
+		return V.whole(total)
+	end
+	return total
+end
+
+-- `units.min(Unit u => u.at.distanceSquaredTo(here))`: the item the rule gives the smallest
+-- number for (`largest` for max), the first of them when several tie, or nothing when there's
+-- none.
+@native function V.best_by(t, rule, largest: boolean)
+	local best, best_n = nil, 0
+	local w = V.walk(t)
+	local full, i = w.full, 0
+	while true do
+		i += 1
+		local k, v
+		if full then
+			k, v, i = V.walk_full(w, t, i)
+		else
+			v = (w.copy or t)[i]
+		end
+		if v == nil then
+			break
+		end
+		if present(v) then
+			local n = rule(v)
+			if n == nil then
+				stop("The rule in ." .. (if largest then "max" else "min") .. "() gave nothing for an item, so it can't be compared. Give back a number for every item, like `u.cost ?? 0`.")
+			end
+			if best == nil or (if largest then n > best_n else n < best_n) then
+				best, best_n = v, n
+			end
+		end
+	end
+	V.walk_end(w)
+	return best
+end
+
+-- `list.reverse()`: every item, back to front. Items that are nothing stay, as nothing: this
+-- moves items, and never looks at them. `slice` keeps them too.
+function V.reverse(t)
+	local list = items(t)
+	local n = #list
+	for i = 1, n // 2 do
+		list[i], list[n + 1 - i] = list[n + 1 - i], list[i]
+	end
+	return new_list(t, list)
+end
+
+-- `list.slice(start, count)`: `count` items from position `start` (counted from 0, in the order
+-- added), as many as there are when it runs past the end. Items that are nothing stay.
+function V.list_slice(t, start: number, count: number, name: string)
+	if start < 0 or count < 0 then
+		local which = if start < 0 then "start" else "count"
+		local n = if start < 0 then start else count
+		stop(
+			name
+				.. ".slice("
+				.. V.int_text(start)
+				.. ", "
+				.. V.int_text(count)
+				.. ") has a "
+				.. which
+				.. " below 0 ("
+				.. V.int_text(n)
+				.. "). Positions are counted from 0 and counts are 0 or more: `"
+				.. name
+				.. ".slice(0, 3)` is the first three."
+		)
+	end
+	local list
+	if t.vs == nil then
+		list = table.create(math.max(0, math.min(count, #t - start)))
+		table.move(t, start + 1, math.min(start + count, #t), 1, list)
+	else
+		local all = items(t)
+		list = table.create(math.max(0, math.min(count, #all - start)))
+		table.move(all, start + 1, math.min(start + count, #all), 1, list)
+	end
+	return new_list(t, list)
+end
+
+-- `list.keyOf(value)`: the key of the first item, in the order added, that is `value`, as `==`
+-- compares; nothing when none is.
+function V.key_of(t, v)
+	local vs = t.vs
+	if vs == nil then
+		for i, item in t do
+			if V.equal(out(item), v) then
+				return i - 1
+			end
+		end
+		return nil
+	end
+	for _, k in t.ks do
+		if k ~= HOLE and V.equal(out(vs[k]), v) then
+			return k
+		end
+	end
+	return nil
+end
+
+-- The same for an array of ints, floats, text, bools, options or modules, compared as they are,
+-- like `has_plain`.
+function V.key_of_plain(t, v)
+	if v == nil or (type(v) == "table" and v.__gone == true) then
+		return V.key_of(t, v)
+	end
+	local vs = t.vs
+	if vs == nil then
+		for i = 1, #t do
+			if rawequal(t[i], v) then
+				return i - 1
+			end
+		end
+		return nil
+	end
+	for _, k in t.ks do
+		if k ~= HOLE and rawequal(vs[k], v) then
+			return k
+		end
+	end
+	return nil
+end
+
+-- `words.join(", ")`: every item as text, in the order added, with `between` between each two.
+-- Text is put in as it is, nothing as no text (as joining text does), and anything else as
+-- `print` shows it; `floats` says the items are floats, which show their point.
+function V.join_list(t, between: string, floats: boolean): string
+	local list, vs = now(t)
+	local parts = table.create(t.n or #t)
+	local n = 0
+	for _, v in list do
+		if vs then
+			if v == HOLE then
+				continue
+			end
+			v = vs[v]
+		end
+		n += 1
+		if type(v) == "string" then
+			parts[n] = v
+		elseif v == NONE or V.gone(v) then
+			parts[n] = ""
+		else
+			parts[n] = V.show_any(v, floats)
+		end
+	end
+	return table.concat(parts, between)
+end

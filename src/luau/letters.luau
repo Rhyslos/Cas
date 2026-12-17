@@ -465,3 +465,118 @@ do
 		end)
 	end
 end
+
+---------------------------------------------------------------------------------------------
+-- More text tools (0.38). Positions and counts are in letters, as `count()` counts them, not in
+-- the bytes text is kept in underneath: "blåbær".slice(2, 3) is "åbæ". Text is matched as it's
+-- written, never as a pattern.
+
+-- `text.replace("a", "b")`: the first "a" replaced with "b". Empty text to look for is found
+-- nowhere, and the text stays as it is.
+function V.replace(s: string, from: string, to: string): string
+	if from == "" then
+		return s
+	end
+	local i, j = string.find(s, from, 1, true)
+	if i == nil then
+		return s
+	end
+	return string.sub(s, 1, i - 1) .. to .. string.sub(s, j + 1)
+end
+
+-- `text.replaceAll("a", "b")`: every "a" replaced with "b", from the start, none overlapping.
+function V.replace_all(s: string, from: string, to: string): string
+	if from == "" then
+		return s
+	end
+	local i, j = string.find(s, from, 1, true)
+	if i == nil then
+		return s
+	end
+	local parts = {}
+	local start = 1
+	while i ~= nil do
+		parts[#parts + 1] = string.sub(s, start, i - 1)
+		start = j + 1
+		i, j = string.find(s, from, start, true)
+	end
+	parts[#parts + 1] = string.sub(s, start)
+	return table.concat(parts, to)
+end
+
+function V.starts_with(s: string, start: string): boolean
+	return string.sub(s, 1, #start) == start
+end
+
+function V.ends_with(s: string, ending: string): boolean
+	return ending == "" or string.sub(s, -#ending) == ending
+end
+
+-- `text.indexOf("x")`: how many letters come before the first "x", or nothing when there's
+-- none. Empty text is found at 0.
+function V.index_of(s: string, part: string): number?
+	local i = string.find(s, part, 1, true)
+	if i == nil then
+		return nil
+	end
+	return utf8.len(s, 1, i - 1) or (i - 1)
+end
+
+-- `text.slice(start, count)`: `count` letters from letter `start` (counted from 0), as many as
+-- there are when it runs past the end.
+function V.text_slice(s: string, start: number, count: number, name: string): string
+	if start < 0 or count < 0 then
+		local which = if start < 0 then "start" else "count"
+		local n = if start < 0 then start else count
+		stop(
+			name
+				.. ".slice("
+				.. V.int_text(start)
+				.. ", "
+				.. V.int_text(count)
+				.. ") has a "
+				.. which
+				.. " below 0 ("
+				.. V.int_text(n)
+				.. "). Letters are counted from 0 and counts are 0 or more: `"
+				.. name
+				.. ".slice(0, 3)` is the first three letters."
+		)
+	end
+	local from = utf8.offset(s, start + 1)
+	if from == nil or from > #s then
+		return ""
+	end
+	local to = utf8.offset(s, count + 1, from)
+	if to == nil then
+		return string.sub(s, from)
+	end
+	return string.sub(s, from, to - 1)
+end
+
+-- The longest text `repeat` makes: 100 million bytes.
+local MOST_REPEATED = 100000000
+
+function V.repeat_text(s: string, times: number, name: string): string
+	if times < 0 then
+		stop(
+			name
+				.. ".repeat("
+				.. V.int_text(times)
+				.. ") can't repeat text fewer than 0 times. Give it 0 or more: `"
+				.. name
+				.. ".repeat(3)`."
+		)
+	end
+	if #s * times > MOST_REPEATED then
+		stop(
+			name
+				.. ".repeat("
+				.. V.int_text(times)
+				.. ") would make text "
+				.. V.int_text(#s * times)
+				.. " bytes long, more than the most text can hold (100,000,000). Repeat it fewer times."
+		)
+	end
+	return string.rep(s, times)
+end

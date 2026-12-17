@@ -1,0 +1,70 @@
+-- List tools (0.38): convert, reverse, keyOf, part, and sum, min and max with a rule.
+module Unit {
+    string name: "";
+    Vector3 at: [0, 0, 0];
+    int cost: 1;
+    Unit target: nothing;
+}
+
+Unit ann: new Unit { name: "Ann", at: [5, 0, 0], cost: 3 };
+Unit bo: new Unit { name: "Bo", at: [1, 0, 2], cost: 7 };
+Unit cy: new Unit { name: "Cy", at: [-4, 0, 1], cost: 2 };
+Array(Unit) units: [ann, bo, cy];
+
+-- Each item turned into something else: what other languages call map.
+Array(Vector3) spots: units.convert(Unit u => u.at);
+print(spots);
+print(units.convert(Unit u => u.name), units.convert(Unit u => u.cost * 10), units.convert(Unit u => u.target));
+Array(float) costs: units.convert(Unit u => u.cost);
+print(costs);
+print(units.convert(Unit u => u.name.upper()).join(", "));
+
+-- Added up, and the item a rule gives the smallest or largest number for.
+Vector3 here: [0, 0, 0];
+print(units.sum(Unit u => u.cost), units.sum(Unit u => u.at.x), units.sum(Unit u => 0.5));
+Unit nearest: units.min(Unit u => u.at.distanceSquared(here));
+Unit richest: units.max(Unit u => u.cost);
+print(nearest.name, richest.name, units.min(Unit u => 1).name, units.max(Unit u => 1).name);
+
+-- Back to front, a piece, and where a value is.
+print(units.reverse().convert(Unit u => u.name), units.slice(1, 2).convert(Unit u => u.name), units.slice(2, 9).count(), units.slice(3, 1).count());
+print(units.keyOf(bo), units.keyOf(nothing));
+destroy bo;
+print(units.convert(Unit u => u.name), units.keyOf(cy), units.reverse().count());
+
+-- Never changing the list they're used on.
+Array(int) scores: [40, 10, 30, 20];
+Array(int) flipped: scores.reverse();
+flipped[0]: 99;
+print(scores, flipped, scores.slice(0, 2), scores.slice(1, 0), scores.keyOf(30), scores.keyOf(5));
+
+-- Keys of their own: in the order added, positions from 0 in the new list.
+Array(int) prices: ["sword": 10, "apple": 2, "shield": 25];
+prices.remove(key: "apple");
+prices["bow"]: 15;
+print(prices.convert(int p => p * 2), prices.reverse(), prices.slice(1, 2), prices.keyOf(15), prices.sum(int p => 1));
+
+-- Nothing in a list: skipped by rules, kept by reverse and part.
+Array(int) holes: [1, nothing, 3];
+print(holes.convert(int x => x + 1), holes.reverse(), holes.slice(0, 2), holes.keyOf(nothing), holes.keyOf(3));
+print(holes.sum(int x => x), holes.min(int x => x), holes.max(int x => x));
+
+-- Empty lists.
+Array(int) empty: [];
+print(empty.convert(int x => x), empty.reverse(), empty.slice(0, 3), empty.keyOf(1), empty.sum(int x => x), empty.min(int x => x), empty.max(int x => x));
+
+-- A plain Array: each item checked as the rule takes it.
+Array mixed: [1, 2.5, 4];
+print(mixed.convert(float x => x * 2), mixed.reverse(), mixed.keyOf(2.5), mixed.slice(1, 1));
+
+-- Data blocks, compared value by value.
+data Move { int speed; }
+Array(Move) moves: [{ speed: 1 }, { speed: 5 }];
+print(moves.keyOf({ speed: 5 }), moves.convert(Move m => m.speed), moves.max(Move m => m.speed).speed);
+
+-- A rule that changes the list: convert goes through it as it was.
+Array(int) growing: [1, 2];
+print(growing.convert(int x => x * growing.count()));
+Array(int) doubled: growing.convert((int x) { growing.add(x); return x * 2; });
+print(doubled, growing);
+end

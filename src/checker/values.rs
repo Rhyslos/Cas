@@ -891,6 +891,12 @@ impl Checker<'_> {
                 self.expr(left, left_expect);
                 let right_expect = if left.ty.is_vector() && (sign == "+" || sign == "-") {
                     Some(left.ty.clone())
+                } else if left.ty == Type::Rotation && sign == "*" {
+                    // `facing * [0, 0, 5]` could be a direction turned or one turn after
+                    // another: the place it goes says which, or it's a mistake asking.
+                    expect
+                        .clone()
+                        .filter(|t| matches!(t, Type::Vector3 | Type::Rotation))
                 } else if sign == "*" && left.ty.is_number() && may_be_vector(right) {
                     vector_expect.or(number_expect)
                 } else {
@@ -901,6 +907,9 @@ impl Checker<'_> {
                 self.not_a_range(right);
                 if sign == "+" && (left.ty == Type::Text || right.ty == Type::Text) {
                     return (Type::Text, false);
+                }
+                if left.ty == Type::Rotation || right.ty == Type::Rotation {
+                    return self.rotation_maths(sign, left, right);
                 }
                 if left.ty.is_vector() || right.ty.is_vector() {
                     return self.vector_maths(sign, left, right);
@@ -1401,7 +1410,10 @@ impl Checker<'_> {
             "find" => "found",
             "shuffle" => "shuffled",
             "trim" => "trimmed",
-            "upper" | "lower" => "changed",
+            "upper" | "lower" | "replace" | "replaceAll" => "changed",
+            "reverse" => "reversed",
+            "slice" => "piece",
+            "repeat" => "repeated",
             "normalized" => "direction",
             _ => "kept",
         });
@@ -1954,7 +1966,7 @@ impl Checker<'_> {
         }
         let mut args: Vec<Expr> = args.iter().map(|a| a.value.clone()).collect();
         let pos = e.pos;
-        let result = self.tool_on(of, name.as_str(), &mut args, pos, as_value);
+        let result = self.tool_on(of, name.as_str(), &mut args, pos, as_value, expect);
         if let ExprKind::Tool { args: written, .. } = &mut e.kind {
             for (arg, checked) in written.iter_mut().zip(args) {
                 arg.value = checked;
@@ -1971,6 +1983,7 @@ impl Checker<'_> {
         args: &mut [Expr],
         pos: crate::mistake::Pos,
         as_value: bool,
+        expect: Option<Type>,
     ) -> (Type, bool) {
         let e_pos = pos;
         self.not_a_range(of);
@@ -1986,7 +1999,7 @@ impl Checker<'_> {
         match &of_ty {
             Type::Array(item) => {
                 let item = (**item).clone();
-                return self.array_tool(of, name, args, pos, as_value, item);
+                return self.array_tool(of, name, args, pos, as_value, item, expect);
             }
             Type::Grid(_) => return self.grid_tool(of, name, args, pos),
             Type::Vector2 | Type::Vector3 => return self.vector_tool(of, name, args, pos),
@@ -2052,7 +2065,15 @@ impl Checker<'_> {
             "padded" => (&[Type::Int], &[Type::Int], Type::Text, false),
             "count" => (&[Type::Text], &[], Type::Int, false),
             "upper" | "lower" | "trim" => (&[Type::Text], &[], Type::Text, false),
-            "contains" => (&[Type::Text], &[Type::Text], Type::Bool, false),
+            "contains" | "startsWith" | "endsWith" => {
+                (&[Type::Text], &[Type::Text], Type::Bool, false)
+            }
+            "replace" | "replaceAll" => {
+                (&[Type::Text], &[Type::Text, Type::Text], Type::Text, false)
+            }
+            "indexOf" => (&[Type::Text], &[Type::Text], Type::Int, true),
+            "slice" => (&[Type::Text], &[Type::Int, Type::Int], Type::Text, false),
+            "repeat" => (&[Type::Text], &[Type::Int], Type::Text, false),
             "int" => (&[Type::Text], &[], Type::Int, true),
             "float" => (&[Type::Text], &[], Type::Float, true),
             "split" => (
@@ -2066,8 +2087,9 @@ impl Checker<'_> {
                     Type::Int => "`round`, `floor`, `ceil`, `decimals` and `padded`",
                     Type::Float => "`round`, `floor`, `ceil` and `decimals`",
                     Type::Text => {
-                        "`count`, `upper`, `lower`, `contains`, `split`, `trim`, `int` and \
-                             `float`"
+                        "`count`, `upper`, `lower`, `contains`, `startsWith`, `endsWith`, \
+                         `indexOf`, `slice`, `replace`, `replaceAll`, `repeat`, `split`, `trim`, \
+                         `int` and `float`"
                     }
                     _ => "none",
                 };
@@ -2096,6 +2118,9 @@ impl Checker<'_> {
                         k.name,
                         k.name
                     )
+                } else if let Some(cas_name) = other_text_tool(name).filter(|_| of_ty == Type::Text)
+                {
+                    format!("Cas has no tool called `.{name}()` for text. {cas_name}")
                 } else if tools == "none" {
                     format!(
                         "Cas has no tool called `.{name}()` for {}: it has no tools.",
@@ -2143,12 +2168,19 @@ impl Checker<'_> {
                 "padded" => "`score.padded(3)`",
                 "contains" => "`name.contains(\"Ad\")`",
                 "split" => "`line.split(\",\")`",
+                "startsWith" => "`name.startsWith(\"Sir \")`",
+                "endsWith" => "`file.endsWith(\".png\")`",
+                "indexOf" => "`line.indexOf(\":\")`",
+                "repeat" => "`\"-\".repeat(10)`",
+                "replace" => "`line.replace(\"cat\", \"dog\")`, the first cat",
+                "replaceAll" => "`line.replaceAll(\"cat\", \"dog\")`, every cat",
+                "slice" => "`name.slice(0, 3)`, three letters from the first (counted from 0)",
                 _ => "",
             };
-            let message = if takes.is_empty() {
-                format!("`.{name}()` takes no values: write `.{name}()`.")
-            } else {
-                format!("`.{name}()` takes one value, as in {example}.")
+            let message = match takes.len() {
+                0 => format!("`.{name}()` takes no values: write `.{name}()`."),
+                1 => format!("`.{name}()` takes one value, as in {example}."),
+                _ => format!("`.{name}()` takes {} values, as in {example}.", takes.len()),
             };
             self.mistakes.add(e_pos, message);
         }
@@ -2156,6 +2188,14 @@ impl Checker<'_> {
             self.expr(arg, Some(want.clone()));
             self.not_a_range(arg);
             self.fit(want, arg, &format!("The value in `.{name}()`"));
+            if matches!(name, "slice" | "repeat") {
+                let example = if name == "slice" {
+                    format!("`{}.slice(0, 3)`", shown(of))
+                } else {
+                    format!("`{}.repeat(3)`", shown(of))
+                };
+                below_zero_written(self, arg, &example);
+            }
         }
         for arg in args.iter_mut().skip(takes.len()) {
             self.expr(arg, None);
@@ -2390,4 +2430,46 @@ fn minus_goes_last(value: &Expr) -> Option<String> {
 /// Whether a value is the word `base`, which only goes before a method's call.
 pub(super) fn is_base(e: &Expr) -> bool {
     matches!(&e.kind, ExprKind::Name(n) if n == "base")
+}
+
+/// Text's tool for a name other languages use, with how it's written in Cas: `indexOf` is
+/// `positionOf`.
+fn other_text_tool(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "find" | "position" | "positionOf" | "index" | "search" => {
+            "To find where some text is, write `text.indexOf(\"x\")`, which gives how many \
+             letters come before it, or `nothing`; to ask whether it's there, \
+             `text.contains(\"x\")`."
+        }
+        "substring" | "substr" | "part" | "sub" | "mid" => {
+            "A piece of text is `text.slice(start, count)`: `name.slice(0, 3)` is the first three \
+             letters."
+        }
+        "length" | "len" | "size" => "Text counts its letters with `text.count()`.",
+        "toUpper" | "toUpperCase" | "uppercase" => "Capitals are `text.upper()`.",
+        "toLower" | "toLowerCase" | "lowercase" => "Small letters are `text.lower()`.",
+        "join" => {
+            "`join` is a tool of a list of text: `words.join(\", \")` joins every word, with \
+             \", \" between each two."
+        }
+        "strip" => "Text without spaces at either end is `text.trim()`.",
+        _ => return None,
+    })
+}
+
+/// A whole number written below 0 (`-1`) where a position or a count goes: a mistake, as it
+/// would stop the program as soon as it ran.
+pub(super) fn below_zero_written(checker: &mut Checker<'_>, e: &Expr, example: &str) {
+    if let ExprKind::Unary { sign: "-", value } = &e.kind {
+        if matches!(value.kind, ExprKind::Int(_)) && !is_zero(value) {
+            checker.mistakes.add(
+                e.pos,
+                format!(
+                    "`{}` is below 0, and positions are counted from 0 and counts are 0 or more: \
+                     {example}.",
+                    shown(e)
+                ),
+            );
+        }
+    }
 }
