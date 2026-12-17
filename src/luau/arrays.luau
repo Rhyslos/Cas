@@ -1653,12 +1653,8 @@ function V.key_of_plain(t, v)
 	end
 	local vs = t.vs
 	if vs == nil then
-		for i = 1, #t do
-			if rawequal(t[i], v) then
-				return i - 1
-			end
-		end
-		return nil
+		local i = table.find(t, v)
+		return if i == nil then nil else i - 1
 	end
 	for _, k in t.ks do
 		if k ~= HOLE and rawequal(vs[k], v) then

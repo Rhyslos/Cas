@@ -265,8 +265,8 @@ local function from_quaternion(w: number, x: number, y: number, z: number)
 	return V.rot(tidy(pitch), tidy(yaw), tidy(roll))
 end
 
--- A rotation `along` of the way from `a` to `b` (0 to 1), turning the short way round.
-function V.rot_between(a, b, along: number)
+-- The quaternion `along` of the way from `a` to `b` (0 to 1), turning the short way round.
+local function slide_quaternion(a, b, along: number): (number, number, number, number)
 	local aw, ax, ay, az = a.qw, a.qx, a.qy, a.qz
 	local bw, bx, by, bz = b.qw, b.qx, b.qy, b.qz
 	local d = aw * bw + ax * bx + ay * by + az * bz
@@ -284,7 +284,18 @@ function V.rot_between(a, b, along: number)
 	end
 	local w, x, y, z = s * aw + t * bw, s * ax + t * bx, s * ay + t * by, s * az + t * bz
 	local length = math.sqrt(w * w + x * x + y * y + z * z)
-	return from_quaternion(w / length, x / length, y / length, z / length)
+	return w / length, x / length, y / length, z / length
+end
+
+-- A rotation `along` of the way from `a` to `b` (0 to 1), turning the short way round.
+function V.rot_between(a, b, along: number)
+	return from_quaternion(slide_quaternion(a, b, along))
+end
+
+-- The same, kept as a quaternion (0.38's `lerp` and `rotateTowards`): its degrees are worked out
+-- only if they're read, so turning towards something every frame costs no sines.
+function V.rot_slide(a, b, along: number)
+	return V.rot_q(slide_quaternion(a, b, along))
 end
 
 -- The direction a rotation faces: forward ([0, 0, 1]) turned by it.
@@ -1335,23 +1346,58 @@ local function degrees_of(r)
 		yaw = math.atan2(-2 * (x * z - w * y), 1 - 2 * (y * y + z * z))
 		roll = 0
 	end
-	rawset(r, "x", tidy_degrees(pitch))
-	rawset(r, "y", tidy_degrees(yaw))
-	rawset(r, "z", tidy_degrees(roll))
+	r.dx, r.dy, r.dz = tidy_degrees(pitch), tidy_degrees(yaw), tidy_degrees(roll)
 end
 
+-- Kept apart from `x`, `y` and `z`, so a rotation made from degrees (which has those itself) and
+-- one made from a quaternion stay told apart, and each turns directions the same way every time,
+-- whether or not its degrees have been read.
+local degrees_kept = { x = "dx", y = "dy", z = "dz" }
+
 rotation_meta.__index = function(r, part)
-	if (part == "x" or part == "y" or part == "z") and rawget(r, "qw") ~= nil then
-		degrees_of(r)
-		return rawget(r, part)
+	local kept = degrees_kept[part]
+	if kept ~= nil and rawget(r, "qw") ~= nil then
+		local d = rawget(r, kept)
+		if d == nil then
+			degrees_of(r)
+			d = rawget(r, kept)
+		end
+		return d
 	end
 	return nil
+end
+
+-- A number a hair's breadth from -1, 0 or 1 made exactly that, so a turn put together from
+-- quarter turns turns [0, 0, 1] to exactly [1, 0, 0].
+@native local function tidy_unit(v: number): number
+	if v > -1e-12 and v < 1e-12 then
+		return 0
+	elseif v > 1 - 1e-12 then
+		return 1
+	elseif v < -1 + 1e-12 then
+		return -1
+	end
+	return v
+end
+
+-- The grid of a rotation made by V.rot_q, straight from its quaternion: no sines, no cosines.
+local function quaternion_grid(r)
+	local w, x, y, z = r.qw, r.qx, r.qy, r.qz
+	local xx, yy, zz = x * x, y * y, z * z
+	local xy, xz, yz, wx, wy, wz = x * y, x * z, y * z, w * x, w * y, w * z
+	r.rx, r.ry, r.rz = tidy_unit(1 - 2 * (yy + zz)), tidy_unit(2 * (xy + wz)), tidy_unit(2 * (xz - wy))
+	r.ux, r.uy, r.uz = tidy_unit(2 * (xy - wz)), tidy_unit(1 - 2 * (xx + zz)), tidy_unit(2 * (yz + wx))
+	r.fx, r.fy, r.fz = tidy_unit(2 * (xz + wy)), tidy_unit(2 * (yz - wx)), tidy_unit(1 - 2 * (xx + yy))
 end
 
 -- The nine numbers that turn a direction: where right, up and forward go. Worked out once,
 -- from the degrees with V.sin and V.cos, which are exact at every quarter turn, so turning by
 -- [0, 90, 0] gives whole numbers, as `forward()` does.
 local function turning_grid(r)
+	if rawget(r, "x") == nil then
+		quaternion_grid(r)
+		return
+	end
 	local cx, sx = V.cos(r.x), V.sin(r.x)
 	local cy, sy = V.cos(r.y), V.sin(r.y)
 	local cz, sz = V.cos(r.z), V.sin(r.z)
@@ -1381,8 +1427,23 @@ end
 	if x == nil or y == nil or z == nil then
 		missing(v, name, "{} can't be turned")
 	end
-	local rx = r.rx
+	local rx = rawget(r, "rx")
 	if rx == nil then
+		if rawget(r, "x") == nil then
+			-- Freshly put together (`facing * step` every frame): turned straight from its
+			-- quaternion, without working out its degrees or keeping a grid it may never reuse.
+			local w, qx, qy, qz = r.qw, r.qx, r.qy, r.qz
+			local xx, yy, zz = qx * qx, qy * qy, qz * qz
+			local xy, xz, yz, wx, wy, wz = qx * qy, qx * qz, qy * qz, w * qx, w * qy, w * qz
+			local ax, ay, az = tidy_unit(1 - 2 * (yy + zz)), tidy_unit(2 * (xy + wz)), tidy_unit(2 * (xz - wy))
+			local bx, by, bz = tidy_unit(2 * (xy - wz)), tidy_unit(1 - 2 * (xx + zz)), tidy_unit(2 * (yz + wx))
+			local cx, cy, cz = tidy_unit(2 * (xz + wy)), tidy_unit(2 * (yz - wx)), tidy_unit(1 - 2 * (xx + yy))
+			return setmetatable({
+				x = ax * x + bx * y + cx * z,
+				y = ay * x + by * y + cy * z,
+				z = az * x + bz * y + cz * z,
+			}, vector3_meta)
+		end
 		turning_grid(r)
 		rx = r.rx
 	end
@@ -1421,19 +1482,42 @@ end
 
 -- `a.lerp(b, t)`: a rotation between, the short way round, as a tween of a rotation slides.
 function V.rot_lerp(a, b, t: number)
-	return V.rot_between(a, b, t)
+	return V.rot_slide(a, b, t)
 end
 
--- `a.rotateTowards(b, step)`: turned towards `b` the short way, by at most `step` degrees.
-function V.rot_move(a, b, step: number)
-	local angle = V.rot_angle(a, b)
+-- `a.rotateTowards(b, step)`: turned towards `b` the short way, by at most `step` degrees. The
+-- same as `a.lerp(b, step / a.angleTo(b))`, worked out with one arc cosine instead of two: a
+-- thousand units turn towards their targets every frame.
+@native function V.rot_move(a, b, step: number)
+	local aw, ax, ay, az = a.qw, a.qx, a.qy, a.qz
+	local bw, bx, by, bz = b.qw, b.qx, b.qy, b.qz
+	local d = aw * bw + ax * bx + ay * by + az * bz
+	local near = math.abs(d)
+	if near >= 1 then
+		return b
+	end
+	local half = math.acos(near)
+	local angle = tidy_degrees(2 * half)
 	if angle <= step or angle == 0 then
 		return b
 	end
 	if step <= 0 then
 		return a
 	end
-	return V.rot_between(a, b, step / angle)
+	local along = step / angle
+	if d < 0 then
+		bw, bx, by, bz = -bw, -bx, -by, -bz
+	end
+	local s, t
+	if near > 0.9995 then
+		s, t = 1 - along, along
+	else
+		local sin = math.sin(half)
+		s, t = math.sin((1 - along) * half) / sin, math.sin(along * half) / sin
+	end
+	local w, x, y, z = s * aw + t * bw, s * ax + t * bx, s * ay + t * by, s * az + t * bz
+	local length = math.sqrt(w * w + x * x + y * y + z * z)
+	return V.rot_q(w / length, x / length, y / length, z / length)
 end
 
 -- Rotation.around(axis, degrees): a turn of `degrees` about `axis`, the way a screw turns into
