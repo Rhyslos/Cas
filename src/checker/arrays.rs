@@ -8,13 +8,13 @@ use std::rc::Rc;
 
 use super::values::{convert, count, loosely_same};
 use super::Checker;
-use crate::ast::{shown, Arg, Expr, ExprKind, ListItem, LoopVar, MethodType, Type};
+use crate::ast::{shown, Arg, BlockBody, Expr, ExprKind, ListItem, LoopVar, MethodType, Type};
 use crate::mistake::Pos;
 
 /// The tools an array has, for the mistake when a tool isn't one of them.
 const ARRAY_TOOLS: &str = "`add`, `remove`, `count`, `has`, `get`, `clear`, `find`, `first`, \
-                           `any`, `all`, `sort`, `sortBy`, `sum`, `min`, `max`, `last` and \
-                           `shuffle`";
+                           `any`, `all`, `sort`, `sortBy`, `sum`, `min`, `max`, `last`, \
+                           `shuffle`, `convert`, `reverse`, `keyOf`, `slice` and `join`";
 
 impl Checker<'_> {
     /// `[ … ]`: an array, or a vector, rotation or colour when one of those is wanted.
@@ -330,6 +330,7 @@ impl Checker<'_> {
     }
 
     /// A tool used on an array: `scores.add(40)`, `enemies.find(Enemy e => e.hp < 5)`.
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn array_tool(
         &mut self,
         of: &mut Expr,
@@ -338,6 +339,7 @@ impl Checker<'_> {
         pos: Pos,
         as_value: bool,
         item: Type,
+        expect: Option<Type>,
     ) -> (Type, bool) {
         let s = shown(of);
         let plain = item == Type::Any;
@@ -352,24 +354,49 @@ impl Checker<'_> {
             "count" | "first" => (&[0, 1], format!("`{s}.{name}()`, or with a rule")),
             "find" | "any" | "all" => (&[1], format!("`{s}.{name}(int x => x > 5)`")),
             "sortBy" => (&[1], format!("`{s}.sortBy(int a, int b => a > b)`")),
-            "clear" | "sort" | "sum" | "min" | "max" | "last" => (&[0], format!("`{s}.{name}()`")),
+            "clear" | "sort" | "last" | "reverse" => (&[0], format!("`{s}.{name}()`")),
+            "sum" | "min" | "max" => (
+                &[0, 1],
+                format!(
+                    "`{s}.{name}()`, or with a rule giving a number for each item: \
+                     `{s}.{name}({} x => …)`",
+                    rule_type(&item)
+                ),
+            ),
+            "convert" => (
+                &[1],
+                format!(
+                    "`{s}.convert({} x => …)`, a rule turning each item into something",
+                    rule_type(&item)
+                ),
+            ),
+            "keyOf" => (&[1], format!("`{s}.keyOf(…)`")),
+            "join" => (&[1], format!("`{s}.join(\", \")`")),
+            "slice" => (
+                &[2],
+                format!("`{s}.slice(0, 3)`, three items from the first (counted from 0)"),
+            ),
             "shuffle" => (
                 &[0, 1],
                 format!("`{s}.shuffle()`, or with a generator of your own, `{s}.shuffle(dice)`"),
             ),
             _ => {
                 for arg in args.iter_mut() {
-                    self.expr(arg, None);
+                    // A block made on the spot is checked inside, without a mistake of its own.
+                    self.expr(arg, Some(Type::Unknown));
                 }
                 let close = ARRAY_TOOLS
                     .split('`')
                     .find(|t| t.eq_ignore_ascii_case(name) && *t != name);
-                let message = match close {
-                    Some(close) => format!(
+                let message = match (close, other_array_tool(name)) {
+                    (Some(close), _) => format!(
                         "Cas has no tool called `.{name}()` for arrays. Capitals matter in \
                          names: did you mean `.{close}()`?"
                     ),
-                    None => format!(
+                    (None, Some(cas_way)) => {
+                        format!("Cas has no tool called `.{name}()` for arrays. {cas_way}")
+                    }
+                    (None, None) => format!(
                         "Cas has no tool called `.{name}()` for arrays. Their tools: \
                          {ARRAY_TOOLS}."
                     ),
@@ -386,6 +413,7 @@ impl Checker<'_> {
                     format!("`.shuffle()` takes no values, or one `Random`: {example}.")
                 }
                 [0, 1] => format!("`.{name}()` takes no values or a rule: {example}."),
+                [2] => format!("`.{name}()` takes two values: {example}."),
                 [1, 2] => {
                     format!("`.{name}()` takes a key, and a fallback if you like: {example}.")
                 }
@@ -439,6 +467,60 @@ impl Checker<'_> {
             "sortBy" => {
                 self.rule(&item, &mut args[0], 2, name);
                 (same_list, false)
+            }
+            "convert" => match self.convert_rule(&item, &mut args[0], expect, &s) {
+                Some(made) => (Type::Array(Rc::new(made)), false),
+                None => (Type::Unknown, false),
+            },
+            "sum" | "min" | "max" if args.len() == 1 => {
+                let gives = self.convert_rule(&item, &mut args[0], None, &s);
+                match &gives {
+                    Some(Type::Int | Type::Float | Type::Unknown) | None => {}
+                    Some(other) => self.mistakes.add(
+                        args[0].pos,
+                        format!(
+                            "The rule in `.{name}()` gives a number for each item, to {}, and \
+                             this rule gives {}. Give back a number, as in \
+                             `{s}.{name}({} x => …)`.",
+                            if name == "sum" { "add up" } else { "compare" },
+                            other.plain(),
+                            rule_type(&item)
+                        ),
+                    ),
+                }
+                if name == "sum" {
+                    (gives.unwrap_or(Type::Unknown), false)
+                } else {
+                    (item.clone(), true)
+                }
+            }
+            "reverse" => (same_list, false),
+            "slice" => {
+                for (arg, what) in args
+                    .iter_mut()
+                    .zip(["Where the slice starts", "How many items"])
+                {
+                    self.expr(arg, Some(Type::Int));
+                    self.not_a_range(arg);
+                    self.fit(&Type::Int, arg, what);
+                    super::values::below_zero_written(self, arg, &format!("`{s}.slice(0, 3)`"));
+                }
+                (same_list, false)
+            }
+            "keyOf" => {
+                self.item_value(&item, &mut args[0], name);
+                (Type::Key, true)
+            }
+            "join" => {
+                let between = &mut args[0];
+                self.expr(between, Some(Type::Text));
+                self.not_a_range(between);
+                self.fit(
+                    &Type::Text,
+                    between,
+                    "What goes between the items in `.join()`",
+                );
+                (Type::Text, false)
             }
             "shuffle" => {
                 if let Some(dice) = args.first_mut() {
@@ -670,6 +752,166 @@ impl Checker<'_> {
         self.fit(&want, arg, &format!("The rule in `.{tool}()`"));
     }
 
+    /// The rule given to `convert`, or to `sum`, `min` or `max` with a rule: a method taking an
+    /// item and giving back anything. What it gives is the type the new list holds: the type
+    /// of the place it goes when that's known (`Array(Vector3) spots: units.convert(…)`), or
+    /// else what a one-line block or a method gives. `None` when it can't be known.
+    fn convert_rule(
+        &mut self,
+        item: &Type,
+        arg: &mut Expr,
+        expect: Option<Type>,
+        array: &str,
+    ) -> Option<Type> {
+        let written: Option<Vec<Type>> = match &arg.kind {
+            ExprKind::Block { params, .. } => Some(
+                params
+                    .iter()
+                    .map(|p| {
+                        let mut ty = p.ty.clone();
+                        self.known_type(&mut ty, p.ty_pos);
+                        ty
+                    })
+                    .collect(),
+            ),
+            _ => None,
+        };
+        let example = format!("`{array}.convert({} x => …)`", rule_type(item));
+        let params = match written {
+            // A rule taking something else: said once here, in the words of the list.
+            Some(written)
+                if written.len() != 1
+                    || (*item != Type::Any && !self.fits_type(&written[0], item)) =>
+            {
+                let what = if *item == Type::Any {
+                    "one item".to_string()
+                } else {
+                    format!("one item, {}", item.plain())
+                };
+                self.mistakes.add(
+                    arg.pos,
+                    format!(
+                        "`{array}` holds {}, so its rule takes {what}: {example}.",
+                        plural(item)
+                    ),
+                );
+                written
+            }
+            Some(written) if *item == Type::Any => written,
+            _ if *item == Type::Any => vec![Type::Unknown],
+            _ => vec![item.clone()],
+        };
+        let wanted = match expect {
+            Some(Type::Array(made)) if *made != Type::Unknown && *made != Type::Any => {
+                Some((*made).clone())
+            }
+            _ => None,
+        };
+        match (&arg.kind, &wanted) {
+            (_, Some(made)) => {
+                let want = Type::Method(Rc::new(MethodType {
+                    is_async: false,
+                    params,
+                    names: vec!["item".to_string()],
+                    gives: Some(made.clone()),
+                }));
+                self.expr(arg, Some(want.clone()));
+                self.not_a_range(arg);
+                self.fit(&want, arg, "The rule in `.convert()`");
+                Some(made.clone())
+            }
+            (
+                ExprKind::Block {
+                    body: BlockBody::Value(_),
+                    ..
+                },
+                None,
+            ) => {
+                let want = Type::Method(Rc::new(MethodType {
+                    is_async: false,
+                    params,
+                    names: vec!["item".to_string()],
+                    gives: Some(Type::Unknown),
+                }));
+                self.expr(arg, Some(want));
+                self.not_a_range(arg);
+                let ExprKind::Block {
+                    body: BlockBody::Value(value),
+                    ..
+                } = &arg.kind
+                else {
+                    return None;
+                };
+                let made = value.ty.clone();
+                if made == Type::Nothing {
+                    self.mistakes.add(
+                        value.pos,
+                        format!(
+                            "This rule gives `nothing` for every item, so the new list would \
+                             hold only nothing. Give back what each item becomes: {example}."
+                        ),
+                    );
+                    return None;
+                }
+                // The rule's own type, now that what it gives is known.
+                if let Type::Method(m) = &arg.ty {
+                    let mut m = (**m).clone();
+                    m.gives = Some(made.clone());
+                    arg.ty = Type::Method(Rc::new(m));
+                }
+                Some(made)
+            }
+            (ExprKind::Block { .. }, None) => {
+                let want = Type::Method(Rc::new(MethodType {
+                    is_async: false,
+                    params,
+                    names: vec!["item".to_string()],
+                    gives: Some(Type::Unknown),
+                }));
+                self.expr(arg, Some(want));
+                self.mistakes.add(
+                    arg.pos,
+                    format!(
+                        "A block in braces doesn't say what it gives back, so the new list's \
+                         type can't be known. Put the list in a variable of its type, like \
+                         `Array(Vector3) spots: {array}.convert(…);`, or write a one-line rule: \
+                         {example}."
+                    ),
+                );
+                None
+            }
+            (_, None) => {
+                self.expr(arg, None);
+                self.not_a_range(arg);
+                match arg.ty.clone() {
+                    Type::Method(m) if m.params.len() == 1 && m.gives.is_some() => {
+                        let want = Type::Method(Rc::new(MethodType {
+                            is_async: false,
+                            params,
+                            names: vec!["item".to_string()],
+                            gives: m.gives.clone(),
+                        }));
+                        self.fit(&want, arg, "The rule in `.convert()`");
+                        m.gives.clone()
+                    }
+                    Type::Unknown => None,
+                    other => {
+                        self.mistakes.add(
+                            arg.pos,
+                            format!(
+                                "A rule takes an item and gives back what it becomes, and `{}` \
+                                 is {}. Write one: {example}.",
+                                shown(arg),
+                                other.plain()
+                            ),
+                        );
+                        None
+                    }
+                }
+            }
+        }
+    }
+
     /// A tool used on a grid: `tiles.width()`.
     pub(super) fn grid_tool(
         &mut self,
@@ -899,4 +1141,38 @@ pub(super) fn plural(item: &Type) -> String {
 /// The name a value is given in a call (`key` in `has(key: 2)`), if any.
 fn named(a: &Arg) -> Option<&str> {
     a.name.as_ref().map(|(n, _)| n.as_str())
+}
+
+/// The type a rule's value is written with, for examples: `Unit`, or `int` for a plain `Array`.
+fn rule_type(item: &Type) -> String {
+    match item {
+        Type::Any | Type::Unknown => "int".to_string(),
+        other => other.word(),
+    }
+}
+
+/// An array's tool for a name other languages use, with how it's written in Cas.
+fn other_array_tool(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "map" | "transform" | "select" | "collect" => {
+            "To make a new list with each item turned into something else, write \
+             `list.convert(Unit u => u.at)`."
+        }
+        "filter" | "where" => {
+            "To make a new list of the items a rule says yes to, write \
+             `list.find(Unit u => u.hp > 0)`."
+        }
+        "part" | "sublist" | "take" => {
+            "A piece of a list is `list.slice(start, count)`: `list.slice(0, 3)` is the first three."
+        }
+        "indexOf" | "index" | "findIndex" => {
+            "To find the key of an item, write `list.keyOf(value)`, which gives its key, or \
+             `nothing`."
+        }
+        "length" | "len" | "size" => "Arrays count their items with `list.count()`.",
+        "reversed" => "A list back to front is `list.reverse()`.",
+        "push" | "append" | "insert" => "Arrays add to the end with `list.add(value)`.",
+        "concat" | "implode" => "To join a list into text, write `list.join(\", \")`.",
+        _ => return None,
+    })
 }

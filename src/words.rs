@@ -80,6 +80,10 @@ pub const TOOLS: &[&str] = &[
     // Vectors and rotations.
     "length", "normalized", "distanceTo", "dot", "cross", "lerp", "moveTowards", "angleTo",
     "forward", "rotated", "reflect", "perpendicular", "withAlpha",
+    // 0.38: more tools for vectors, rotations, text and lists.
+    "distanceSquared", "lengthSquared", "limitLength", "planeProjection", "signedAngleTo",
+    "right", "up", "rotateTowards", "inverse", "replace", "replaceAll", "startsWith", "endsWith",
+    "indexOf", "slice", "repeat", "reverse", "convert", "keyOf", "join",
     // Tasks, timers, cooldowns, tweens and springs.
     "stop", "left", "ready", "start", "done", "follow", "reset",
 ];

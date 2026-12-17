@@ -1,0 +1,42 @@
+-- Text's tools (0.38): replacing the first or every one, asking how it starts and ends,
+-- finding, slices and repeating.
+string line: "The cat sat on the cat mat";
+print(line.replace("cat", "dog"), line.replace("x", "y"), line.replace("", "y"), line.replace("cat", ""));
+print(line.replaceAll("cat", "dog"), line.replaceAll("x", "y"), line.replaceAll("", "y"), line.replaceAll("cat", ""));
+print("aaaa".replaceAll("aa", "b"), "a.b.c".replaceAll(".", "%"), "100%".replaceAll("%", " percent"), "a.b.c".replace(".", "%"));
+print(line.startsWith("The"), line.startsWith("the"), line.startsWith(""), line.endsWith("mat"), line.endsWith(""), "".startsWith("a"));
+print(line.indexOf("cat"), line.indexOf("dog"), line.indexOf(""), line.indexOf("mat"));
+int at: line.indexOf("cat") ?? -1;
+print(at);
+
+-- Letters, not bytes: æ, ø, å and emoji count as one each.
+string berry: "blåbærsyltetøy";
+print(berry.count(), berry.indexOf("æ"), berry.indexOf("ø"), berry.slice(2, 3), berry.slice(0, 3), berry.slice(11, 10));
+print(berry.slice(14, 2), berry.slice(100, 2), berry.slice(3, 0), "".slice(0, 5));
+string face: "hi 😀 there";
+print(face.count(), face.indexOf("there"), face.slice(3, 1), face.slice(5, 5));
+
+-- Repeating.
+print("-".repeat(10), "ab".repeat(3), "x".repeat(0), "".repeat(5), "ø".repeat(2).count());
+
+-- Joining a list into text.
+Array(string) words: ["one", "two", "three"];
+print(words.join(", "), words.join(""), words.join(" and "));
+Array(string) none: [];
+print("[" + none.join(", ") + "]");
+Array(int) numbers: [1, 2, 3];
+Array(float) halves: [0.5, 1, 1.5];
+Array(bool) yes: [true, false];
+Array(Vector2) spots: [[1, 2], [3, 4]];
+print(numbers.join("+"), halves.join(" "), yes.join("/"), spots.join("; "));
+Array(string) gaps: ["a", nothing, "c"];
+print(gaps.join("-"));
+Array(int) keyed: ["x": 1, "y": 2];
+keyed["w"]: 0;
+print(keyed.join(","));
+state Mood = [Calm, Angry];
+Array(Mood) moods: [Mood.Calm, Mood.Angry];
+print(moods.join(" then "));
+Array mixed: [1, "two", 3.5, true, nothing];
+print(mixed.join("|"));
+end

@@ -20,7 +20,7 @@ print(at.x());
 print(Maths.sqrt("16"));
 print(Maths.pie);
 print(Maths.sqrt);
-print(Maths.tan(1));
+print(Maths.tangent(1));
 print(Random.int(1.5, 6));
 print(Random.pick(3));
 print(Random.float(1));

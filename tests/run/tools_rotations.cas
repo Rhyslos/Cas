@@ -1,0 +1,69 @@
+-- Rotations' tools (0.38): turning directions, one turn after another, between two, and back.
+Rotation facing: [0, 90, 0];
+print(facing.forward(), facing.right(), facing.up());
+Vector3 dir: [1, 2, 3];
+print(facing * Vector3.forward, facing * dir);
+print(facing * Vector3.forward == facing.forward(), facing * Vector3.right == facing.right());
+
+-- One turn after another: about the world's directions, z first, then x, then y, as written.
+Rotation r: [30, 60, 10];
+Rotation built: Rotation.around(Vector3.forward, 10) * Rotation.around(Vector3.right, 30) * Rotation.around(Vector3.up, 60);
+print(built, built == r);
+print(facing * facing, facing * facing * facing * facing == [0, 0, 0]);
+Rotation roll: [0, 0, 90];
+print(facing * roll);
+Vector3 ahead: facing * [0, 0, 5];
+Rotation turned: facing * [0, 90, 0];
+print(ahead, turned);
+Vector3 walked: [0, 0, 0];
+walked +: facing * Vector3.forward * 2;
+walked: walked - facing * Vector3.right;
+print(walked, Vector3.up + facing * Vector3.forward);
+Rotation spun: [0, 0, 0];
+spun *: facing;
+spun *: facing;
+print(spun);
+-- Order matters: tilt then spin isn't spin then tilt.
+Rotation tilt: [90, 0, 0];
+print(tilt * facing, facing * tilt, (tilt * facing).forward(), (facing * tilt).forward());
+
+-- The opposite turn undoes it.
+print(r * r.inverse() == [0, 0, 0], r.inverse() * r == [0, 0, 0]);
+print(facing.inverse(), (r.inverse() * (r * dir)).distanceTo(dir) < 0.000001);
+
+-- How far apart, and between.
+Rotation still: [0, 0, 0];
+Rotation behind: [0, 180, 0];
+print(still.angleTo(facing), facing.angleTo(still), still.angleTo(behind), r.angleTo(r));
+print(still.lerp(facing, 0.5), still.lerp(behind, 0.5), still.lerp(facing, 0) == still, still.lerp(facing, 1) == facing);
+print(still.rotateTowards(facing, 30), still.rotateTowards(facing, 90), still.rotateTowards(facing, 500), still.rotateTowards(facing, 0));
+Rotation turning: [0, 0, 0];
+loop 4 { turning: turning.rotateTowards(behind, 50); print(turning); }
+
+-- Turning about an axis, and the shortest turn from one direction to another.
+print(Rotation.around(Vector3.up, 90), Rotation.around(Vector3.up, 90) == facing, Rotation.around([0, 5, 0], -90));
+print(Rotation.around([0, 0, 0], 90), Rotation.around(Vector3.right, 0));
+print(Rotation.between(Vector3.forward, Vector3.right), Rotation.between(Vector3.forward, [3, 0, 3]));
+print(Rotation.between(Vector3.forward, Vector3.back), Rotation.between(Vector3.up, Vector3.down));
+print(Rotation.between(Vector3.up, Vector3.down) * Vector3.up, Rotation.between(Vector3.left, Vector3.right) * Vector3.left);
+print(Rotation.between([0, 0, 0], Vector3.up), Rotation.between(Vector3.up, Vector3.up), Rotation.between([2, 0, 0], [5, 0, 0]));
+Vector3 from: [1, 2, 3];
+Vector3 to: [-2, 1, 0.5];
+print((Rotation.between(from, to) * from.normalized()).distanceTo(to.normalized()) < 0.000001);
+
+-- Facing a place, with an up of its own.
+Vector3 at: [0, 0, 0];
+print(Rotation.lookAt(at, [1, 0, 1]), Rotation.lookAt(at, [1, 0, 1], Vector3.up), Rotation.lookAt(at, [1, 0, 1], Vector3.up) == Rotation.lookAt(at, [1, 0, 1]));
+Rotation rolled: Rotation.lookAt(at, [0, 0, 5], [1, 0, 0]);
+print(rolled, rolled.forward(), rolled.up());
+print(Rotation.lookAt(at, [0, 10, 0], Vector3.up), Rotation.lookAt(at, at, Vector3.up), Rotation.lookAt(at, [3, 0, 0], [0, 0, 0]));
+Rotation aim: Rotation.lookAt([1, 1, 1], [4, 5, 1], [0, 0, 1]);
+print(aim.forward().distanceTo([0.6, 0.8, 0]) < 0.000001, aim.up().dot([0, 0, 1]) > 0.999999);
+
+-- A unit turning towards its target at 90 degrees a second, a frame at a time.
+Rotation unit: [0, 0, 0];
+Rotation wanted: Rotation.lookAt(at, [-5, 0, 0]);
+int frames: 0;
+loop (unit.angleTo(wanted) > 0) { unit: unit.rotateTowards(wanted, 90 * 0.25); frames +: 1; }
+print(frames, unit);
+end

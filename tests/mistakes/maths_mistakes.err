@@ -13,13 +13,13 @@ maths_mistakes.cas, line 13: `+` works between two vectors, and `1` is a number.
 maths_mistakes.cas, line 14: A number and a vector only go together with `*`, to scale it: `at * 2`.
 maths_mistakes.cas, line 15: `.length()` takes no values: write `at.length()`.
 maths_mistakes.cas, line 16: `.cross()` gives the direction at right angles to two directions, which needs three parts: use `Vector3`s. `aim` is a `Vector2`.
-maths_mistakes.cas, line 17: Cas has no tool called `.size()` for vectors. Their tools: `length`, `normalized`, `distanceTo`, `dot`, `cross`, `lerp`, `moveTowards`, `angleTo`, `reflect`, and for a `Vector2`, `rotated` and `perpendicular`; their parts are `x`, `y` and `z`.
+maths_mistakes.cas, line 17: Cas has no tool called `.size()` for vectors. Its length is `at.length()`.
 maths_mistakes.cas, line 18: `<` compares numbers, or text alphabetically, and `at` is a `Vector3`. To compare how long it is, write `at.length()`.
 maths_mistakes.cas, line 19: A vector's parts are read without brackets: `at.x`.
 maths_mistakes.cas, line 20: The value in `Maths.sqrt()` is a `float`, but `"16"` is text. Give it a `float` instead, like `1.5`.
-maths_mistakes.cas, line 21: `Maths` has no `pie`. It holds `sqrt`, `pow`, `abs`, `sign`, `min`, `max`, `clamp`, `lerp`, `inverseLerp`, `remap`, `moveTowards`, `wrap`, `smoothStep`, `deltaAngle`, `moveTowardsAngle`, `lerpAngle`, `bezier`, `sin`, `cos`, `atan2`, `noise` and `pi`.
+maths_mistakes.cas, line 21: `Maths` has no `pie`. It holds `sqrt`, `pow`, `abs`, `sign`, `min`, `max`, `clamp`, `lerp`, `inverseLerp`, `remap`, `moveTowards`, `wrap`, `smoothStep`, `deltaAngle`, `moveTowardsAngle`, `lerpAngle`, `bezier`, `snap`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `log`, `exp`, `noise`, `pi` and `infinity`.
 maths_mistakes.cas, line 22: `Maths.sqrt` is a tool, used with brackets: `Maths.sqrt(16)`.
-maths_mistakes.cas, line 23: `Maths` has no tool called `tan`. It holds `sqrt`, `pow`, `abs`, `sign`, `min`, `max`, `clamp`, `lerp`, `inverseLerp`, `remap`, `moveTowards`, `wrap`, `smoothStep`, `deltaAngle`, `moveTowardsAngle`, `lerpAngle`, `bezier`, `sin`, `cos`, `atan2`, `noise` and `pi`.
+maths_mistakes.cas, line 23: `Maths` has no tool called `tangent`. It holds `sqrt`, `pow`, `abs`, `sign`, `min`, `max`, `clamp`, `lerp`, `inverseLerp`, `remap`, `moveTowards`, `wrap`, `smoothStep`, `deltaAngle`, `moveTowardsAngle`, `lerpAngle`, `bezier`, `snap`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `log`, `exp`, `noise`, `pi` and `infinity`.
 maths_mistakes.cas, line 24: The value in `Random.int()` is an `int`, but `1.5` is a `float`. Round it first: `.round()`, `.floor()` or `.ceil()`.
 maths_mistakes.cas, line 25: `Random.pick()` picks one item from an array, and `3` is an `int`. Give it an array, like `Random.pick(loot)`.
 maths_mistakes.cas, line 26: `Random.float()` takes no values: write `Random.float()`.
@@ -39,7 +39,7 @@ maths_mistakes.cas, line 40: `still` is locked: it keeps the value it starts wit
 maths_mistakes.cas, line 41: `.forward()` takes no values: write `r.forward()`.
 maths_mistakes.cas, line 42: `p` is set by the loop each round, so `p.x` can't be changed inside the loop. To work with a changed one, make a new variable from it: `Vector3 next: p;`.
 maths_mistakes.cas, line 43: `Maths.sqrt(…)` is a `float`, which has no `.x` to read. Fields are read from modules, like `pet.x`, and parts from vectors, like `at.x`.
-maths_mistakes.cas, line 44: Cas has no tool called `.spin()` for rotations. A rotation has `.forward()`, the direction it faces: `r.forward()`.
+maths_mistakes.cas, line 44: Cas has no tool called `.spin()` for rotations. A rotation has `forward`, `right` and `up` (the directions it turns those to), `lerp`, `rotateTowards`, `angleTo` and `inverse`; one turn after another is `tilt * spin`, and a direction turned is `r * direction`: `r.forward()`.
 maths_mistakes.cas, line 45: Cas has no tool called `.blend()` for colours. A colour has `.lerp(other, t)`, a colour between two, and `.withAlpha(a)`, the same colour as see-through as `a` says: `red.withAlpha(0.5)`. Its parts `r`, `g`, `b` and `a` are read without brackets.
 maths_mistakes.cas, line 46: `%` works on numbers, not vectors. To count round in a circle, use it on a part: `at.x % 2`.
 maths_mistakes.cas, line 47: Vectors can't be divided by 0. Divide by another number.

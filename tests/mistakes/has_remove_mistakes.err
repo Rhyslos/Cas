@@ -18,5 +18,5 @@ has_remove_mistakes.cas, line 20: A key can't be `nothing`: every item has a key
 has_remove_mistakes.cas, line 21: `.remove()` changes `scores` and gives nothing back, so it can't be used as a value. Call it on its own line: `scores.remove(value: …);`.
 has_remove_mistakes.cas, line 22: `.remove()` changes `scores` and gives nothing back, so it can't be used as a value. Call it on its own line: `scores.remove(key: …);`.
 has_remove_mistakes.cas, line 23: `in` asks about a range (`hp in 1..5`) or a state's option (`now in GameState.ActiveGame`). To ask whether an array holds a value, write `scores.has(value: scores)`; for a key, `scores.has(key: scores)`.
-has_remove_mistakes.cas, line 24: Cas has no tool called `.has()` for text. Its tools: `count`, `upper`, `lower`, `contains`, `split`, `trim`, `int` and `float`.
+has_remove_mistakes.cas, line 24: Cas has no tool called `.has()` for text. Its tools: `count`, `upper`, `lower`, `contains`, `startsWith`, `endsWith`, `indexOf`, `slice`, `replace`, `replaceAll`, `repeat`, `split`, `trim`, `int` and `float`.
 Nothing was run.

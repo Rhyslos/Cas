@@ -4,6 +4,35 @@ What each version of Cas added, newest first.
 
 The language was called Veer until version 0.35, when it was renamed Cas. The entries before 0.35 keep the name they were written under: there, Veer means Cas, `veer` the `cas` command, `.vr` files `.cas` files, and Veer Game Engine Cascade Engine.
 
+## 0.38.0: the missing everyday tools
+
+Decisions 208 to 211 (2026-12-17), the project lead's choices of names, and 212, Claude's choices while building them (OPEN.md, "Made in 0.38"). Cascade Engine moves to 3D, and its first test game is an RTS with about a thousand units turning, aiming, finding the nearest enemy and adding up costs. Four groups of ready-made tools, all new; programs written before print exactly what they did.
+
+**3D turning (RULEBOOK section 9, "Rotations"):**
+
+```
+Vector3 step: facing * Vector3.forward;                     -- a direction turned
+Rotation both: tilt * spin;                                 -- turned by tilt, then by spin
+facing: facing.rotateTowards(Rotation.lookAt(at, target), 90 * delta);
+```
+
+- **`*` with rotations:** `facing * dir` turns a `Vector3`; `tilt * spin` is one turn after another (the order matters); `facing *: turn;`. Any other sign with a rotation is a mistake showing what's meant, and so is a list written after one where nothing says whether it's a direction or a turn.
+- **On a rotation:** `right()` and `up()` beside `forward()`, `lerp(to, t)` (the short way round), `rotateTowards(target, degrees)`, `angleTo(other)` and `inverse()`.
+- **On `Rotation`:** `Rotation.around(axis, degrees)`, `Rotation.between(from, to)`, and `Rotation.lookAt(at, target, up)` with an `up` if you like.
+
+**Vectors (section 9, "Vectors"):** `a.distanceSquared(b)` and `v.lengthSquared()` (the quick range check: `a.distanceSquared(b) < 6 * 6`), `v.limitLength(most)`, `v.planeProjection(normal)` (on the ground: `aim.planeProjection([0, 1, 0])`), and `a.signedAngleTo(b)`, with an axis for a `Vector3`.
+
+**Text (section 9, "Text tools"):** `replace` (the first one), `replaceAll` (every one), `startsWith`, `endsWith`, `indexOf` (letters from 0, or `nothing`), `slice(start, count)` and `repeat(times)`, every position and count in letters: æ, ø, å and 😀 are one each.
+
+**Lists (section 10, "Array tools"):** `units.convert(Unit u => u.at)` (what other languages call `map`), `sum`, `min` and `max` with a rule (`units.min(Unit u => u.at.distanceSquared(me))` is the nearest unit), and new lists from `reverse()` and `slice(start, count)`, `keyOf(value)` and `join(between)`.
+
+**Maths (section 9, "Maths tools"):** `Maths.tan`, `asin`, `acos` and `atan` in degrees, `Maths.log(x)` and `Maths.log(x, base)`, `Maths.exp(x)`, `Maths.snap(x, step)` for numbers and vectors, and `Maths.infinity`.
+
+- **Mistakes** for each, with the fix, and other languages' names pointing to Cas's: `map` shows `convert`, `substring` shows `slice`, `then` on a rotation shows `*`, `flattened` shows `planeProjection([0, 1, 0])`.
+- **`cas info`** lists every new tool with its signature and help (docs/editor-json.md).
+- **Speed:** the busiest new helpers are native code (eight more, in `tests/speed.rs`'s count); turning a direction works out a rotation's nine numbers once and keeps them; putting turns together works out the degrees only when they're read; and `convert`, `sum`, `min` and `max` with a one-line rule are written straight into the program's own loop, as a loop by hand is. Each is as quick as the loop it replaces, or quicker (`cargo test --release --test speed new_tools_timed -- --ignored --nocapture`): `convert` 1.5 times as quick as a loop with `add`, `join` 70 times as quick as joining in a loop, turning a thousand units each by its own facing 1.8 times as quick as the sines by hand, the nearest unit and a sum a little quicker than their loops, and the squared range check the same as `distanceTo` in a loop (in Luau's native code a square root costs little; the loop around it is most of the time). The speed programs and big programs time the same as 0.37.
+- **Tests:** `tests/run/tools_rotations.cas`, `tools_vectors.cas`, `tools_text.cas`, `tools_lists.cas` and `tools_maths.cas` (normal use, every edge: empty lists and text, æøå and emoji, vectors of length 0, opposite directions and turns, `nothing` in lists, destroyed modules, keys of their own, plain `Array`s, a rule that changes its list); `tests/mistakes/tools_038_mistakes.cas`, every mistake word for word; the new tools in `tests/fuzz.rs`'s random values and vector maths with `nothing` in a part, and in `tests/speed.rs`'s random programs, which print the same both ways (the old way calls the runtime's helpers for the rules written in place); and `new_tools_timed`, each tool against its loop.
+
 ## 0.37.0: work the engine does, awaited by game code
 
 Decision 207 (2026-12-17), the project lead's, with Claude's choices while building it (OPEN.md, "Made in 0.37"). Cascade Engine moves to 3D, and its first test game is a small RTS, with about a thousand units finding paths at once: work for the engine, on all its cores. Now game code can wait for it like any `async` method, and only that code waits:

@@ -353,6 +353,25 @@ fn statement_032(random: &mut Random) -> String {
     ALL[random.below(ALL.len())].to_string()
 }
 
+/// One random statement using 0.38's tools, for the same variables.
+fn statement_038(random: &mut Random) -> String {
+    const ALL: &[&str] = &[
+        "print(va.distanceSquared(vb), vc.distanceSquared(vc), va.lengthSquared(), vc.lengthSquared());",
+        "print(va.limitLength(f), vc.limitLength(2), va.planeProjection(vb), vc.planeProjection(vc));",
+        "print(vc.signedAngleTo(vc), va.signedAngleTo(vb, Vector3.up));",
+        "Rotation r: [a, b, f]; print(r.right(), r.up(), r * va, r * r, r.inverse(), r.angleTo(r));",
+        "Rotation r: [a, 90, 0]; print(r.lerp([0, b, 0], f), r.rotateTowards([0, 0, 0], a), Rotation.around(va, b));",
+        "print(Rotation.between(va, vb), Rotation.lookAt(va, vb, Vector3.up), Maths.snap(va, 0.5), Maths.snap(f, 0.25));",
+        "print(t.replace(\"a\", \"x\"), t.startsWith(\"a\"), t.endsWith(\"b\"), t.indexOf(\"b\"), t.slice(a, b), t.repeat(b), t.replaceAll(\"b\", t));",
+        "print(xs.convert(int n => n * f), xs.reverse(), xs.keyOf(2), xs.slice(a, b), xs.join(\", \"), ts.join(t));",
+        "print(xs.sum(int n => n * 2), xs.min(int n => -n), xs.max(int n => n), bs.convert(Box y => y.n), bs.min(Box y => y.f));",
+        "loop (int v in xs) { print(xs.convert(int n => n + v)); xs.add(v); }",
+        "print(Maths.tan(f), Maths.asin(f / 4), Maths.acos(0), Maths.atan(f), Maths.log(b), Maths.exp(f), Maths.infinity > f);",
+        "Array(Vector3) spots: bs.convert(Box y => y.at); print(spots, bs.max(Box y => y.at.distanceSquared(va)));",
+    ];
+    ALL[random.below(ALL.len())].to_string()
+}
+
 /// One random statement, using the method's variables: ints `a` and `b`, float `f`, bool `q`,
 /// text `t`, a `Box` `x`, an `Array(int)` `xs` and a plain `Array` `p`.
 fn statement(random: &mut Random) -> String {
@@ -461,10 +480,11 @@ fn program(random: &mut Random) -> String {
         ));
         out.push_str("    Grid(int) gr: Grid.filled(3, 2, 1);\n");
         for _ in 0..(2 + random.below(6)) {
-            let line = match random.below(3) {
+            let line = match random.below(4) {
                 0 => statement(random),
                 1 => statement_031(random),
-                _ => statement_032(random),
+                2 => statement_032(random),
+                _ => statement_038(random),
             };
             out.push_str(&format!("    {line}\n"));
         }
@@ -590,12 +610,14 @@ fn text_compares_the_same_letter_by_letter() {
 
 /// Only the runtime's busiest helpers are made native code as it loads (0.32): each adds to
 /// every start, and making the whole runtime native added about 86 ms. A new one must earn
-/// its place, and this number then goes up with it.
+/// its place, and this number then goes up with it. 0.38 added eight, each run for many
+/// things a frame: the squared distance and length of each size, turning a direction,
+/// turning one turn by another, `convert`, and `min` and `max` with a rule.
 #[test]
 fn only_a_few_runtime_helpers_are_native() {
     let native = cas::luau::RUNTIME.matches("@native").count();
     assert!(
-        (40..=75).contains(&native),
+        (40..=80).contains(&native),
         "{native} of the runtime's helpers are marked @native"
     );
     // Neither the debugger's side nor reloading's has any: they're loaded as plain Luau.
@@ -916,4 +938,141 @@ fn engine_waits_timed() {
             best.0, best.1, best.2
         );
     }
+}
+
+/// 0.38's tools against the loops written by hand that they replace, and the squared distance
+/// against the distance: each pair is the same work, so the tool must take no longer than its
+/// loop. Ignored unless asked for, and run with `--release`, for a pull request's numbers:
+/// `cargo test --release --test speed new_tools_timed -- --ignored --nocapture`.
+#[test]
+#[ignore = "times, for a pull request's numbers"]
+fn new_tools_timed() {
+    // A thousand units, set up the same way before each pair.
+    const SETUP: &str = "module Unit { Vector3 at: [0, 0, 0]; int cost: 1; Rotation facing: [0, 0, 0]; Vector3 degrees: [0, 0, 0]; }\n\
+        Array(Unit) units: [];\n\
+        loop (int i in 0..999) { Unit u: new Unit; u.at: [i % 37, 0, i % 91]; u.cost: i % 7; u.degrees: [i % 30, i % 360, i % 20]; u.facing: [i % 30, i % 360, i % 20]; units.add(u); }\n\
+        Array(Vector3) spots: units.convert(Unit u => u.at);\n\
+        Vector3 here: [10, 0, 20];\n\
+        Rotation facing: [10, 35, 5];\n\
+        Array(string) words: []; loop (int i in 0..999) { words.add(\"w{i}\"); }\n";
+    // (what's timed, the tool, the loop it replaces)
+    const PAIRS: &[(&str, &str, &str)] = &[
+        (
+            "1,000 x 1,000 range checks",
+            "method go() { int n: 0; loop (Vector3 a in spots) { loop (Vector3 b in spots) { is a.distanceSquared(b) < 100? then { n +: 1; } } } print(n); }",
+            "method go() { int n: 0; loop (Vector3 a in spots) { loop (Vector3 b in spots) { is a.distanceTo(b) < 10? then { n +: 1; } } } print(n); }",
+        ),
+        (
+            "1,000,000 directions turned, each by its own facing",
+            "method go() { Vector3 sum: [0, 0, 0]; loop 1000 { loop (Unit u in units) { sum +: u.facing * u.at; } } print(sum.x > 0); }",
+            "method go() { Vector3 sum: [0, 0, 0]; loop 1000 { loop (Unit u in units) { Vector3 d: u.degrees; Vector3 v: u.at; float cx: Maths.cos(d.x); float sx: Maths.sin(d.x); float cy: Maths.cos(d.y); float sy: Maths.sin(d.y); float cz: Maths.cos(d.z); float sz: Maths.sin(d.z);\n\
+             float x1: v.x * cz - v.y * sz; float y1: v.x * sz + v.y * cz; float y2: y1 * cx - v.z * sx; float z2: y1 * sx + v.z * cx; sum +: [x1 * cy + z2 * sy, y2, z2 * cy - x1 * sy]; } } print(sum.x > 0); }",
+        ),
+        (
+            "1,000,000 directions turned by one facing, its sines worked out once by hand",
+            "method go() { Vector3 sum: [0, 0, 0]; loop 1000 { loop (Vector3 v in spots) { sum +: facing * v; } } print(sum.x > 0); }",
+            "method go() { Vector3 sum: [0, 0, 0]; float cx: Maths.cos(10); float sx: Maths.sin(10); float cy: Maths.cos(35); float sy: Maths.sin(35); float cz: Maths.cos(5); float sz: Maths.sin(5);\n\
+             loop 1000 { loop (Vector3 v in spots) { float x1: v.x * cz - v.y * sz; float y1: v.x * sz + v.y * cz; float y2: y1 * cx - v.z * sx; float z2: y1 * sx + v.z * cx; sum +: [x1 * cy + z2 * sy, y2, z2 * cy - x1 * sy]; } } print(sum.x > 0); }",
+        ),
+        (
+            "1,000,000 turns put together",
+            "method go() { Rotation r: [0, 0, 0]; Rotation step: [0, 1, 0]; loop 1000000 { r: r * step; } print(r); }",
+            "method go() { Rotation r: [0, 0, 0]; float yaw: 0; loop 1000000 { yaw +: 1; r: [0, yaw % 360, 0]; } print(r); }",
+        ),
+        (
+            "1,000 x convert of 1,000 units",
+            "method go() { int n: 0; loop 1000 { Array(Vector3) at: units.convert(Unit u => u.at); n +: at.count(); } print(n); }",
+            "method go() { int n: 0; loop 1000 { Array(Vector3) at: []; loop (Unit u in units) { at.add(u.at); } n +: at.count(); } print(n); }",
+        ),
+        (
+            "1,000 x nearest of 1,000 units",
+            "method go() { Unit best: nothing; loop 1000 { best: units.min(Unit u => u.at.distanceSquared(here)); } print(best.at); }",
+            "method go() { Unit best: nothing; loop 1000 { float closest: Maths.infinity; loop (Unit u in units) { float d: u.at.distanceSquared(here); is d < closest? then { closest: d; best: u; } } } print(best.at); }",
+        ),
+        (
+            "1,000 x sum of 1,000 units",
+            "method go() { int n: 0; loop 1000 { n: units.sum(Unit u => u.cost); } print(n); }",
+            "method go() { int n: 0; loop 1000 { n: 0; loop (Unit u in units) { n +: u.cost; } } print(n); }",
+        ),
+        (
+            "1,000 x join of 1,000 words",
+            "method go() { string all: \"\"; loop 1000 { all: words.join(\", \"); } print(all.count()); }",
+            "method go() { string all: \"\"; loop 1000 { all: \"\"; loop (key k, string w in words) { is k == 0? then { all: w; } or { all: all + \", \" + w; } } } print(all.count()); }",
+        ),
+        (
+            "1,000 x keyOf in 1,000 words",
+            "method go() { key found: nothing; loop 1000 { found: words.keyOf(\"w999\"); } print(found); }",
+            "method go() { key found: nothing; loop 1000 { found: nothing; loop (key k, string w in words) { is w == \"w999\"? then { found: k; stop; } } } print(found); }",
+        ),
+        (
+            "1,000 x reverse of 1,000 units",
+            "method go() { int n: 0; loop 1000 { n +: units.reverse().count(); } print(n); }",
+            "method go() { int n: 0; loop 1000 { Array(Unit) back: []; loop (int i in units.count() - 1..0 by -1) { back.add(units[i]); } n +: back.count(); } print(n); }",
+        ),
+        (
+            "1,000 x slice of 100 from 1,000 units",
+            "method go() { int n: 0; loop 1000 { n +: units.slice(450, 100).count(); } print(n); }",
+            "method go() { int n: 0; loop 1000 { Array(Unit) piece: []; loop (int i in 450..549) { piece.add(units[i]); } n +: piece.count(); } print(n); }",
+        ),
+    ];
+    let once = |luau: &str| -> (f64, String) {
+        let mut out = Vec::new();
+        let start = std::time::Instant::now();
+        run_luau(luau, &mut out, CLOCK).expect("runs");
+        let took = start.elapsed().as_secs_f64() * 1000.0;
+        (took, String::from_utf8_lossy(&out).to_string())
+    };
+    let luau =
+        |source: &str| translate(source, false).unwrap_or_else(|m| panic!("{m:?}\n{source}"));
+    // The quickest of seven runs of each, taking turns, so the computer being busier at one
+    // moment slows neither more than the other.
+    let both = |tool: &str, by_hand: &str| -> ((f64, String), (f64, String)) {
+        let (a, b) = (luau(tool), luau(by_hand));
+        let (mut best_a, mut best_b) = ((f64::MAX, String::new()), (f64::MAX, String::new()));
+        for round in 0..14 {
+            let (which, best) = if round % 2 == 0 {
+                (&a, &mut best_a)
+            } else {
+                (&b, &mut best_b)
+            };
+            let (took, printed) = once(which);
+            if took < best.0 {
+                *best = (took, printed);
+            }
+        }
+        (best_a, best_b)
+    };
+    // Setting up alone, taken away from each time.
+    let setup_only = format!("{SETUP}end\n");
+    let ((setup, _), _) = both(&setup_only, &setup_only);
+    println!("| What | The tool | By hand | |\n| --- | ---: | ---: | --- |");
+    let mut slower = Vec::new();
+    for (what, tool, by_hand) in PAIRS {
+        let ((t, out_t), (h, out_h)) = both(
+            &format!("{SETUP}{tool}\ngo();\nend\n"),
+            &format!("{SETUP}{by_hand}\ngo();\nend\n"),
+        );
+        let (t, h) = (t - setup, h - setup);
+        println!(
+            "| {what} | {t:.1} ms | {h:.1} ms | {:.2} times as quick |",
+            h / t
+        );
+        // The same answer both ways (putting turns together is compared with making each
+        // turn from its degrees, which shows the last digits differently).
+        if !what.contains("put together") {
+            assert_eq!(out_t, out_h, "{what}");
+        }
+        assert!(
+            !out_t.contains("line ") && !out_h.contains("line "),
+            "{out_t}{out_h}"
+        );
+        if t > h * 1.05 {
+            slower.push(format!("{what}: {t:.1} ms, by hand {h:.1} ms"));
+        }
+    }
+    assert!(
+        slower.is_empty(),
+        "slower than by hand:\n{}",
+        slower.join("\n")
+    );
 }

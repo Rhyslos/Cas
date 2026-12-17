@@ -819,6 +819,43 @@ fn random_value(random: &mut Random, depth: usize) -> String {
         "Ease.Out(f)",
         "Ease.Bounce(i)",
         "v.reflect(v)",
+        "v.distanceSquared(v)",
+        "v.lengthSquared()",
+        "v.limitLength(f)",
+        "v.planeProjection(v)",
+        "v.signedAngleTo(v, Vector3.up)",
+        "rot.right()",
+        "rot * v",
+        "rot * rot",
+        "rot.inverse()",
+        "rot.angleTo(rot)",
+        "rot.lerp(rot, f)",
+        "rot.rotateTowards(rot, f)",
+        "Rotation.around(v, f)",
+        "Rotation.between(v, v)",
+        "Rotation.lookAt(v, v, v)",
+        "Maths.snap(f, i)",
+        "Maths.snap(v, f)",
+        "Maths.tan(f)",
+        "Maths.asin(f)",
+        "Maths.log(f, i)",
+        "Maths.exp(i)",
+        "Maths.infinity",
+        "s.replace(s, s)",
+        "s.indexOf(s)",
+        "s.slice(i, i)",
+        "s.repeat(i)",
+        "s.startsWith(s)",
+        "a.convert(int n => n * f)",
+        "a.convert(int n => s)",
+        "a.reverse()",
+        "a.keyOf(i)",
+        "a.slice(i, 1)",
+        "a.join(s)",
+        "a.sum(int n => f)",
+        "a.min(int n => n)",
+        "stuff.convert(int n => n)",
+        "stuff.join(s)",
         "col.r",
         "col.lerp(col, f)",
         "col.withAlpha(f)",
@@ -3313,14 +3350,31 @@ fn random_vector_maths_with_nothing_parts_stop_plainly() {
         "sp.follow({a}, {b}, 0.1)",
         "Maths.bezier({a}, {b}, {a}, 0.5)",
         "Maths.bezier({a}, {b}, {b}, {a}, f)",
+        "{a}.distanceSquared({b})",
+        "{a}.lengthSquared()",
+        "{a}.limitLength(2)",
+        "{a}.planeProjection({b})",
+        "Maths.snap({a}, 0.5)",
     ];
-    const ONLY3: &[&str] = &["{a}.cross({b})", "Rotation.lookAt({a}, {b})"];
-    const ONLY2: &[&str] = &["{a}.rotated(90)", "{a}.perpendicular()"];
+    const ONLY3: &[&str] = &[
+        "{a}.cross({b})",
+        "Rotation.lookAt({a}, {b})",
+        "Rotation.lookAt({a}, {b}, {a})",
+        "{a}.signedAngleTo({b}, {a})",
+        "Rotation.around({a}, 90)",
+        "Rotation.between({a}, {b})",
+        "rot * {a}",
+    ];
+    const ONLY2: &[&str] = &[
+        "{a}.rotated(90)",
+        "{a}.perpendicular()",
+        "{a}.signedAngleTo({b})",
+    ];
     let mut random = Random(0x7e57_0032_0000_0010);
     let mut ran = 0;
     for _ in 0..400 {
         let mut source = String::from(
-            "float maybe: nothing; float f: 1.5;\n\
+            "float maybe: nothing; float f: 1.5; Rotation rot: [0, 90, 0];\n\
              Vector3 v: [1, 2, 3]; v.y: maybe; Vector3 ok: [1, 1, 1];\n\
              Vector2 p: [1, 2]; p.x: maybe; Vector2 q: [3, 4];\n\
              Spring sp: 0.3;\nmodule D { Vector3 at: [0, 0, 0]; }\nD d: new D; d.at.z: maybe;\n",
@@ -3339,8 +3393,10 @@ fn random_vector_maths_with_nothing_parts_stop_plainly() {
                 .replace("{a}", from[random.below(from.len() - 1)])
                 .replace("{b}", from[random.below(from.len())]);
             let statement = match random.below(3) {
-                0 if !maths.contains("follow") && !maths.contains("lookAt") => {
+                0 if !maths.contains("follow") && !maths.contains("Rotation.") => {
                     let ty = if maths.contains("length()")
+                        || maths.contains("Squared")
+                        || maths.contains("signedAngleTo(")
                         || maths.contains("dot(")
                         || maths.contains("distanceTo(")
                         || maths.contains("angleTo(")
