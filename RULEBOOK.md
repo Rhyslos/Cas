@@ -285,9 +285,9 @@ int boxes: (23 / 10).ceil();    -- 3 boxes to hold 23 items
 | `Maths.moveTowards(now, target, step)` | `now` moved towards `target` by at most `step`, never past it |
 | `Maths.wrap(i, count)` | `i` counted round in a circle from `0` to `count - 1`: `Maths.wrap(-1, 5)` is `4` |
 | `Maths.smoothStep(a, b, x)` | `0` at `a` and before, `1` at `b` and after, and a smooth climb between that starts and ends slow: `Maths.smoothStep(0, 10, 5)` is `0.5` |
-| `Maths.deltaAngle(a, b)` | the shortest turn from angle `a` to angle `b`, in degrees, from -180 to 180: `Maths.deltaAngle(350, 10)` is `20` |
+| `Maths.deltaAngle(a, b)` | the shortest turn from angle `a` to angle `b`, in degrees, from -180 to 180: `Maths.deltaAngle(350, 10)` is `20.0` |
 | `Maths.moveTowardsAngle(now, target, step)` | `now` turned towards `target` the short way, by at most `step` degrees, never past it |
-| `Maths.lerpAngle(a, b, t)` | an angle between `a` and `b`, the short way round: `Maths.lerpAngle(350, 10, 0.5)` is `360` |
+| `Maths.lerpAngle(a, b, t)` | an angle between `a` and `b`, the short way round: `Maths.lerpAngle(350, 10, 0.5)` is `360.0` |
 | `Maths.bezier(start, bend, end, t)` | a point along a curve from `start` to `end`, pulled towards `bend`, `t` of the way along; with two bends, `Maths.bezier(start, bendA, bendB, end, t)`. For numbers and vectors |
 | `Maths.sin(x)`, `Maths.cos(x)`, `Maths.atan2(y, x)` | angles' maths, in degrees |
 | `Maths.tan(x)` | a slope's steepness at an angle in degrees: `Maths.tan(45)` is `1.0` |
@@ -316,7 +316,7 @@ loop (Vector3 e in enemies) {
 facing: Maths.moveTowardsAngle(facing, aim, 90 * delta);    -- turns 90 degrees a second, the short way
 ```
 
-- **`Maths.moveTowardsAngle`** gives `target` itself, as written, once it's there. On the way, it counts on from `now`, so it may pass 360 or go below 0: `Maths.moveTowardsAngle(350, 10, 15)` is `365`, the same way as 5.
+- **`Maths.moveTowardsAngle`** gives `target` itself, as written, once it's there. On the way, it counts on from `now`, so it may pass 360 or go below 0: `Maths.moveTowardsAngle(350, 10, 15)` is `365.0`, the same way as 5.
 - **`Maths.lerpAngle`** counts on from `a` the same way, and like `Maths.lerp`, a `t` below 0 or above 1 goes past either end.
 
 **Curves:** `Maths.bezier` gives a point along a smooth path that starts at `start`, bends towards each bend without touching it, and ends at `end`. `t` is how far along, from 0 (the start) to 1 (the end). It works on numbers, `Vector2`s and `Vector3`s, every point of one kind:
