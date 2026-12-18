@@ -196,6 +196,25 @@ impl<'a> Fields<'a> {
         self.call("host_write_static", (module, name, plain, false))
     }
 
+    /// The single module called `module` (as written: `"Game"`), since 0.40: a module like
+    /// any other, for [`Fields::list`], [`Fields::get`], [`Fields::set`], [`Fields::check`],
+    /// [`Fields::set_state`], [`Fields::load_state`] and [`Fields::snapshot`]. Single modules
+    /// are made as the program starts (`Hosted::start`), before its first line runs; before
+    /// that, a name that isn't a single module's, and a template's name are each refused, in
+    /// plain words.
+    pub fn single(&self, module: &str) -> Result<Module, Refused> {
+        let table: Table = self.call("host_single", module)?;
+        Ok(Module(table))
+    }
+
+    /// The names of the program's single modules, as written, in alphabetical order (0.40).
+    pub fn singles(&self) -> Result<Vec<String>, Refused> {
+        let names: Table = self.call("single_names", ())?;
+        Ok(names
+            .sequence_values::<String>()
+            .collect::<mlua::Result<_>>()?)
+    }
+
     /// Everything a module holds, to save it: see [`Snapshot`].
     pub fn snapshot(&self, module: &Module) -> Result<Snapshot, Refused> {
         let (list, state, name): (Table, Option<Table>, String) =

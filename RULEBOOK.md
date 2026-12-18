@@ -85,6 +85,9 @@ loop (int i in first..9 by 2) { … }    -- `first` a name, `by` the step
 await first(openA, openB);             -- straight after `await`, waits for the first task
 ```
 
+- **One of Cas's own words written as a name is one mistake, on its own line,** wherever the name is made (a variable, field, method, a method's value, module, state, option, data block, ability or event) or used, and every line after it is still read, `end` too: `method end() { … }` gives "`end` is one of Cas's own words, so it can't be used as a name. Give it another name, like `myEnd`." and nothing more. (Since 0.40.)
+- **Capitals matter, so a word spelt like one of Cas's in other capitals is a name like any other** (since 0.40): `float timer: 0;`, `int cooldown: 3;`, `string json: "";`, `module Base { … }`, set with `timer +: delta;` and read anywhere, as any name is. Only where code is trying to use Cas's own word does Cas point out the capitals: `timer t: 2;` (a type, then a name) says "Cas doesn't know `timer`. Capitals matter in names: write `Timer`.", and so do `Print("hi");`, `random.int(1, 6)` and a word alone on its line, such as `END`. A name of the program's own that was never made (`timer: 0;` with no `timer` made) gets the plain message for an unknown name: "Cas doesn't know `timer`. A variable is made with its type first, as in `int timer: 0;`."
+
 ## 4. lock
 
 `lock` makes a variable keep the value it starts with:

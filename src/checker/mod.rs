@@ -519,7 +519,11 @@ impl Checker<'_> {
 
     /// The mistake for a name Cas doesn't know, with a hint when one helps.
     fn unknown_name(&self, name: &str, as_method: bool) -> String {
-        if let Some(right) = crate::words::capitals_of_cas_word(name) {
+        // `Print`, `random.int(…)`: Cas's own word in the wrong capitals. A type that's never
+        // a value (`timer: 0;` with no `timer` made) is a name the program forgot to make.
+        if let Some(right) = crate::words::capitals_of_cas_word(name).filter(|right| {
+            crate::ast::Type::from_word(right).is_none() || crate::parser::LIBRARIES.contains(right)
+        }) {
             return format!(
                 "Cas doesn't know `{name}`. Capitals matter in names: write `{right}`."
             );

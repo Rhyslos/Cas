@@ -286,7 +286,12 @@ fn write_one(
     last.push_str(" V.begin(function()");
     last.push_str(&start_statics(reload, &modules));
     for d in modules.iter().filter(|d| d.one_of_a_kind) {
-        let made = format!("{} = V.new({});", writer.name(&d.name), module_ref(&d.name));
+        // Kept for a host too, which reaches a single module by its name (`V.host_single`).
+        let made = format!(
+            "{} = V.made_single({m}, V.new({m}));",
+            writer.name(&d.name),
+            m = module_ref(&d.name)
+        );
         let _ = write!(last, " {}", fresh_only(reload, &d.name, &made));
     }
     last.push_str(" for _, p in P do p() end end)");
@@ -441,7 +446,12 @@ fn write_files_with(
     last.push_str(" V.begin(function()");
     last.push_str(&start_statics(reload, &modules));
     for d in modules.iter().filter(|d| d.one_of_a_kind) {
-        let made = format!("{} = V.new({});", finish.name(&d.name), module_ref(&d.name));
+        // Kept for a host too, which reaches a single module by its name (`V.host_single`).
+        let made = format!(
+            "{} = V.made_single({m}, V.new({m}));",
+            finish.name(&d.name),
+            m = module_ref(&d.name)
+        );
         let _ = write!(last, " {}", fresh_only(reload, &d.name, &made));
     }
     // Each file's top of the file is a piece of its own: a problem in one doesn't stop the next.
@@ -1121,8 +1131,8 @@ mod tests {
         assert_eq!(lines[5], "v_d = V.new(C.Dog);");
         assert_eq!(
             lines[6],
-            "end; V.ready(C); V.begin(function() v_Game = V.new(C.Game); for _, p in P do p() end \
-             end)"
+            "end; V.ready(C); V.begin(function() v_Game = V.made_single(C.Game, V.new(C.Game)); \
+             for _, p in P do p() end end)"
         );
     }
 

@@ -21,6 +21,7 @@ mod time;
 mod values;
 
 pub use time::EASES;
+pub use values::LIBRARIES;
 
 use crate::ast::{Block, Program};
 use crate::mistake::{Mistakes, Pos};
@@ -374,6 +375,7 @@ impl<'t> Parser<'t, '_> {
                     );
                     return program(statements, line, imports, exports, export_all);
                 }
+                Some(t) if t.is_word("end") && self.end_set_as_name() => self.end_as_name(),
                 Some(t) if t.is_word("end") => {
                     let end_line = t.pos.line;
                     self.at += 1;
@@ -430,6 +432,41 @@ impl<'t> Parser<'t, '_> {
         }
     }
 
+    /// Whether the word next is one of Cas's own written where a name goes, as the sign after
+    /// it on the same line shows: `end: 0;`, `end +: 1;`, `print(end)`, `end.x`. Then it's
+    /// passed over with the mistake, never taken for the file's `end` or a block's.
+    pub(super) fn own_word_as_name(&self) -> bool {
+        const AFTER_A_NAME: [&str; 22] = [
+            ":", "+:", "-:", "*:", "/:", ".", "(", ")", "[", ",", ";", "+", "-", "*", "/", "==",
+            "!=", "<", ">", "<=", ">=", "??",
+        ];
+        self.own_word_before(&AFTER_A_NAME)
+    }
+
+    /// The same, for a statement starting with `end`: only a sign that sets or reads it (`end:
+    /// 0;`, `end +: 1;`, `end.x: 2;`) shows it's a name; `end;` is the file's end written with
+    /// a `;`, which has a mistake of its own.
+    pub(super) fn end_set_as_name(&self) -> bool {
+        self.own_word_before(&[":", "+:", "-:", "*:", "/:", ".", "[", "("])
+    }
+
+    fn own_word_before(&self, signs: &[&str]) -> bool {
+        let (Some(word), Some(next)) = (self.peek(), self.peek_at(1)) else {
+            return false;
+        };
+        matches!(&word.kind, crate::token::Kind::Word(w) if crate::words::is_reserved(w))
+            && next.pos.line == word.pos.line
+            && signs.iter().any(|s| next.is_sign(s))
+    }
+
+    /// `end: 0;` at the start of a statement: the mistake, and the statement passed over.
+    pub(super) fn end_as_name(&mut self) {
+        let at = self.peek().map_or_else(|| self.here(), |t| t.pos);
+        self.mistakes.add(at, own_word_as_name("end"));
+        self.at += 1;
+        self.skip_statement();
+    }
+
     /// Nothing but spaces and comments may follow `end`.
     fn after_end(&mut self, end_line: usize) {
         let Some(t) = self.peek() else { return };
@@ -468,6 +505,7 @@ impl<'t> Parser<'t, '_> {
                 None => {
                     return self.unclosed(open, statements);
                 }
+                Some(t) if t.is_word("end") && self.end_set_as_name() => self.end_as_name(),
                 Some(t) if t.is_word("end") => {
                     return self.unclosed(open, statements);
                 }
@@ -724,4 +762,13 @@ fn written(t: &Token) -> String {
         )),
         _ => t.shown(),
     }
+}
+
+/// The mistake for one of Cas's own words written as a name.
+pub(crate) fn own_word_as_name(word: &str) -> String {
+    format!(
+        "`{word}` is one of Cas's own words, so it can't be used as a name. Give it another \
+         name, like `my{}`.",
+        statements::capitalised(word)
+    )
 }

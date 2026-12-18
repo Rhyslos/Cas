@@ -4,6 +4,32 @@ What each version of Cas added, newest first.
 
 The language was called Veer until version 0.35, when it was renamed Cas. The entries before 0.35 keep the name they were written under: there, Veer means Cas, `veer` the `cas` command, `.vr` files `.cas` files, and Veer Game Engine Cascade Engine.
 
+## 0.40.0: clearer names, and more for engines
+
+Four things found while people made games with Cascade Engine: two about names in game code, and two the engine needs to show a game's values while it plays (decisions 215 and 216, with Claude's choices in OPEN.md, "Made in 0.40"). Programs that ran before run exactly as they did.
+
+**Cas's own words as names: one clear mistake.** A method, field, variable or anything else named with one of Cas's own words gets exactly one mistake, on its own line, and nothing after it is lost:
+
+```
+module Door {
+    method end() { print("shut"); }    -- line 2: `end` is one of Cas's own words, so it can't be used
+}                                      --         as a name. Give it another name, like `myEnd`.
+end
+```
+
+Before, `end` as a name also brought a confusing mistake about the module's `{` not being closed, and could hide every mistake after it. This works the same for every word of Cas's, wherever a name is made or used.
+
+**Names spelt like Cas's words in other capitals work.** Capitals matter, so `timer` isn't `Timer`: `float timer: 0;` is a name like any other, and now `timer +: delta;` and `timer: 0;` work too, where before they said "Cas doesn't know `timer`. Capitals matter in names: write `Timer`." even though the field was there. The same for `cooldown`, `task`, `json`, `spring`, `blueprint`, a module called `Base`, and every other spelling of a Cas word that isn't itself one. The hint about capitals stays where the code really means Cas's own word: `timer t: 2;` (the type, then a name), `Print("hi");`, `random.int(1, 6)`, `END`.
+
+**For engines (docs/host-api.md):**
+
+- **A field holding one of the engine's own things** (a stand-in, such as an `Entity`) now comes to the engine as `Value::StandIn`, with the module's name and the engine's own handle for it, such as the entity's ID, given as `V.stand_in`'s new third value. So the editor's live Properties can say which entity a field holds. **An engine that matches every kind of `Value` adds one line for it.** One whose thing is gone is still `nothing`, as the game sees it; and since Cas asks `is_gone` whenever it reads, between frames too, it must answer rightly then.
+- **Single modules by name:** `fields.single("Game")` gives a `single module`, so the editor can show and change `Game.money` while the game plays, with every call it already uses on modules. `fields.singles()` lists them. In Luau: `V.single`, `V.single_names` and `V.stand_in_handle`.
+
+- **Saving:** a host's `Snapshot` keeps a stand-in with its handle. Cas's own `Save` and `Json` leave it out, as they do any module a field holds.
+- **Speed:** unchanged (`tools/speed/speed.sh`, the pull request has the table).
+- **Tests:** `tests/names.rs` (every Cas word as a name, in every place one is made or used, one mistake on its line; every other spelling of a Cas word working as a field, variable and method's value; and 400 random programs mixing both), `tests/mistakes/own_words_as_names.cas`, `tests/mistakes/names_like_types_mistakes.cas`, `tests/run/names_like_types.cas`, `tests/host_singles.rs`, and new tests in `tests/host_stand_ins.rs`.
+
 ## 0.39.0: slice from start to stop, the stop included
 
 Decision 214 (2026-12-17), the project lead's, with Claude's choices for the edges (OPEN.md, "Made in 0.39"). `slice`'s second number is now **where to stop, not how many**, and the stop is included, for text and lists alike:

@@ -607,10 +607,19 @@ impl<'t> Parser<'t, '_> {
                     } else {
                         self.after_last()
                     };
+                    if self.own_word_as_name() {
+                        // `print(end)`, `end + 1`: a name that is one of Cas's own words.
+                        self.at += 1;
+                        return self.fail(pos, super::own_word_as_name(w));
+                    }
                     let message = if w == "end" || w == "then" {
                         self.value_missing()
                     } else {
-                        format!("`{w}` can't be used as a value.")
+                        format!(
+                            "`{w}` is one of Cas's own words, so it can't be used as a value. \
+                             If it's meant as a name, give it another one, like `my{}`.",
+                            super::statements::capitalised(w)
+                        )
                     };
                     return self.fail(at, message);
                 }
@@ -1091,7 +1100,7 @@ impl<'t> Parser<'t, '_> {
             if self.at_sign(")")
                 || self.at_sign(";")
                 || self.peek().is_none()
-                || self.at_word("end")
+                || (self.at_word("end") && !self.own_word_as_name())
             {
                 // `print(;` or `print(` at a line's end.
                 return self.fail(open, missing_bracket(name, open));

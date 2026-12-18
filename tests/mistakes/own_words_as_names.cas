@@ -1,0 +1,41 @@
+-- Cas's own words written as names (0.40): each gives one mistake, on its own line, and
+-- nothing after it is lost, even for `end`, the word that ends a file.
+module Door {
+    method end() { print("shut"); }
+    float end: 0;
+    method go(int end) { print("x"); }
+    method open() {
+        int end: 3;
+        end +: 1;
+        print(end);
+    }
+    event end();
+    method wait() { print("x"); }
+}
+
+module end {
+    int x: 0;
+}
+
+single module update {
+    int x: 0;
+}
+
+data Spot {
+    int end;
+}
+
+ability Opens {
+    method end();
+}
+
+state Mood = [Calm, end];
+state end = [A, B];
+int end: 1;
+end: 2;
+print(end + 1);
+int loop: 2;
+print(loop);
+method tidy(string return) { print("x"); }
+print("the last line is still read");
+end

@@ -2,7 +2,8 @@
 //! a host's call is given (`V.option_path`, `V.option_state`), and fields on a host's stand-in
 //! (`fields` in `V.hosted`, `V.stand_in`), read and set as game code uses them, read-only ones
 //! refused before running, and `V.hosted` checked against the library as the program starts,
-//! every problem word for word.
+//! every problem word for word. Since 0.40, a stand-in comes to a host in Rust as a
+//! `Value::StandIn`, with its module's name and the host's own handle for it.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -118,7 +119,14 @@ end
 local function remove(id)
     alive[id] = nil
 end
-return make, remove
+-- The same, with the host's own handle for it given to `V.stand_in` (0.40).
+local function make_handled(id, handle)
+    local e = V.stand_in("Entity", function(e) return not alive[data[e].id] end, handle)
+    data[e] = { id = id, x = 0, y = 0, layers = { 1 }, ground = false }
+    alive[id] = true
+    return e
+end
+return make, remove, make_handled
 "#;
 
 struct Game {
@@ -746,4 +754,417 @@ fn a_game_file_with_another_name_beside_the_library_is_fine() {
             .map(|m| m.contains(&"Entity".to_string())),
         Some(true)
     );
+}
+
+/// A game holding stand-ins every way a field can (0.40): on its own, in a list and in a plain
+/// `Array` (a data block can't hold a module); and a module of another kind, to be refused.
+const HOLDING: &str = "\
+import Entity from \"game\";
+
+module Door { int width: 1; }
+
+module Keeper {
+    Entity seen: nothing;
+    Array(Entity) crowd: [];
+    Array stuff: [];
+    Door door: nothing;
+    method say() {
+        print(\"seen at {seen.position}, {crowd.count()} in the crowd\");
+    }
+    method keep() {
+        Save.write(\"keeper\", self);
+        Keeper back: Save.read(\"keeper\");
+        print(\"saved: {back.seen == nothing}, {back.crowd.count()}; as JSON: {Json.write(self)}\");
+    }
+}
+end
+";
+
+/// The game above, a keeper on entity 1, and the host's `make_handled`.
+fn holding() -> (Game, cas::host::Module, Function) {
+    let (hosted, printed, started, back) = starting(LIBRARY, HOLDING, HOST_LUAU);
+    started.unwrap();
+    let game = Game {
+        hosted,
+        printed,
+        make: back.get(1).unwrap(),
+        remove: back.get(2).unwrap(),
+    };
+    let handled: Function = back.get(3).unwrap();
+    let e = game.entity(1);
+    let keeper = game.put_on("Keeper", &e);
+    (game, keeper, handled)
+}
+
+/// Runs `code` in Luau given `V`, the keeper and `things`, which it reads as `...`.
+fn luau(game: &Game, keeper: &cas::host::Module, things: &[&Table], code: &str) {
+    let f: Function = game
+        .hosted
+        .lua()
+        .load(format!("local V, keeper, a, b, c = ... {code}"))
+        .into_function()
+        .unwrap();
+    let mut args = vec![
+        cas::mlua::Value::Table(game.hosted.helpers().clone()),
+        cas::mlua::Value::Table(keeper.table().clone()),
+    ];
+    args.extend(things.iter().map(|t| cas::mlua::Value::Table((*t).clone())));
+    f.call::<()>(cas::mlua::MultiValue::from_vec(args)).unwrap();
+}
+
+fn stand_in(thing: &Table, handle: Option<Handle>) -> Value {
+    Value::StandIn {
+        module: "Entity".to_string(),
+        handle,
+        thing: cas::host::Module(thing.clone()),
+    }
+}
+
+use cas::host::{Handle, Value};
+
+/// A field holding a stand-in comes to a host in Rust as a `Value::StandIn` (0.40): its
+/// module's name, the host's handle for it as given (a whole number, another number, text, or
+/// none), and the stand-in itself, the very one the game holds. In lists and plain `Array`s
+/// too, through `list`, `get` and `snapshot`.
+#[test]
+fn a_stand_in_comes_to_the_host_with_its_module_and_handle() {
+    let (game, keeper, handled) = holding();
+    let a: Table = handled.call((7, 7)).unwrap();
+    let b: Table = handled.call((8, "door-3")).unwrap();
+    let c: Table = handled.call((9, 2.5)).unwrap();
+    let plain_one = game.entity(10);
+    luau(
+        &game,
+        &keeper,
+        &[&a, &b, &c],
+        "V.field_set(keeper, 'seen', a)
+         V.field_set(keeper, 'crowd', V.list({ b, c }, 'Entity'))
+         V.field_set(keeper, 'stuff', V.list({ a, 3 }, 'any'))",
+    );
+    let fields = game.hosted.fields();
+    let seen = fields.get(&keeper, "seen").unwrap();
+    assert_eq!(seen, stand_in(&a, Some(Handle::Int(7))));
+    let Value::StandIn { thing, .. } = &seen else {
+        unreachable!()
+    };
+    assert_eq!(thing.table(), &a, "the very stand-in the game holds");
+    assert_eq!(
+        fields.get(&keeper, "crowd").unwrap(),
+        Value::Array(vec![
+            (
+                Value::Int(0),
+                stand_in(&b, Some(Handle::Text("door-3".into())))
+            ),
+            (Value::Int(1), stand_in(&c, Some(Handle::Float(2.5)))),
+        ])
+    );
+    assert_eq!(
+        fields.get(&keeper, "stuff").unwrap(),
+        Value::Array(vec![
+            (Value::Int(0), stand_in(&a, Some(Handle::Int(7)))),
+            (Value::Int(1), Value::Int(3)),
+        ])
+    );
+    // A stand-in made without a handle has none.
+    fields
+        .set(
+            &keeper,
+            "crowd",
+            &Value::Array(vec![(Value::Int(0), stand_in(&plain_one, None))]),
+        )
+        .unwrap();
+    let listed = fields.list(&keeper).unwrap();
+    assert_eq!(
+        listed.iter().find(|f| f.name == "crowd").unwrap().value,
+        Value::Array(vec![(Value::Int(0), stand_in(&plain_one, None))])
+    );
+    assert_eq!(
+        listed.iter().find(|f| f.name == "seen").unwrap().value,
+        stand_in(&a, Some(Handle::Int(7)))
+    );
+    // A snapshot keeps them, and puts them back into a fresh keeper.
+    let saved = fields.snapshot(&keeper).unwrap();
+    assert!(saved
+        .fields
+        .contains(&("seen".to_string(), stand_in(&a, Some(Handle::Int(7))))));
+    let fresh = game.put_on("Keeper", &game.entity(2));
+    fields.restore(&fresh, &saved).unwrap();
+    assert_eq!(fields.snapshot(&fresh).unwrap().fields, saved.fields);
+}
+
+/// A stand-in whose thing is gone is `nothing`, as game code sees it: read as `Nothing`, left
+/// out of lists as game code leaves it, and refused when given, with the fix.
+#[test]
+fn a_stand_in_whose_thing_is_gone_is_nothing_to_the_host() {
+    let (game, keeper, handled) = holding();
+    let a: Table = handled.call((7, 7)).unwrap();
+    luau(&game, &keeper, &[&a], "V.field_set(keeper, 'seen', a)");
+    game.remove.call::<()>(7).unwrap();
+    let fields = game.hosted.fields();
+    assert_eq!(fields.get(&keeper, "seen").unwrap(), Value::Nothing);
+    assert_eq!(
+        fields.set(&keeper, "seen", &stand_in(&a, Some(Handle::Int(7)))),
+        Err(cas::host::Refused(
+            "`seen` can't be given a stand-in whose thing is gone (its `is_gone` says so): it \
+             counts as nothing. Give it `nothing`, or a thing still in the game."
+                .into()
+        ))
+    );
+}
+
+/// Writing a `Value::StandIn` is checked as a module is (0.40): the field takes it, game code
+/// then uses it, a field of another kind refuses it with the fix, and `check` changes nothing.
+/// A `Value::Module` holding a stand-in, as hosts got before 0.40, is still taken.
+#[test]
+fn a_host_gives_a_field_a_stand_in() {
+    let (game, keeper, handled) = holding();
+    let a: Table = handled.call((7, 7)).unwrap();
+    let fields = game.hosted.fields();
+    fields
+        .check(&keeper, "seen", &stand_in(&a, Some(Handle::Int(7))))
+        .unwrap();
+    assert_eq!(fields.get(&keeper, "seen").unwrap(), Value::Nothing);
+    fields
+        .set(&keeper, "seen", &stand_in(&a, Some(Handle::Int(7))))
+        .unwrap();
+    fields
+        .set(
+            &keeper,
+            "crowd",
+            &Value::Array(vec![(Value::Int(0), stand_in(&a, None))]),
+        )
+        .unwrap();
+    game.take_printed();
+    let say: Function = game
+        .hosted
+        .lua()
+        .load("local V, k = ... return function() V.begin(function() k:v_say() end) end")
+        .call((game.hosted.helpers().clone(), keeper.table().clone()))
+        .unwrap();
+    say.call::<()>(()).unwrap();
+    assert_eq!(game.take_printed(), "seen at [0.0, 0.0], 1 in the crowd\n");
+    // The handle and module given only describe it: the thing is what's set.
+    fields
+        .set(
+            &keeper,
+            "seen",
+            &Value::StandIn {
+                module: "Entity".into(),
+                handle: None,
+                thing: cas::host::Module(a.clone()),
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        fields.get(&keeper, "seen").unwrap(),
+        stand_in(&a, Some(Handle::Int(7)))
+    );
+    assert_eq!(
+        fields.set(&keeper, "door", &stand_in(&a, Some(Handle::Int(7)))),
+        Err(cas::host::Refused(
+            "`door` is a `Door`, so it can't hold an `Entity`. Give it a `Door`, or a module \
+             built on one."
+                .into()
+        ))
+    );
+    fields
+        .set(
+            &keeper,
+            "seen",
+            &Value::Module(cas::host::Module(a.clone())),
+        )
+        .unwrap();
+    // Cas's own `Save` and `Json` leave a stand-in out, as any module held by a field: it
+    // comes back `nothing`, and JSON writes `null` (a host's `Snapshot` keeps it).
+    let keep: Function = game
+        .hosted
+        .lua()
+        .load("local V, k = ... return function() V.begin(function() k:v_keep() end) end")
+        .call((game.hosted.helpers().clone(), keeper.table().clone()))
+        .unwrap();
+    keep.call::<()>(()).unwrap();
+    assert_eq!(
+        game.take_printed(),
+        "saved: true, 0; as JSON: {\"seen\":null,\"crowd\":[],\"stuff\":[],\"door\":null}\n"
+    );
+    // A stand-in's own fields are the host's: Cas says so rather than reading them.
+    assert_eq!(
+        fields.list(&cas::host::Module(a.clone())).unwrap_err().0,
+        "That's a stand-in for one of the host's own things (`V.stand_in`), so its fields are \
+         the host's, kept in the host's own tables: read and change them there. Cas reads and \
+         writes the fields of modules it made, like the one `V.attach` gives back."
+    );
+}
+
+/// A host's event can carry a `Value::StandIn` (0.40), as it can a module.
+#[test]
+fn an_event_carries_a_stand_in_given_from_rust() {
+    const LIB: &str = "\
+export module Entity {
+    event Entered(Entity who);
+    string name: \"\";
+}
+end
+";
+    const CODE: &str = "\
+import Entity from \"game\";
+module Zone {
+    link entity.Entered: entered;
+    method entered(Entity who) {
+        print(\"{who.name} came into {entity.name}\");
+    }
+}
+end
+";
+    const LUAU: &str = r#"
+local V = ...
+local names = setmetatable({}, { __mode = "k" })
+V.hosted = { Entity = { fields = { name = {
+    get = function(self) return names[self] end,
+    set = function(self, v) names[self] = v end,
+} } } }
+return function(name, id) local e = V.stand_in("Entity", nil, id); names[e] = name; return e end
+"#;
+    let (hosted, printed, started, back) = starting(LIB, CODE, LUAU);
+    started.unwrap();
+    let make: Function = back.get(1).unwrap();
+    let zone: Table = make.call(("the cave", 1)).unwrap();
+    let hero: Table = make.call(("Ada", 2)).unwrap();
+    let fields = hosted.lua().create_table().unwrap();
+    fields.set("entity", zone.clone()).unwrap();
+    hosted.attach("Zone", fields).unwrap();
+    hosted
+        .send(
+            &zone,
+            "Entered",
+            &[Value::StandIn {
+                module: "Entity".into(),
+                handle: Some(Handle::Int(2)),
+                thing: cas::host::Module(hero),
+            }],
+        )
+        .unwrap();
+    assert_eq!(printed.borrow().as_str(), "Ada came into the cave\n");
+}
+
+/// A host in Luau reads the handle back with `V.stand_in_handle` (0.40); `V.stand_in`'s third
+/// value must be a number or text, and `V.stand_in_handle` takes a stand-in.
+#[test]
+fn a_host_in_luau_reads_a_stand_ins_handle() {
+    let game = start();
+    let read: Function = game
+        .hosted
+        .lua()
+        .load(
+            "local V = ... return function(h) \
+             local e = V.stand_in('Entity', nil, h) \
+             return V.stand_in_handle(e) end",
+        )
+        .call(game.hosted.helpers().clone())
+        .unwrap();
+    assert_eq!(read.call::<i64>(42).unwrap(), 42);
+    assert_eq!(read.call::<String>("door-3").unwrap(), "door-3");
+    assert_eq!(read.call::<f64>(2.5).unwrap(), 2.5);
+    assert_eq!(read.call::<Option<i64>>(()).unwrap(), None);
+    assert_eq!(
+        game.refusal("V.stand_in(\"Entity\", nil, true)"),
+        "`V.stand_in`'s third value is the host's own handle for the thing, which Cas keeps and \
+         hands back to the host beside the stand-in: a number or text, like \
+         `V.stand_in(\"Entity\", gone, 42)`, and it was `true`."
+    );
+    assert_eq!(
+        game.refusal("V.stand_in(\"Entity\", nil, 0/0)"),
+        "`V.stand_in`'s third value is the host's own handle for the thing, which Cas keeps and \
+         hands back to the host beside the stand-in: a number or text, like \
+         `V.stand_in(\"Entity\", gone, 42)`, and it was the number nan."
+    );
+    assert_eq!(
+        game.refusal("V.stand_in_handle(5)"),
+        "`V.stand_in_handle` takes one of the host's stand-ins, made with `V.stand_in`, and was \
+         given the number 5."
+    );
+}
+
+/// Random values given to random fields of a keeper (0.40): stand-ins alive and gone, with and
+/// without handles, as `StandIn` and as `Module`, a module of another kind, `nothing`, numbers
+/// and text, and lists mixing them. Each is either refused, changing nothing, or taken, and
+/// then read back as it was given (a stand-in with the handle it was made with).
+#[test]
+fn random_stand_ins_given_to_random_fields_never_break_anything() {
+    let (game, keeper, handled) = holding();
+    let alive: Vec<Table> = (0..4)
+        .map(|i| handled.call::<Table>((100 + i, 100 + i)).unwrap())
+        .collect();
+    let bare = game.entity(200);
+    let gone: Table = handled.call((300, "gone")).unwrap();
+    game.remove.call::<()>(300).unwrap();
+    let door: cas::host::Module = game
+        .hosted
+        .attach("Door", game.hosted.lua().create_table().unwrap())
+        .unwrap();
+    let fields = game.hosted.fields();
+    let mut seed: u64 = 0x5eed_0040;
+    let mut below = |n: usize| {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        (seed % n as u64) as usize
+    };
+    for round in 0..2000 {
+        let one = |below: &mut dyn FnMut(usize) -> usize| -> (Value, Value) {
+            match below(7) {
+                0 | 1 => {
+                    let i = below(alive.len());
+                    let thing = &alive[i];
+                    let read = stand_in(thing, Some(Handle::Int(100 + i as i64)));
+                    let given = if below(2) == 0 {
+                        Value::Module(cas::host::Module(thing.clone()))
+                    } else {
+                        stand_in(thing, None)
+                    };
+                    (given, read)
+                }
+                2 => (stand_in(&bare, None), stand_in(&bare, None)),
+                3 => (
+                    stand_in(&gone, Some(Handle::Text("gone".into()))),
+                    Value::Nothing,
+                ),
+                4 => (Value::Module(door.clone()), Value::Module(door.clone())),
+                5 => (Value::Nothing, Value::Nothing),
+                _ => {
+                    let n = below(9) as i64;
+                    (Value::Int(n), Value::Int(n))
+                }
+            }
+        };
+        let name = ["seen", "crowd", "stuff", "door"][below(4)];
+        let (given, read) = if name == "seen" || name == "door" {
+            one(&mut below)
+        } else {
+            let mut given = Vec::new();
+            let mut read = Vec::new();
+            for i in 0..below(4) {
+                let (g, r) = one(&mut below);
+                given.push((Value::Int(i as i64), g));
+                read.push((Value::Int(i as i64), r));
+            }
+            (Value::Array(given), Value::Array(read))
+        };
+        let before = fields.get(&keeper, name).unwrap();
+        match fields.set(&keeper, name, &given) {
+            Ok(()) => {
+                let now = fields.get(&keeper, name).unwrap();
+                assert_eq!(now, read, "round {round}: {name} given {given:?}");
+            }
+            Err(refused) => {
+                assert!(!refused.0.is_empty());
+                assert!(!refused.0.contains("attempt to"), "{}", refused.0);
+                assert_eq!(
+                    fields.get(&keeper, name).unwrap(),
+                    before,
+                    "round {round}: {name}"
+                );
+            }
+        }
+    }
 }

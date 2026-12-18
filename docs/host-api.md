@@ -7,7 +7,8 @@ A **host** is a program that runs Cas inside itself, such as a game engine (the 
 - **debug** it: breakpoints, pausing, stepping, and reading the call stack and values, without any JSON;
 - **read and write a module's fields by name**, with Cas's types, for a Properties panel and for saving a game and loading it back;
 - **stand in for its own things** with fields and methods of its own (since 0.20.4), and **link** one thing's event to another's method from Rust, as an editor's Links tab does;
-- **do heavy work on its own threads** (since 0.37), such as finding paths for a thousand units, while the game's code that asked waits for it with `await`: [Work the engine does](#work-the-engine-does-async-methods-answered-later).
+- **do heavy work on its own threads** (since 0.37), such as finding paths for a thousand units, while the game's code that asked waits for it with `await`: [Work the engine does](#work-the-engine-does-async-methods-answered-later);
+- **reach a single module by its name** (since 0.40), such as `Game.money`, to show and change it while the game plays: [Single modules](#single-modules).
 
 Everything here is in the `cas` crate with its default `run` feature: `cas::host`, `cas::debug` and `cas::project`. `cas run --debug` and `cas run --reload` are a thin layer of JSON over the same calls ([debug-json.md](debug-json.md), [reload-json.md](reload-json.md)), so the two always behave the same.
 
@@ -29,6 +30,14 @@ LUAU_CXXFLAGS = "-DNDEBUG"
 ```
 
 **Native code** (since 0.30, decision 197): Cas's `run` feature turns on mlua's `luau-jit`, so the Luau Cas brings can turn code into the computer's own native code, which runs faster. Cargo joins features together, so this is the host's Luau too, on Windows and Linux alike. `Hosted::new` loads Cas's runtime ready-made, as Luau's bytecode made when Cas was built, with only its busiest helpers made native code (since 0.32; made native whole, it would take about 86 ms longer to load), then leaves native code on for what's loaded after it: the program, new code from a reload, and the host's own Luau. Of the program, only the code that runs often is made native (since 0.33; see below). When the program was translated for debugging, native code stays off, since the debugger reads each piece of code's place on the call stack, which only plain Luau keeps exactly. A host that wants plain Luau calls `game.lua().enable_jit(false)` after `Hosted::new` and before `start()`: the program and everything loaded after it is then plain Luau, doing exactly the same, only slower. What a host chooses before `Hosted::new` is replaced by it.
+
+**Changed in 0.40** (decisions 215 and 216): one thing a host may need to do, and the rest is added.
+
+- **A field holding one of the host's stand-ins now comes as [`Value::StandIn`](#a-stand-in-as-a-value)** `{ module, handle, thing }`, with the library module's name and the host's own handle for it, where it came as `Value::Module` before. **A host that matches every kind of `Value` adds an arm for it** (Rust says where); one that matches `Value::Module` to show a module's name shows `module` (and `handle`) instead. Writing a `Value::Module` holding a stand-in still works, so snapshots kept from before restore as they did.
+- **`V.stand_in(module, is_gone, handle)`** takes the host's own handle for the thing (a number or text, such as the entity's ID), handed back with it; **`V.stand_in_handle(thing)`** reads it in Luau. New in `cas::host`: `Handle`.
+- **Single modules by name:** [`Fields::single(name)`](#single-modules) and `Fields::singles()`, and in Luau `V.single(name)` and `V.single_names()`.
+- **`is_gone` is asked whenever Cas reads a stand-in,** between frames too, when a host lists fields for its Properties panel: one that can only answer during a frame (because the host's world is lent to Cas only then) makes every stand-in look gone between frames, so the host gets `Nothing`. This was always so; it's said here since it's easy to miss.
+- A module's Luau now makes its single modules with `V.made_single(C.Game, V.new(C.Game))`, the runtime's own, so a host can find them.
 
 **Changed in 0.37** (decision 207): nothing a host must do; everything is added. A host can now answer an `async` method of its library **later**, from work done on its own threads: [Work the engine does](#work-the-engine-does-async-methods-answered-later). New in `cas::host`: `Pending`, `Answers`, and on `Hosted` `later`, `finish`, `finish_lua`, `fail`, `take_cancelled`, `is_waiting` and `answers`; in Luau, `V.later`, `V.finish`, `V.fail`, `V.take_cancelled` and `V.is_waiting`. The Luau Cas writes gives each module with `async` methods that give something back an `M.__gives` (the runtime's own, like `M.__methods`). `Options` and every call that was there are unchanged, so hosts written before build and run as they did; a host function given straight in `V.hosted` for an `async` method still answers at once.
 
@@ -128,7 +137,10 @@ A host's own versions of its library's methods (`V.hosted`) give Cas's values ba
 | `V.send_from(thing, event, …)` | (since 0.20.3) the thing sends its event, as if its own code had: see [Sending a thing's event](#sending-a-things-event) |
 | `V.option_path(value)` | (since 0.20.4) the path of an option a host's call is given, as written: `"Awake.Wary"`. Given anything that isn't an option, it stops plainly |
 | `V.option_state(value)` | (since 0.20.4) the name of that option's state, as written: `"Mood"` |
-| `V.stand_in(module, is_gone)` | (since 0.20.4) a new stand-in for one of the host's things, as a module of its library: see [A host's own things](#a-hosts-own-things-stand-ins-and-their-fields) |
+| `V.stand_in(module, is_gone, handle)` | (since 0.20.4; `handle` since 0.40) a new stand-in for one of the host's things, as a module of its library: see [A host's own things](#a-hosts-own-things-stand-ins-and-their-fields) |
+| `V.stand_in_handle(thing)` | (since 0.40) the handle given to `V.stand_in` for this stand-in, or `nil` when none was given |
+| `V.single(name)` | (since 0.40) the single module called `name`, as written: see [Single modules](#single-modules) |
+| `V.single_names()` | (since 0.40) the names of the program's single modules, as written, in alphabetical order |
 | `V.destroy(module)` | (promised since 0.25.1) destroys a module as Cas's own `destroy` does: events it sent still waiting are heard first, `exit` runs for its option, its timers and waiting code stop, it leaves every array holding it, its parts go with it, and it counts as `nothing` from then on. Destroying one already gone does nothing. For a host taking away a thing its modules are on |
 | `V.stop(message)` | (promised since 0.20.3) stops the code that called the host, with a plain message shown like Cas's own problems, with the caller's file and line: `main.cas, line 12: entity.tileAt( … ) was given nothing: …`. As with Cas's own problems, that piece of code stops and the game goes on (the whole program stops under `strict;`). Write it as Cas's messages are: what's wrong, and how to put it right |
 
@@ -174,15 +186,17 @@ V.hosted = {
         lineTrace = function(self, from, to) … end,
     },
 }
--- Once the program has started, an entity for each of the engine's:
-local e = V.stand_in("Entity", function(e) return not engine.exists(ids[e]) end)
+-- Once the program has started, an entity for each of the engine's, with its ID as the handle:
+local e = V.stand_in("Entity", function(e) return not engine.exists(ids[e]) end, id)
 ids[e] = id
 ```
 
 - **Game code uses a stand-in like any module:** `entity.position` runs the field's `get`, given the stand-in; `entity.position: [1, 2];` (and `+:` and the rest) its `set`, given the stand-in and the value; `entity.lineTrace(…)` the host's method. Values are Cas's own, as for methods.
 - **A field with only `get` can only be read.** It's written `lock` in the library (`lock bool isOnGround: false;`), and setting it is a mistake before running, wherever the checker can see it: "`entity.isOnGround` can only be read: the host keeps it, so game code reads it but never sets it. To change it, look in the host's documents for a method of `Entity` that does." (Changing a part of one, `entity.velocity.x: 2;`, and tweening one are mistakes too.) Should a set get past the checker, it stops plainly as it happens.
 - **Everything given is checked against the library as the program starts:** a field the library's module doesn't have (with those it has), one it has that isn't given (every field but its static ones, parts and private ones), a `set` given for a `lock` field ("Leave its `set` out."), only a `get` for a field that isn't `lock` ("Write it `lock` in `Entity` …, or give it a `set` too."), and a field given anything but `{ get = …, set = … }` functions. Each is a plain problem naming it.
-- **`V.stand_in(module, is_gone)`** gives a new, empty table standing for one of the host's things, as a module of its library, by its name as written. The host keeps what it needs about the thing in its own tables, keyed by the stand-in (weakly, as above). `is_gone`, if given, is asked whether the thing is gone; once it says so, the stand-in counts as `nothing` for game code, and what's linked to it no longer hears it. It works once the program has started (`start()`), and only for a module `V.hosted` gives, with `fields` when the module has any. Each refusal says plainly what it takes.
+- **`V.stand_in(module, is_gone, handle)`** gives a new, empty table standing for one of the host's things, as a module of its library, by its name as written. The host keeps what it needs about the thing in its own tables, keyed by the stand-in (weakly, as above). `is_gone`, if given, is asked whether the thing is gone; once it says so, the stand-in counts as `nothing` for game code, and what's linked to it no longer hears it, and a host reading it gets `Nothing` too. **`is_gone` is asked whenever Cas reads the stand-in, between frames as well** (a Properties panel listing fields while the game plays): it must answer rightly then too, or the thing looks gone. It works once the program has started (`start()`), and only for a module `V.hosted` gives, with `fields` when the module has any. Each refusal says plainly what it takes.
+- **`handle`** (since 0.40), if given, is the host's own handle for the thing: a number or text, such as the entity's ID or its name. Cas keeps it and never uses it; it comes back to the host beside the stand-in, as a [`Value::StandIn`](#a-stand-in-as-a-value) from Rust and with `V.stand_in_handle(thing)` in Luau, so a Properties panel can show which thing a field holds ("Entity 42", or the entity's name). Anything but a number or text is refused: "`V.stand_in`'s third value is the host's own handle for the thing, which Cas keeps and hands back to the host beside the stand-in: a number or text, like `V.stand_in("Entity", gone, 42)`, and it was `true`."
+- **A stand-in's own fields are the host's:** `Fields::list` and the rest, given a stand-in, say so ("That's a stand-in for one of the host's own things (`V.stand_in`), so its fields are the host's, kept in the host's own tables: read and change them there. …"), rather than reading them.
 - **A stand-in is one of its module's kind** everywhere a module is: `entity like Entity`, a field or variable holding an `Entity`, what an event carries (`V.send_from(zone, "Entered", hero)`), and `V.send_from` and `Hosted::send` sending its events.
 - **A stand-in is never `self`** (since 0.21): `self` is always the Cas module whose code is running. In a module put on one of the host's things with `V.attach`, `self` is that module, and `entity` the thing it's on; game code can hand on either (`World.all.add(self);`, `follow(entity);`).
 - **Modules Cas makes of the same library module** (`new Entity`, `V.attach("Entity", …)`) keep their fields themselves, as written: `fields` is for the host's stand-ins.
@@ -445,8 +459,32 @@ fields.set_static("Goblin", "count", &Value::Int(0))?;
 | an array | `Array(vec![(key, item), …])`, keys `Int` (0, 1, 2… for a list), `Text` or `Option` |
 | a grid | `Grid { width, height, squares }`, row by row |
 | a module | `Module(Module)`, by reference: the very one the game holds |
+| one of the host's stand-ins (since 0.40) | `StandIn { module, handle, thing }`: [below](#a-stand-in-as-a-value) |
 | a `Blueprint` (since 0.20, called `Kind` until 0.24) | `Blueprint("Health")`: the module's name, as written; checked, when written, to be a module that fits the field's `Blueprint(…)`. Until 0.24 this was `Value::Kind("Health")`: see the note below |
 | a method kept as a value, `Task`, `Timer`, `Cooldown`, `Tween`, `Spring`, a game's own `Random` | `Other { kind, text }`: read only |
+
+### A stand-in as a value
+
+Since 0.40 (decision 215), a field (or an array's item, an event's value, an answer) holding one of the host's [stand-ins](#a-hosts-own-things-stand-ins-and-their-fields) comes to a host in Rust as **`Value::StandIn`**:
+
+```rust
+match fields.get(&guard, "target")? {
+    Value::StandIn { module, handle: Some(Handle::Int(id)), thing } => {
+        // "Entity", the engine's own ID for it, and the stand-in itself (keys the host's tables)
+        show(&format!("{module} {}", engine.name_of(id)));
+    }
+    Value::StandIn { module, handle: None, .. } => show(&module),
+    Value::Nothing => show("nothing"),
+    other => show(&format!("{other:?}")),
+}
+```
+
+- **`module`** is the library module's name as written (`"Entity"`); **`handle`** is what the host gave `V.stand_in` as its third value, as a **`Handle`**: `Int(i64)` for a whole number, `Float(f64)` for any other number, `Text(String)`, or `None` when none was given; **`thing`** is the stand-in itself, by reference (`thing.table()`), so a host that keyed its own tables by the stand-in finds it there.
+- **A stand-in whose thing is gone is `Nothing`,** as game code sees it (its `is_gone` said so).
+- **Writing one** (`Fields::set`, `check`, `restore`, `attach_with`, `Hosted::send`, `Hosted::finish`) is checked as a module is: a field of another kind refuses it ("`door` is a `Door`, so it can't hold an `Entity`. Give it a `Door`, or a module built on one."), and so does one whose thing is gone ("`seen` can't be given a stand-in whose thing is gone (its `is_gone` says so): it counts as nothing. Give it `nothing`, or a thing still in the game."). The `thing` is what's written: `module` and `handle` only describe it. A `Value::Module` holding a stand-in, as hosts got before 0.40, is still taken.
+- **Why a kind of value of its own,** rather than `Value::Module` with a handle: a stand-in isn't a module Cas made (`Fields::list` refuses it, since its fields are the host's), so a `Value::Module` holding one was a trap; the handle comes as a plain value, with nothing to ask of Luau; and a `match` says which is which.
+- **A host in Luau** gets the stand-in itself, as before (`V.field_get`, `V.field_list`), and reads its handle with `V.stand_in_handle(thing)`.
+- **Saving:** a [`Snapshot`](#saving-and-loading-a-module) keeps a stand-in as a `Value::StandIn`, by reference, with its handle, and `restore` puts it back. A host saving to disk writes the module's name and handle, and when loading finds or makes its stand-in for that handle and gives it back. Cas's own `Save` and `Json` can't make the host's things, so, as for any module a field holds, a field holding a stand-in isn't saved and comes back `nothing` (JSON writes `null`), which `cas check`'s hint about saving modules holding other modules already says.
 
 **Renamed in 0.24:** `Value::Kind` is now `Value::Blueprint`, as the type is now written `Blueprint` in Cas (decision 177). Rust can't keep an old name for one of an enum's variants beside the new one, so a host matching or making `Value::Kind(…)` changes it to `Value::Blueprint(…)`; nothing else about it changes. The Luau helpers keep their names (`V.like`, `V.list`, `V.attach` never had "kind" in them).
 
@@ -466,6 +504,30 @@ fields.set_static("Goblin", "count", &Value::Int(0))?;
 - **A module's own state is changed on its own, two ways:** `set_state` puts it in another option as its own code would, so `exit` and `enter` run; `load_state` puts it there quietly, as loading a save does: no `exit` or `enter` runs, what the options it leaves had started stops, `stateTime` counts from now and `stateOrigin` stays as it was. Writing `state` as a field is refused, pointing to these.
 - **Static fields** are reached by the module's name: `statics("Goblin")`, `get_static`, `set_static`. A module built with `like` shares its static values with the module they're written in.
 
+### Single modules
+
+A `single module` (`single module Game { int money: 0; }`, the rulebook's section 13) is one of a kind, used by its name. Since 0.40 (decision 216), a host reaches one by its name the way it reaches static fields, and then uses it as any module: an editor shows and changes `Game.money` while the game plays.
+
+```rust
+let fields = game.fields();
+let shop = fields.single("Game")?;                         // the very module game code calls `Game`
+fields.set(&shop, "money", &Value::Int(250))?;
+for field in fields.list(&shop)? { /* … */ }
+fields.set_state(&shop, &Value::Option { state: "Phase".into(), option: "Playing".into() })?;
+let saved = fields.snapshot(&shop)?;                       // and fields.restore(&shop, &saved) later
+for name in fields.singles()? { /* "Game", "World": for an editor's list */ }
+```
+
+```lua
+local game = V.single("Game")
+V.field_set(game, "money", 250)
+```
+
+- **`Fields::single(name) -> Result<Module, Refused>`** gives the single module, by its name as written, the same one every time: [`list`](#reading-and-writing-fields), `get`, `set`, `check`, `state`, `set_state`, `load_state`, `snapshot` and `restore` all work on it, with nothing new for each. **`Fields::singles()`** gives every single module's name, in alphabetical order. A single module from another file or from the host's library is reached the same way, by its name.
+- **When it's there:** single modules are made as the program starts (`Hosted::start`), one after another, before its first line runs, and stay for the whole game; through a reload a single module is the same one, keeping its values, and one the new code adds is made then. Before `start()`, every name is refused, saying so: "`Game` can't be reached yet: single modules are made as the program starts (`start()`), before its first line runs. Ask for it after `start()`." While they're being made (a host's method called from the first one's `init`), one not made yet says the same in its own words.
+- **Refusals,** each a plain `Refused`: a name that isn't a single module's, with those there are ("There's no single module called `Gaem`. Single modules: `Game` and `World`."), or, in a program with none, how one is written; a template's name ("`Goblin` isn't a single module: it's a template, made with `new` as many times as the game needs, so there's no one `Goblin` to reach. Reach each copy through what holds it, and its static fields by the module's name."); and one game code destroyed ("`Game` was destroyed, so its fields can't be read or changed."). Names are matched as written, capitals and all.
+- A single module is never put on the host's things (`attach` refuses it, as before).
+
 ### Saving and loading a module
 
 ```rust
@@ -473,7 +535,7 @@ let saved: Snapshot = fields.snapshot(&goblin)?;     // later…
 fields.restore(&fresh_goblin, &saved)?;
 ```
 
-A **`Snapshot`** is everything one module holds, as plain values: its module's name, its state's option, every field (private and locked ones too), and each of its parts as a snapshot of its own. Methods kept as values, tasks, timers and cooldowns aren't in it, as a save never holds them. Fields holding other modules hold them by reference, so a host saving to disk swaps each for its own name for that thing, and back when loading.
+A **`Snapshot`** is everything one module holds, as plain values: its module's name, its state's option, every field (private and locked ones too), and each of its parts as a snapshot of its own. Methods kept as values, tasks, timers and cooldowns aren't in it, as a save never holds them. Fields holding other modules hold them by reference, so a host saving to disk swaps each for its own name for that thing, and back when loading; a stand-in comes as a [`Value::StandIn`](#a-stand-in-as-a-value) with the host's handle for it (since 0.40), ready to write down. A [single module](#single-modules) is saved and loaded the same way: `fields.snapshot(&fields.single("Game")?)`.
 
 **`restore`** checks everything (every field, every part, the state) before changing anything, so a snapshot that doesn't fit, say a field taken out of the game since, changes nothing; the `Refused` names the first thing that didn't fit. Fields the snapshot doesn't name keep their values, and the state goes in quietly, as with `load_state`. A host loading saves from an older version of its game can take fields out of the snapshot first: it's plain data.
 
@@ -489,6 +551,8 @@ A host's own Luau gets the same calls on `V`, with Cas's own Luau values, made w
 | `V.field_get(m, name)`, `V.field_set(m, name, value)` | one field; `field_set` keeps a checked copy of an array or grid given |
 | `V.state_get(m)`, `V.state_set(m, option)`, `V.state_load(m, option)` | the module's own state: `state_set` runs `exit` and `enter`, `state_load` doesn't |
 | `V.static_list(name)`, `V.static_get(name, field)`, `V.static_set(name, field, value)` | static fields, by the module's name |
+| `V.single(name)`, `V.single_names()` | (since 0.40) a [single module](#single-modules) by its name, for the calls above, and the names of them all |
+| `V.stand_in_handle(thing)` | (since 0.40) the handle the host gave `V.stand_in` for a stand-in a field holds |
 
 ### Blueprints in a host's library
 
@@ -508,4 +572,4 @@ A number given for an `int` must be whole; one for a `float` may be any.
 
 ## The example host
 
-`tests/host_stand_ins.rs` is a host whose entities are stand-ins, with fields read, set and read-only, options read by path and state, and `V.hosted` checked against the library as the program starts, every problem word for word; `tests/host_links.rs` links from the host, refuses every link that can't be, and keeps or cuts links through a reload. `tests/host_attach.rs` puts modules on things with starting values of every kind and checks every refusal against `Fields::set`'s; `tests/host_helpers.rs` pins the stable Luau helpers. `tests/host_session.rs` is a small host, as a game engine would be: a library giving every module `entity`, its own Luau putting modules on things, a frame loop that stops calling frames while paused, new code put in between frames, a `Steer` stepping through an `update`, and a library whose `get`, `has` and `all` take blueprints, filled in by the host. `tests/host_await.rs` answers `async` methods later (0.37): every kind of answer, in the order given, from worker threads, `V.later` from Luau, every way of cancelling, finishing twice and after a cancel, failures and wrong answers word for word, holding, a reload, `all` and `first`, the debugger stepping over, and random orders of all of it. `tests/host_fields.rs` reads and writes every type, gives a field's hints, checks every refusal's message (`tests/host/refusals.txt`), saves a goblin and loads it into another, and writes thousands of random values, none of which may break anything.
+`tests/host_stand_ins.rs` is a host whose entities are stand-ins, with fields read, set and read-only, options read by path and state, and `V.hosted` checked against the library as the program starts, every problem word for word; `tests/host_links.rs` links from the host, refuses every link that can't be, and keeps or cuts links through a reload. `tests/host_attach.rs` puts modules on things with starting values of every kind and checks every refusal against `Fields::set`'s; `tests/host_helpers.rs` pins the stable Luau helpers. `tests/host_session.rs` is a small host, as a game engine would be: a library giving every module `entity`, its own Luau putting modules on things, a frame loop that stops calling frames while paused, new code put in between frames, a `Steer` stepping through an `update`, and a library whose `get`, `has` and `all` take blueprints, filled in by the host. `tests/host_await.rs` answers `async` methods later (0.37): every kind of answer, in the order given, from worker threads, `V.later` from Luau, every way of cancelling, finishing twice and after a cancel, failures and wrong answers word for word, holding, a reload, `all` and `first`, the debugger stepping over, and random orders of all of it. `tests/host_fields.rs` reads and writes every type, gives a field's hints, checks every refusal's message (`tests/host/refusals.txt`), saves a goblin and loads it into another, and writes thousands of random values, none of which may break anything. Since 0.40, `tests/host_stand_ins.rs` also reads stand-ins as `Value::StandIn` with their handles and writes them back, and `tests/host_singles.rs` reaches single modules by name, from Rust and Luau, with every refusal.

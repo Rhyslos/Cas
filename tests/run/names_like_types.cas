@@ -1,0 +1,69 @@
+-- Names spelt like Cas's types and tools in other capitals (0.40): `timer`, `cooldown`,
+-- `task`, `json` and the rest are names like any other, so they're set with `:`, `+:` and the
+-- others, and read, as fields, variables and a method's values, inside modules and out.
+module Base {
+    int x: 1;
+}
+
+module Fuse {
+    float timer: 0;
+    int cooldown: 3;
+    string json: "j";
+    Spring spring: 0.3;
+    method tick(float step) {
+        timer +: step;
+        timer *: 2;
+        cooldown -: 1;
+        self.cooldown *: 1;
+        json: json + "!";
+        print("timer {timer}, cooldown {cooldown}, json {json}");
+    }
+    method reset(float timer) {
+        timer +: 1;
+        self.timer: timer;
+        print("reset to {self.timer}");
+    }
+}
+
+module Kid like Fuse {
+    timer: 5;
+    method twice() {
+        timer: timer * 2;
+        print(timer);
+    }
+}
+
+Fuse fuse: new Fuse;
+fuse.tick(0.5);
+fuse.reset(2);
+fuse.timer +: 1;
+fuse.cooldown: 10;
+print(fuse.timer, fuse.cooldown);
+
+Kid kid: new Kid;
+kid.twice();
+
+float task: 1;
+task +: 2;
+task: task * 2;
+print(task);
+
+method blueprint(int vector2) {
+    int grid: vector2;
+    grid +: 1;
+    vector2 -: 1;
+    print(grid, vector2);
+}
+blueprint(5);
+
+-- A module called `Base` is the program's own, though `base` is a word of Cas's.
+Base made: new Base;
+made.x: 2;
+print(made.x);
+
+loop 2 {
+    string maths: "m";
+    maths: maths + "!";
+    print(maths);
+}
+end

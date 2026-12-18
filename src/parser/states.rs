@@ -87,13 +87,19 @@ impl<'t> Parser<'t, '_> {
                     pos,
                     ..
                 }) => {
-                    return self.fail(
-                        *pos,
-                        format!(
-                            "`{w}` is one of Cas's own words, so it can't be an option's name. \
-                             Give the option another name."
-                        ),
+                    let message = format!(
+                        "`{w}` is one of Cas's own words, so it can't be an option's name. Give \
+                         the option another name."
                     );
+                    let at = *pos;
+                    // `[Calm, end]`: passed over with the mistake, so skipping on never takes
+                    // it for the file's `end`.
+                    if self.peek_at(1).is_some_and(|n| {
+                        n.pos.line == at.line && [",", "]", "["].iter().any(|s| n.is_sign(s))
+                    }) {
+                        self.at += 1;
+                    }
+                    return self.fail(at, message);
                 }
                 Some(t) if t.pos.line == open.line || t.pos.line == self.after_last().line => {
                     let message = if t.is_sign(";") || t.is_word("end") {

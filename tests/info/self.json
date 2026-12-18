@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "cas": "0.39.0",
+  "cas": "0.40.0",
   "file": "self.cas",
   "files": ["self.cas"],
   "definitions": [

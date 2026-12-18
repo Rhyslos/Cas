@@ -1,0 +1,15 @@
+-- The capitals hint (0.40) is kept where code is trying to use Cas's own type or word, and
+-- left out where a name of the program's own is meant.
+timer t: 2;
+vector2 v: [1, 2];
+Print("hi");
+random.int(1, 6);
+-- No `cooldown` was made here: the plain message for a name Cas doesn't know.
+cooldown: 3;
+print(spring + 1);
+module Holder {
+    method go() {
+        task +: 1;
+    }
+}
+end
