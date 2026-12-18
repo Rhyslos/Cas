@@ -46,6 +46,18 @@ pub enum Value {
     },
     /// A module, by reference: the very one the game holds, never a copy.
     Module(Module),
+    /// One of the host's own things, standing in for a module of its library (`V.stand_in`,
+    /// docs/host-api.md, "A host's own things"), since 0.40: the library module's name as
+    /// written (`"Entity"`), the host's own handle for it as given to `V.stand_in` (such as
+    /// the entity's ID), and the stand-in itself, by reference, so a host that keys its own
+    /// tables by the stand-in still finds it. A stand-in the host says is gone is `Nothing`,
+    /// as game code sees it. Written back (`Fields::set`, `restore`, `Hosted::finish`, …), the
+    /// `thing` is what's given; `module` and `handle` only describe it.
+    StandIn {
+        module: String,
+        handle: Option<Handle>,
+        thing: Module,
+    },
     /// A `Blueprint`: the name of one of the program's modules, as written (decision 162).
     /// Called `Value::Kind` until 0.24, when the type was renamed (decision 177).
     Blueprint(String),
@@ -55,6 +67,16 @@ pub enum Value {
         kind: String,
         text: String,
     },
+}
+
+/// The host's own handle for one of its stand-ins, as it gave it to `V.stand_in` (0.40): a
+/// number or text, kept by Cas for the host and never used. A whole number comes back as
+/// `Int`, any other number as `Float`.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Handle {
+    Int(i64),
+    Float(f64),
+    Text(String),
 }
 
 /// A module made by the game, by reference: the same one the program holds. Two are equal only
@@ -187,6 +209,10 @@ impl Value {
                 t.raw_set("t", "module")?;
                 t.raw_set("v", m.0.clone())?;
             }
+            Value::StandIn { thing, .. } => {
+                t.raw_set("t", "stand_in")?;
+                t.raw_set("v", thing.0.clone())?;
+            }
             Value::Blueprint(name) => {
                 t.raw_set("t", "kind")?;
                 t.raw_set("v", name.as_str())?;
@@ -282,6 +308,22 @@ impl Value {
             "kind" => Value::Blueprint(t.get("v")?),
             "module" => match t.get::<Lua_>("v")? {
                 Lua_::Table(m) => Value::Module(Module(m)),
+                _ => Value::Nothing,
+            },
+            "stand_in" => match t.get::<Lua_>("v")? {
+                Lua_::Table(thing) => Value::StandIn {
+                    module: t.get("m")?,
+                    handle: match t.get::<Lua_>("h")? {
+                        Lua_::Integer(n) => Some(Handle::Int(n)),
+                        Lua_::Number(n) if n.fract() == 0.0 && n.abs() <= 9007199254740991.0 => {
+                            Some(Handle::Int(n as i64))
+                        }
+                        Lua_::Number(n) => Some(Handle::Float(n)),
+                        Lua_::String(s) => Some(Handle::Text(s.to_string_lossy())),
+                        _ => None,
+                    },
+                    thing: Module(thing),
+                },
                 _ => Value::Nothing,
             },
             _ => Value::Other {

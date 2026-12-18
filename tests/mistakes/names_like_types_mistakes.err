@@ -1,0 +1,8 @@
+names_like_types_mistakes.cas, line 3: Cas doesn't know `timer`. Capitals matter in names: write `Timer`.
+names_like_types_mistakes.cas, line 4: Cas doesn't know `vector2`. Capitals matter in names: write `Vector2`.
+names_like_types_mistakes.cas, line 5: Cas doesn't know `Print`. Capitals matter in names: write `print`.
+names_like_types_mistakes.cas, line 6: Cas doesn't know `random`. Capitals matter in names: write `Random`.
+names_like_types_mistakes.cas, line 8: Cas doesn't know `cooldown`. A variable is made with its type first, as in `int cooldown: 0;`.
+names_like_types_mistakes.cas, line 9: Cas doesn't know `spring`. A variable is made with its type first, as in `int spring: 0;`.
+names_like_types_mistakes.cas, line 12: Cas doesn't know `task`. A variable is made with its type first, as in `int task: 0;`.
+Nothing was run.

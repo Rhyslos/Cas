@@ -25,7 +25,7 @@ mod value;
 
 pub use fields::{Field, Fields, Hints, Refused, Snapshot};
 pub use later::{Answers, Pending};
-pub use value::{Module, Value};
+pub use value::{Handle, Module, Value};
 
 use std::cell::RefCell;
 use std::rc::Rc;

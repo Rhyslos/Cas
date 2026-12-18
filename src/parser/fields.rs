@@ -163,6 +163,7 @@ impl<'t> Parser<'t, '_> {
                     self.module_unclosed(open);
                     break;
                 }
+                Some(t) if t.is_word("end") && self.end_set_as_name() => self.end_as_name(),
                 Some(t) if t.is_word("end") => {
                     self.module_unclosed(open);
                     break;

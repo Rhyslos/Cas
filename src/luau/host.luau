@@ -14,6 +14,19 @@
 -- template `name`, its host's fields given in `fields` ({ entity = … }) before its `init`
 -- runs.
 
+-- The host's own handle for each of its stand-ins (`V.stand_in`'s third value, 0.40): a number
+-- or text Cas keeps for the host and never uses, handed back beside the stand-in.
+local stand_in_handles = setmetatable({}, { __mode = "k" })
+
+-- Each single module once it's made (`V.made_single`, as the program starts), by its template,
+-- so a host can reach it by name (0.40).
+local singles_made = setmetatable({}, { __mode = "k" })
+
+function V.made_single(module, made)
+	singles_made[module] = made
+	return made
+end
+
 -- The template called `name`: by its inside name or as written.
 local function template(name: string)
 	local modules = V.modules or {}
@@ -219,7 +232,7 @@ do
 			return "an array"
 		elseif t == "grid" then
 			return "a grid"
-		elseif t == "module" then
+		elseif t == "module" or t == "stand_in" then
 			if V.gone(p.v) then
 				return "a module that was destroyed"
 			end
@@ -420,7 +433,7 @@ do
 						error("There's no state called `" .. tostring(p.state) .. "`, so " .. where .. " can't be given `" .. tostring(p.state) .. "." .. tostring(p.v) .. "`.", 0)
 					end
 					return option_of(state, p.v, where, kind)
-				elseif t == "module" then
+				elseif t == "module" or t == "stand_in" then
 					return build(p, { module = false }, where)
 				end
 				error(where .. " is in a plain `Array`, and a host can give one only numbers, text, `true` or `false`, vectors, rotations, colours, options and modules, not " .. given(p) .. ".", 0)
@@ -534,10 +547,15 @@ do
 			end
 			return module
 		elseif kind.module ~= nil or kind.can then
-			if t ~= "module" then
+			-- A stand-in comes from Rust as a `stand_in` (0.40) or, as before, a `module`.
+			if t ~= "module" and t ~= "stand_in" then
 				wrong(where, kind, p)
 			end
 			local m = p.v
+			local stand_in = type(m) == "table" and getmetatable(m)
+			if V.gone(m) and stand_in and rawget(stand_in, "__stand_in") == true then
+				error(where .. " can't be given a stand-in whose thing is gone (its `is_gone` says so): it counts as nothing. Give it `nothing`, or a thing still in the game.", 0)
+			end
 			if V.gone(m) then
 				error(where .. " can't be given a module that was destroyed: it counts as nothing. Give it `nothing`, or a module still in the game.", 0)
 			end
@@ -634,9 +652,12 @@ do
 				values[i] = { meta.names[i], plain(x[k], kind_here, seen) }
 			end
 			return { t = "data", name = meta.shown or meta.word, v = values }
-		elseif meta and (rawget(meta, "__module") == true or rawget(meta, "__stand_in") == true) then
-			-- A module Cas made, or a host's stand-in for one of its library's.
+		elseif meta and rawget(meta, "__module") == true then
 			return { t = "module", v = x }
+		elseif meta and rawget(meta, "__stand_in") == true then
+			-- A host's stand-in for one of its library's modules (0.40): its module's name and
+			-- the host's own handle for it, beside the stand-in itself.
+			return { t = "stand_in", m = rawget(meta, "__shown"), h = stand_in_handles[x], v = x }
 		end
 		return { t = "other", kind = V.kind(x), v = show(x) }
 	end
@@ -647,6 +668,9 @@ do
 			error("This module was destroyed, so its fields can't be read or changed. Ask whether it's still there first.", 0)
 		end
 		local meta = type(m) == "table" and getmetatable(m)
+		if meta and rawget(meta, "__stand_in") == true then
+			error("That's a stand-in for one of the host's own things (`V.stand_in`), so its fields are the host's, kept in the host's own tables: read and change them there. Cas reads and writes the fields of modules it made, like the one `V.attach` gives back.", 0)
+		end
 		if not meta or rawget(meta, "__module") ~= true or rawget(meta, "__static") == m then
 			error("That isn't a module: a host reads and writes the fields of modules Cas made, like the one `V.attach` gives back.", 0)
 		end
@@ -660,6 +684,59 @@ do
 			error("There's no module called `" .. tostring(name) .. "`. Check its name as it's written in the program.", 0)
 		end
 		return module
+	end
+
+	-- Every single module's name as written, in the order of the names (0.40).
+	local function single_names(): { string }
+		local out = {}
+		for _, m in V.modules or {} do
+			if rawget(m, "__one") then
+				table.insert(out, rawget(m, "__shown") or m.__name)
+			end
+		end
+		table.sort(out)
+		return out
+	end
+
+	-- The single module called `name`, as written (0.40), or an error saying why there's none.
+	local function single_called(name)
+		if type(name) ~= "string" then
+			error("A single module is reached by its name, as text, like \"Game\", and this was given " .. (if name == nil then "nothing" else "a " .. type(name)) .. ".", 0)
+		end
+		if V.modules == nil then
+			error("`" .. name .. "` can't be reached yet: single modules are made as the program starts (`start()`), before its first line runs. Ask for it after `start()`.", 0)
+		end
+		local module = template(name)
+		if module == nil or rawget(module, "__module") ~= true then
+			local names = single_names()
+			if #names == 0 then
+				error("There's no single module called `" .. name .. "`: the program has none. A single module is written `single module " .. name .. " { … }`.", 0)
+			end
+			error("There's no single module called `" .. name .. "`. Single modules: " .. listed(names) .. ".", 0)
+		end
+		local shown = rawget(module, "__shown") or module.__name
+		if not rawget(module, "__one") then
+			error("`" .. shown .. "` isn't a single module: it's a template, made with `new` as many times as the game needs, so there's no one `" .. shown .. "` to reach. Reach each copy through what holds it, and its static fields by the module's name.", 0)
+		end
+		local made = singles_made[module]
+		if made == nil then
+			error("`" .. shown .. "` isn't made yet: single modules are made as the program starts (`start()`), one after another before its first line runs, and `" .. shown .. "` comes later. Ask for it after `start()`.", 0)
+		end
+		if V.gone(made) then
+			error("`" .. shown .. "` was destroyed, so its fields can't be read or changed.", 0)
+		end
+		return made
+	end
+
+	-- For a host in Rust and in Luau alike: the single module itself, a module like any other.
+	function V.host_single(name)
+		return single_called(name)
+	end
+
+	V.single = single_called
+
+	function V.single_names()
+		return single_names()
 	end
 
 	-- Every field of `module`, those of the modules it's built on first: each { key, name,
@@ -1840,12 +1917,15 @@ do
 	-- `V.stand_in(module, is_gone)`: a new stand-in for one of the host's things, as a module
 	-- of its library (`"Entity"`): its fields and methods are those `V.hosted` gives for it.
 	-- `is_gone(stand_in)`, if given, says whether the thing is gone, so it counts as nothing.
-	function V.stand_in(name, is_gone)
+	function V.stand_in(name, is_gone, handle)
 		if type(name) ~= "string" then
 			V.stop("`V.stand_in` takes the name of a module of the host's library, as text, like `V.stand_in(\"Entity\")`, and was given " .. what_given(name) .. ".")
 		end
 		if is_gone ~= nil and type(is_gone) ~= "function" then
 			V.stop("`V.stand_in`'s second value says whether the thing is gone: a function given the stand-in, like `V.stand_in(\"" .. name .. "\", function(e) return not engine.exists(ids[e]) end)`, and it was " .. what_given(is_gone) .. ".")
+		end
+		if handle ~= nil and not ((type(handle) == "number" and handle == handle and handle ~= math.huge and handle ~= -math.huge) or type(handle) == "string") then
+			V.stop("`V.stand_in`'s third value is the host's own handle for the thing, which Cas keeps and hands back to the host beside the stand-in: a number or text, like `V.stand_in(\"" .. name .. "\", gone, 42)`, and it was " .. what_given(handle) .. ".")
 		end
 		if V.modules == nil then
 			V.stop("`V.stand_in` works once the program has started (`start()`), since the library's modules are made then.")
@@ -1870,7 +1950,19 @@ do
 		if is_gone ~= nil then
 			gone_of[e] = is_gone
 		end
+		if handle ~= nil then
+			stand_in_handles[e] = handle
+		end
 		return e
+	end
+
+	-- `V.stand_in_handle(thing)` (0.40): the handle the host gave `V.stand_in` for it, or nil.
+	function V.stand_in_handle(thing)
+		local meta = type(thing) == "table" and getmetatable(thing)
+		if not meta or rawget(meta, "__stand_in") ~= true then
+			V.stop("`V.stand_in_handle` takes one of the host's stand-ins, made with `V.stand_in`, and was given " .. what_given(thing) .. ".")
+		end
+		return stand_in_handles[thing]
 	end
 
 	-------------------------------------------------------------------------------------------

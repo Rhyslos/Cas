@@ -206,6 +206,7 @@ impl<'t> Parser<'t, '_> {
         let close = loop {
             match self.peek() {
                 None => break self.module_unclosed(open),
+                Some(t) if t.is_word("end") && self.end_set_as_name() => self.end_as_name(),
                 Some(t) if t.is_word("end") => break self.module_unclosed(open),
                 Some(_) if self.at_free_semicolon() => self.at += 1,
                 Some(t) if t.is_sign("}") => {

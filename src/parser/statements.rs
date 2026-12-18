@@ -281,7 +281,16 @@ impl<'t> Parser<'t, '_> {
                 ),
             ),
             w => {
-                if let Some(right) = capitals_of_cas_word(w) {
+                // `timer t: 2;` is the type `Timer` written in small letters; `timer: 0;`,
+                // `timer +: delta;`, `timer.stop();` and `Base b: …;` use a name of the
+                // program's own, which the checker finds (and hints at the capitals only when
+                // there's no such name).
+                let declares = matches!(self.peek_at(1).map(|t| &t.kind), Some(Kind::Word(_)));
+                // A word alone on its line (`END` as the last line) is never a statement.
+                let alone = self.peek_at(1).is_none_or(|t| t.pos.line != pos.line);
+                if let Some(right) = capitals_of_cas_word(w)
+                    .filter(|right| alone || (declares && Type::from_word(right).is_some()))
+                {
                     return self.fail(
                         pos,
                         format!(
@@ -595,7 +604,10 @@ impl<'t> Parser<'t, '_> {
         }
         let message = if is_later_word(w) {
             not_ready(w)
-        } else if let Some(right) = capitals_of_cas_word(w) {
+        } else if let Some(right) =
+            capitals_of_cas_word(w).filter(|right| Type::from_word(right).is_some())
+        {
+            // `timer t: 2;` for `Timer`; but `Base` or `Print` may be the program's own module.
             format!("Cas doesn't know the type `{w}`. Capitals matter in names: write `{right}`.")
         } else if is_reserved(w) {
             missing.to_string()
@@ -877,14 +889,19 @@ impl<'t> Parser<'t, '_> {
                 ..
             }) => {
                 if is_reserved(w) {
-                    return self.fail(
-                        *pos,
-                        format!(
-                            "`{w}` is one of Cas's own words, so it can't be used as a name. \
-                             Give it another name, like `my{}`.",
-                            capitalised(w)
-                        ),
-                    );
+                    // Written as a name (`method end()`, `float end: 0;`), the word is passed
+                    // over with the mistake, so skipping to the next statement doesn't stop at
+                    // it: `end` there would be taken for the file's end.
+                    let (at, message) = (*pos, super::own_word_as_name(w));
+                    if self.peek_at(1).is_some_and(|n| {
+                        n.pos.line == at.line
+                            && ["(", ")", ":", ";", "{", ",", "=", "+:", "-:", "*:", "/:"]
+                                .iter()
+                                .any(|s| n.is_sign(s))
+                    }) {
+                        self.at += 1;
+                    }
+                    return self.fail(at, message);
                 }
                 self.at += 1;
                 Some((w.clone(), *pos))
@@ -1421,7 +1438,7 @@ pub(super) fn marks_outside_module(word: &str) -> String {
 }
 
 /// A word with a capital first letter: `loop` → `Loop`, for example names like `myLoop`.
-fn capitalised(word: &str) -> String {
+pub(super) fn capitalised(word: &str) -> String {
     let mut letters = word.chars();
     match letters.next() {
         Some(first) => first.to_uppercase().chain(letters).collect(),
