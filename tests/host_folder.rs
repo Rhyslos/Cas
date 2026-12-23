@@ -179,6 +179,20 @@ fn mistakes_speak_of_the_host() {
 }
 
 #[test]
+fn two_files_exporting_one_name_are_said_at_the_second() {
+    let door = "export module Door { }\nend\n";
+    let folder = project("twice", &[("code/hero.cas", door), ("code/door.cas", door)]);
+    let whole = format!("{HOST_FOLDER}/whole-game.cas");
+    let out = said(&cas(&folder, &["check", &whole], ""));
+    assert!(
+        out.contains("code/door.cas, line 1: ")
+            && out.contains("both export `Door`, and Test Engine loads the game's code together"),
+        "{out}"
+    );
+    fs::remove_dir_all(folder).unwrap();
+}
+
+#[test]
 fn info_knows_the_library_and_what_comments_say() {
     let folder = project("info", &[]);
     let out = cas(&folder, &["info", "--stdin", "code/hero.cas"], HERO);

@@ -205,8 +205,40 @@ impl HostFolder {
             .cloned()
             .unwrap_or(file);
         for m in mistakes {
+            if let Some((message, file)) = self.exported_twice(m, names) {
+                (m.message, m.pos.file) = (message, file);
+                (m.pos.line, m.pos.column) = (1, 1);
+                continue;
+            }
             m.message = self.said(&m.message, &shown);
         }
+    }
+
+    /// Two of the project's files exporting one name, found in the `whole` file, which nobody
+    /// edits: said of those files, at the second one.
+    fn exported_twice(&self, m: &Mistake, names: &[String]) -> Option<(String, usize)> {
+        let whole = format!("{HOST_FOLDER}/{}.cas", self.whole.as_ref()?);
+        let slashed = |n: &String| n.replace('\\', "/");
+        if !slashed(names.get(m.pos.file)?).ends_with(&whole) {
+            return None;
+        }
+        let (name, rest) = m
+            .message
+            .strip_prefix('`')?
+            .split_once("` is already imported from ")?;
+        let (first, rest) = rest.split_once(" (line ")?;
+        let second = rest
+            .split_once("so it can't come from ")?
+            .1
+            .split_once(" too:")?
+            .0;
+        let file = names.iter().position(|n| n == second)?;
+        let message = format!(
+            "{first} and {second} both export `{name}`, and {} loads the game's code together, so \
+             only one of them can. Rename one, or take `export` off the one no other file imports.",
+            self.program
+        );
+        Some((message, file))
     }
 
     fn said(&self, message: &str, shown: &str) -> String {
