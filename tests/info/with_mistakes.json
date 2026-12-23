@@ -1,10 +1,10 @@
 {
   "format": 1,
-  "cas": "0.40.0",
+  "cas": "0.41.0",
   "file": "with_mistakes.cas",
   "files": ["with_mistakes.cas"],
   "definitions": [
-    {"id": 0, "name": "Goblin", "kind": "module", "type": "module", "file": "with_mistakes.cas", "line": 2, "column": 8, "endColumn": 14, "visible": {"file": "with_mistakes.cas", "from": 1, "to": 9}, "inside": null, "exported": false, "locked": false, "members": [{"name": "hp", "kind": "field", "type": "int", "definition": 1, "from": "Goblin"}]},
+    {"id": 0, "name": "Goblin", "kind": "module", "type": "module", "file": "with_mistakes.cas", "line": 2, "column": 8, "endColumn": 14, "visible": {"file": "with_mistakes.cas", "from": 1, "to": 9}, "inside": null, "exported": false, "locked": false, "about": "Mistakes don't stop it: everything it can work out is still there.", "members": [{"name": "hp", "kind": "field", "type": "int", "definition": 1, "from": "Goblin"}]},
     {"id": 1, "name": "hp", "kind": "field", "type": "int", "file": "with_mistakes.cas", "line": 3, "column": 9, "endColumn": 11, "visible": {"file": "with_mistakes.cas", "from": 2, "to": 4}, "inside": 0, "exported": false, "locked": false, "start": {"kind": "int", "value": 10}},
     {"id": 2, "name": "g", "kind": "variable", "type": "Goblin", "file": "with_mistakes.cas", "line": 5, "column": 8, "endColumn": 9, "visible": {"file": "with_mistakes.cas", "from": 1, "to": 9}, "inside": null, "exported": false, "locked": false, "start": null},
     {"id": 3, "name": "s", "kind": "variable", "type": "string", "file": "with_mistakes.cas", "line": 7, "column": 8, "endColumn": 9, "visible": {"file": "with_mistakes.cas", "from": 1, "to": 9}, "inside": null, "exported": false, "locked": false, "start": null}

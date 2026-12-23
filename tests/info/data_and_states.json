@@ -1,10 +1,10 @@
 {
   "format": 1,
-  "cas": "0.40.0",
+  "cas": "0.41.0",
   "file": "data_and_states.cas",
   "files": ["data_and_states.cas"],
   "definitions": [
-    {"id": 0, "name": "Move", "kind": "data", "type": "data", "file": "data_and_states.cas", "line": 2, "column": 6, "endColumn": 10, "visible": {"file": "data_and_states.cas", "from": 1, "to": 16}, "inside": null, "exported": false, "locked": false, "members": [{"name": "speed", "kind": "value", "type": "float", "definition": 1, "from": "Move"}, {"name": "clip", "kind": "value", "type": "string", "definition": 2, "from": "Move"}]},
+    {"id": 0, "name": "Move", "kind": "data", "type": "data", "file": "data_and_states.cas", "line": 2, "column": 6, "endColumn": 10, "visible": {"file": "data_and_states.cas", "from": 1, "to": 16}, "inside": null, "exported": false, "locked": false, "about": "Data blocks, their values in braces, and data attached to a state.", "members": [{"name": "speed", "kind": "value", "type": "float", "definition": 1, "from": "Move"}, {"name": "clip", "kind": "value", "type": "string", "definition": 2, "from": "Move"}]},
     {"id": 1, "name": "speed", "kind": "value", "type": "float", "file": "data_and_states.cas", "line": 3, "column": 11, "endColumn": 16, "visible": {"file": "data_and_states.cas", "from": 1, "to": 16}, "inside": 0, "exported": false, "locked": false},
     {"id": 2, "name": "clip", "kind": "value", "type": "string", "file": "data_and_states.cas", "line": 4, "column": 12, "endColumn": 16, "visible": {"file": "data_and_states.cas", "from": 1, "to": 16}, "inside": 0, "exported": false, "locked": false},
     {"id": 3, "name": "Pose", "kind": "state", "type": "state", "file": "data_and_states.cas", "line": 6, "column": 7, "endColumn": 11, "visible": {"file": "data_and_states.cas", "from": 1, "to": 16}, "inside": null, "exported": false, "locked": false, "members": [{"name": "Idle", "kind": "option", "type": "Pose", "definition": 4, "from": "Pose"}, {"name": "Run", "kind": "option", "type": "Pose", "definition": 5, "from": "Pose"}, {"name": "Run.Fast", "kind": "option", "type": "Pose", "definition": 6, "from": "Pose"}]},

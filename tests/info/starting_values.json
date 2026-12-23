@@ -1,10 +1,10 @@
 {
   "format": 1,
-  "cas": "0.40.0",
+  "cas": "0.41.0",
   "file": "starting_values.cas",
   "files": ["starting_values.cas"],
   "definitions": [
-    {"id": 0, "name": "Mood", "kind": "state", "type": "state", "file": "starting_values.cas", "line": 2, "column": 7, "endColumn": 11, "visible": {"file": "starting_values.cas", "from": 1, "to": 25}, "inside": null, "exported": false, "locked": false, "members": [{"name": "Calm", "kind": "option", "type": "Mood", "definition": 1, "from": "Mood"}, {"name": "Angry", "kind": "option", "type": "Mood", "definition": 2, "from": "Mood"}]},
+    {"id": 0, "name": "Mood", "kind": "state", "type": "state", "file": "starting_values.cas", "line": 2, "column": 7, "endColumn": 11, "visible": {"file": "starting_values.cas", "from": 1, "to": 25}, "inside": null, "exported": false, "locked": false, "about": "Starting values written out plainly, which `cas info` gives as \"start\", and one worked out.", "members": [{"name": "Calm", "kind": "option", "type": "Mood", "definition": 1, "from": "Mood"}, {"name": "Angry", "kind": "option", "type": "Mood", "definition": 2, "from": "Mood"}]},
     {"id": 1, "name": "Calm", "kind": "option", "type": "Mood", "file": "starting_values.cas", "line": 2, "column": 15, "endColumn": 19, "visible": {"file": "starting_values.cas", "from": 1, "to": 25}, "inside": 0, "exported": false, "locked": false, "path": "Calm"},
     {"id": 2, "name": "Angry", "kind": "option", "type": "Mood", "file": "starting_values.cas", "line": 2, "column": 21, "endColumn": 26, "visible": {"file": "starting_values.cas", "from": 1, "to": 25}, "inside": 0, "exported": false, "locked": false, "path": "Angry"},
     {"id": 3, "name": "lives", "kind": "variable", "type": "int", "file": "starting_values.cas", "line": 3, "column": 5, "endColumn": 10, "visible": {"file": "starting_values.cas", "from": 1, "to": 25}, "inside": null, "exported": false, "locked": false, "start": {"kind": "int", "value": 3}},

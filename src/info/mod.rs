@@ -11,9 +11,11 @@
 //! and suggest what can follow a `.`. The JSON is described in docs/editor-json.md; its
 //! `"format"` number changes only when something is taken away or changes meaning.
 //!
-//! `gather.rs` works the names out from the checked program; `tools.rs` holds the ready-made
+//! `gather.rs` works the names out from the checked program; `about.rs` finds the comment above
+//! each; `tools.rs` holds the ready-made
 //! tools.
 
+mod about;
 mod gather;
 pub mod start;
 pub mod tools;
@@ -113,6 +115,9 @@ pub struct Definition {
     /// written out plainly (`Some(Some(…))`), or `Some(None)` when it's worked out from other
     /// values (or it's an assembly's part); `None` for everything else.
     pub start: Option<Option<start::Start>>,
+    /// What the comment right above it says, for an editor to show with it; written in the JSON
+    /// only when there's one.
+    pub about: Option<String>,
     /// For a module's field: its hints for a Properties panel (decision 163), each written in
     /// the JSON only when it's there.
     pub hints: FieldHints,
@@ -249,6 +254,9 @@ pub fn as_json(info: &Info) -> String {
         }
         if let Some(group) = &d.hints.group {
             let _ = write!(out, ", \"group\": {}", text(group));
+        }
+        if let Some(about) = &d.about {
+            let _ = write!(out, ", \"about\": {}", text(about));
         }
         marks(&mut out, d.private, d.is_static);
         if d.single {

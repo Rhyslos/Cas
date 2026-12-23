@@ -17,12 +17,16 @@
 //! (`disk.rs`), and tests and engines can give them from memory.
 
 mod disk;
+#[cfg(feature = "run")]
+mod host_folder;
 mod link;
 pub(crate) mod rename;
 
 use std::collections::HashMap;
 
 pub use disk::{project_folder, same_file, shown_folder, Disk, Edited};
+#[cfg(feature = "run")]
+pub use host_folder::{HostFolder, HostThing, HOST_FOLDER};
 
 use crate::ast::{Program, Statement};
 use crate::mistake::{Mistake, Mistakes};
@@ -192,16 +196,18 @@ pub fn translate_hosted(
 /// editor runs as its user types, needs only the mistakes. When there are none, the result's
 /// [`Translated`] holds no Luau to run.
 pub fn check(shown: &str, name: &str, text: &str, files: &mut dyn Files) -> Built {
-    translate_on_a_thread(
-        shown,
-        name,
-        text,
-        files,
-        false,
-        &Host::default(),
-        None,
-        false,
-    )
+    check_hosted(shown, name, text, files, &Host::default())
+}
+
+/// The same as [`check`], for a program run inside a host, which gives it `host`.
+pub fn check_hosted(
+    shown: &str,
+    name: &str,
+    text: &str,
+    files: &mut dyn Files,
+    host: &Host,
+) -> Built {
+    translate_on_a_thread(shown, name, text, files, false, host, None, false)
 }
 
 /// The same as [`translate`], for the debugger (`cas run --debug`): the Luau has a mark before

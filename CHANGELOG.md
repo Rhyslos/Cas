@@ -4,6 +4,17 @@ What each version of Cas added, newest first.
 
 The language was called Veer until version 0.35, when it was renamed Cas. The entries before 0.35 keep the name they were written under: there, Veer means Cas, `veer` the `cas` command, `.vr` files `.cas` files, and Veer Game Engine Cascade Engine.
 
+## 0.41.0: `cas` knows an engine's library
+
+The language is unchanged, and programs run exactly as they did. The `cas` command, and so an editor using it, can now check the code of a game made in an engine as the engine itself does.
+
+- **An engine leaves its library in the game's folder,** in a hidden folder called `.cas-host`: its library, the fields it gives every module (`entity`), and code it makes up itself. `cas check`, `cas info` and `cas test` read it, so `import Input from "game";` and `entity.position` are no longer mistakes there. The game's folder is then the one holding `.cas-host`, with no need for a `main.cas`.
+- **Mistakes speak of the engine:** a name its library doesn't have is said to be missing from "Cascade Engine's library", and one it has but the file hasn't brought in gets the `import` line to write. A thing the game doesn't have yet (a sound, a tag) says where in the engine to add it.
+- **`cas run` says where to play it** when a game is run by an engine, instead of running it with stand-ins that do nothing.
+- **`cas info` gives the comment above a name** (`"about"`), so an editor can show what a method is for, in an engine's library and in the game's own code alike.
+- **For engines (docs/host-api.md):** `cas::project::HostFolder` writes and reads the folder, and `cas::project::check_hosted` looks for mistakes without writing Luau.
+- **Tests:** `tests/host_folder.rs`.
+
 ## 0.40.0: clearer names, and more for engines
 
 Four things found while people made games with Cascade Engine: two about names in game code, and two the engine needs to show a game's values while it plays (decisions 215 and 216, with Claude's choices in OPEN.md, "Made in 0.40"). Programs that ran before run exactly as they did.

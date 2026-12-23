@@ -42,6 +42,7 @@ pub fn gather(c: &Checked) -> Info {
     g.members();
     g.uses.sort_by_key(|u| u.at);
     g.links.sort_by_key(|l| l.at);
+    super::about::give(&mut g.defs, &c.texts, &g.tokens, &g.comments);
     Info {
         files: c.shown.clone(),
         definitions: g.defs,
@@ -56,6 +57,7 @@ struct Gather<'c> {
     c: &'c Checked,
     /// Each file's tokens, with the tokens of values in text in their place.
     tokens: Vec<Vec<Token>>,
+    comments: Vec<Vec<crate::lexer::Comment>>,
     /// For each file, where each token starts (line, column), and its number.
     at: Vec<HashMap<(usize, usize), usize>>,
     /// Each file's number of lines.
@@ -108,12 +110,15 @@ struct Gather<'c> {
 impl<'c> Gather<'c> {
     fn new(c: &'c Checked) -> Gather<'c> {
         let mut tokens = Vec::new();
+        let mut comments = Vec::new();
         let mut at = Vec::new();
         let mut lines = Vec::new();
         for (number, text) in c.texts.iter().enumerate() {
             let mut quiet = Mistakes::default();
             let mut flat = Vec::new();
-            flatten(crate::lexer::lex_file(text, number, &mut quiet), &mut flat);
+            let (read, said) = crate::lexer::lex_with_comments(text, number, &mut quiet);
+            flatten(read, &mut flat);
+            comments.push(said);
             let places = flat
                 .iter()
                 .enumerate()
@@ -126,6 +131,7 @@ impl<'c> Gather<'c> {
         Gather {
             c,
             tokens,
+            comments,
             at,
             lines,
             defs: Vec::new(),
@@ -235,6 +241,7 @@ impl<'c> Gather<'c> {
             path: None,
             members: Vec::new(),
             start: None,
+            about: None,
             hints: super::FieldHints::default(),
         });
         id

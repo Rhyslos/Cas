@@ -6,8 +6,9 @@ use std::process::ExitCode;
 
 use cas::debug::Session;
 use cas::luau::Editing;
+use cas::mistake::Mistake;
 use cas::mistake::{as_text_in, hints_as_text, with_hints_as_json};
-use cas::project::{project_folder, translate, Built, Disk, Edited};
+use cas::project::{project_folder, translate_hosted, Built, Disk, Edited, Host, HostFolder};
 use cas::run::{report_in, run_tests, run_translated, shown_line, Clock, Saves, Stop, TestResult};
 
 const HELP: &str = "\
@@ -154,13 +155,57 @@ fn run_options<'a>(args: &[&'a str]) -> Result<(&'a str, Clock), String> {
 fn build(file: &str, tests: bool) -> Result<(Built, PathBuf), ExitCode> {
     let source = read(file)?;
     let (folder, name) = project_folder(Path::new(file));
+    let host = hosted_by(&folder)?;
     let mut disk = Disk {
         folder: folder.clone(),
     };
-    Ok((translate(file, &name, &source, &mut disk, tests), folder))
+    let given = given_to(host.as_ref(), file);
+    let mut built = translate_hosted(file, &name, &source, &mut disk, tests, &given);
+    if let Err(mistakes) = &mut built.result {
+        in_the_hosts_words(host.as_ref(), mistakes, &built.names);
+    }
+    Ok((built, folder))
+}
+
+/// What the program running this project's code has left in its folder (docs/host-api.md), if
+/// one does.
+fn hosted_by(folder: &Path) -> Result<Option<HostFolder>, ExitCode> {
+    HostFolder::read(folder).map_err(|message| {
+        eprintln!("{message}");
+        ExitCode::from(TROUBLE)
+    })
+}
+
+fn given_to(host: Option<&HostFolder>, file: &str) -> Host {
+    host.map(|h| h.host_for(Path::new(file)))
+        .unwrap_or_default()
+}
+
+fn in_the_hosts_words(host: Option<&HostFolder>, mistakes: &mut [Mistake], names: &[String]) {
+    if let Some(host) = host {
+        host.in_its_words(mistakes, names);
+    }
+}
+
+/// Code another program runs can't be run by `cas run`, which has only stand-ins for that
+/// program's things: says so, and where to run it instead.
+fn runs_elsewhere(file: &str) -> Result<(), ExitCode> {
+    let (folder, _) = project_folder(Path::new(file));
+    let Some(host) = hosted_by(&folder)? else {
+        return Ok(());
+    };
+    eprintln!(
+        "{file} is part of a game that {0} runs, so `cas run` can't run it: open the game in {0} \
+         and play it there. `cas check` and `cas test` work here.",
+        host.program
+    );
+    Err(ExitCode::from(TROUBLE))
 }
 
 fn run_file(file: &str, clock: Clock) -> ExitCode {
+    if let Err(code) = runs_elsewhere(file) {
+        return code;
+    }
     let (built, folder) = match build(file, false) {
         Ok(built) => built,
         Err(code) => return code,
@@ -201,6 +246,9 @@ fn run_file(file: &str, clock: Clock) -> ExitCode {
 /// docs/reload-json.md). What the program prints comes as messages too, so standard output
 /// carries nothing else.
 fn session_file(file: &str, clock: Clock, debugging: bool) -> ExitCode {
+    if let Err(code) = runs_elsewhere(file) {
+        return code;
+    }
     let source = match read(file) {
         Ok(source) => source,
         Err(code) => return code,
@@ -277,8 +325,15 @@ fn check_file(file: &str, json: bool) -> ExitCode {
         Err(code) => return code,
     };
     let (folder, name) = project_folder(Path::new(file));
-    let built = cas::project::check(file, &name, &source, &mut Disk { folder });
-    let mistakes = built.result.err().unwrap_or_default();
+    let host = match hosted_by(&folder) {
+        Ok(host) => host,
+        Err(code) => return code,
+    };
+    let given = given_to(host.as_ref(), file);
+    let mut disk = Disk { folder };
+    let built = cas::project::check_hosted(file, &name, &source, &mut disk, &given);
+    let mut mistakes = built.result.err().unwrap_or_default();
+    in_the_hosts_words(host.as_ref(), &mut mistakes, &built.names);
     let hints = &built.hints;
     if json {
         print!("{}", with_hints_as_json(&built.names, &mistakes, hints));
@@ -460,8 +515,15 @@ fn info_command(args: &[&str]) -> ExitCode {
         }
     };
     let (folder, name) = project_folder(Path::new(file));
+    let host = match hosted_by(&folder) {
+        Ok(host) => host,
+        Err(code) => return code,
+    };
+    let given = given_to(host.as_ref(), file);
     let mut disk = Disk { folder };
-    print!("{}", cas::info::info(file, &name, &source, &mut disk));
+    let mut info = cas::info::gather_hosted(file, &name, &source, &mut disk, &given);
+    in_the_hosts_words(host.as_ref(), &mut info.mistakes, &info.files);
+    print!("{}", cas::info::as_json(&info));
     ExitCode::SUCCESS
 }
 

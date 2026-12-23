@@ -380,7 +380,34 @@ V.send_from(entity, "Frame", V.option("FrameEvent", "Step"))
 
 An editor inside a host (Cascade Engine's) asks what every name is with **`cas::info::gather_hosted(shown, name, text, files, &host)`** (since 0.20.2), or `info_hosted` for the JSON, taking the host's `Host` as `translate_hosted` does. The host's library is read and checked with the program, even when nothing imports it, so a module using the host's fields (`entity.position`, `entity.get(Health)`) has no false mistakes, and the library's modules, methods and fields are in the info, among its `files`, with every use in the game's code pointing at them. The host's fields themselves (`entity`) have no definition, as they're written nowhere in a file; the host knows them. `gather` and `cas info` without a host are as before.
 
-The `cas` command has no way in for this: `cas info` doesn't know a host's library or fields, and an editor inside the host calls the library instead.
+### The `cas` command in a host's project
+
+An editor outside the host (Ledger) asks the `cas` command, which knows a host only by what it leaves in the project's folder (since 0.41): a folder called `.cas-host`. **`cas::project::HostFolder`** writes it:
+
+```rust
+let host = HostFolder {
+    program: "Cascade Engine".into(),                       // the host's name, for messages
+    library: "game".into(),
+    fields: vec![("entity".into(), "Entity".into())],
+    whole: Some("whole-game".into()),                       // a file importing every file, if there's one
+    things: vec![HostThing {                                // states naming the project's own things
+        state: "Tag".into(),
+        add: "Add it in Project settings › Tags.".into(),   // said after a mistake naming one it lacks
+        none_yet: false,
+    }],
+};
+host.write(&project_folder, &[
+    ("game".into(), library_text),
+    ("whole-game".into(), "import all from \"code/hero\";\nend\n".into()),
+])?;
+```
+
+- **Write it whenever the library changes** (a sound added, a tag renamed): files that are right already aren't touched, and ones not given any more are removed. It holds its own `.gitignore`, so it stays out of the project's history.
+- **The project's folder is the one holding `.cas-host`,** from the file checked upwards, whatever `main.cas` is inside; imports are named from there. A file in `.cas-host` is found before the project's own of that name.
+- **`cas check`, `cas info` and `cas test`** then translate as `translate_hosted` does, with mistakes about the library speaking of the host by name. `cas test` runs against the library's own methods, the ones that do nothing. `cas run` says to run it in the host.
+- **`whole`** is for an editor: checking that file checks the whole project, and its `cas info` has every use of every name.
+- **Comments right above** the library's modules, methods and fields come with them in `cas info` (`"about"`), for an editor to show.
+- **`host.json`** in it is read with `HostFolder::read`: `format` (1), `program`, `library`, `fields` (each `name` and `type`), `whole` and `things` (each `state`, `add` and `noneYet`). An editor may read it too, to know the program's name and `whole`.
 
 **Links** (since 0.20.4): `Info::links` (`"links"` in the JSON, [docs/editor-json.md](editor-json.md#a-link)) lists every `link` and `unlink` written in the program, in the order written, each a `LinkInfo`: the event's name; where it's from (`from`: `"host"` for the module's own host field such as `entity`, `"field"` for one of its fields such as `door`, `"part"`, `"self"`, `"game"` for a game-wide event, `"variable"`, `"single"` or `"value"`, with `from_name`, the name as written); the sender's type, as the checker knows it; the method it goes to and the receiver's type; the module it's written in; and its place (file, line and column of `link`). A link the checker can't place says `"unknown"`, never a guess. With [`Hosted::link`](#linking-from-the-host), that's an engine's Links tab.
 

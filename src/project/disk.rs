@@ -3,10 +3,17 @@
 //! The project folder is the nearest folder holding a `main.cas`, from the given file's own
 //! folder upwards; without one, it's the given file's own folder. So `cas check` on a file
 //! deep inside a project (as an editor does) finds the same files `cas run main.cas` would.
+//! A project whose code another program runs (a host, `host_folder.rs`) is the folder that
+//! program left its library in, whatever `main.cas` is inside.
 
 use std::path::{Path, PathBuf};
 
 use super::Files;
+
+/// The folder a host leaves its library in, and the file that says there's one
+/// (`host_folder.rs`).
+pub const HOST_FOLDER: &str = ".cas-host";
+pub(super) const HOST_FILE: &str = "host.json";
 
 /// The most of a project's files looked through when pointing out where a name is made.
 const MOST_FILES: usize = 1000;
@@ -15,6 +22,9 @@ const MOST_FILES: usize = 1000;
 /// (`enemies/goblin`).
 pub fn project_folder(file: &Path) -> (PathBuf, String) {
     let own = file.parent().map(Path::to_path_buf).unwrap_or_default();
+    if let Some(found) = hosted_folder(file) {
+        return found;
+    }
     // Upwards, as the file was named, so names stay as the person wrote them.
     let mut at = Some(own.as_path());
     while let Some(folder) = at {
@@ -44,6 +54,29 @@ pub fn project_folder(file: &Path) -> (PathBuf, String) {
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_default();
     (own, stem)
+}
+
+/// The folder a host has left its library in, from `file`'s own folder upwards, and `file`'s name
+/// from it: a file in the host's own folder is named as an `import` names it.
+fn hosted_folder(file: &Path) -> Option<(PathBuf, String)> {
+    let up = |file: &Path| {
+        let mut at = file.parent();
+        while let Some(folder) = at {
+            if as_folder(folder)
+                .join(HOST_FOLDER)
+                .join(HOST_FILE)
+                .is_file()
+            {
+                let name = name_from(folder, file)?;
+                let hosts = format!("{HOST_FOLDER}/");
+                let name = name.strip_prefix(&hosts).unwrap_or(&name).to_string();
+                return Some((folder.to_path_buf(), name));
+            }
+            at = folder.parent();
+        }
+        None
+    };
+    up(file).or_else(|| up(Path::new(&plain(&std::fs::canonicalize(file).ok()?))))
 }
 
 /// The game's folder for a folder holding a `main.cas`: a library's own folder
@@ -76,7 +109,7 @@ fn plain(path: &Path) -> String {
 }
 
 /// An empty folder name means the folder the command runs in.
-fn as_folder(folder: &Path) -> &Path {
+pub(super) fn as_folder(folder: &Path) -> &Path {
     if folder.as_os_str().is_empty() {
         Path::new(".")
     } else {
@@ -101,15 +134,27 @@ pub struct Disk {
 }
 
 impl Disk {
-    /// Where the file named `name` (`tools/paths`) is.
+    /// Where the file named `name` (`tools/paths`) is: a host's own, when it has one of that
+    /// name (its library, `game`), else the project's.
     pub fn path_of(&self, name: &str) -> PathBuf {
-        let mut path = self.folder.clone();
-        for part in name.split('/') {
-            path.push(part);
+        let hosts = path_from(&self.folder.join(HOST_FOLDER), name);
+        if as_folder(&self.folder).join(HOST_FOLDER).is_dir() && hosts.is_file() {
+            return hosts;
         }
-        path.set_extension("cas");
-        path
+        path_from(&self.folder, name)
     }
+}
+
+/// The Cas file named `name` in `folder`.
+fn path_from(folder: &Path, name: &str) -> PathBuf {
+    let mut path = folder.to_path_buf();
+    for part in name.split('/') {
+        path.push(part);
+    }
+    // Added, not put in place of an ending: a name may have a `.` of its own.
+    let mut file = path.into_os_string();
+    file.push(".cas");
+    PathBuf::from(file)
 }
 
 impl Files for Disk {
@@ -165,6 +210,11 @@ impl Files for Disk {
                 }
             }
         }
+        #[cfg(feature = "run")]
+        found.extend(super::host_folder::code_in(
+            &as_folder(&self.folder).join(HOST_FOLDER),
+            "",
+        ));
         found.sort();
         found
     }
