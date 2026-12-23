@@ -9,6 +9,8 @@ cas info --stdin hero.cas          the same, with hero.cas's text given on stand
 
 With `--stdin`, the text of the file comes from standard input: what's in the editor, even before it's saved. The files it imports are read from the disk, from the same project folder `cas check` would use. `--json` may be written too, as with `cas check`; it changes nothing.
 
+In a game an engine runs, the engine's library and the fields it gives every module are known too (since 0.41), from [the folder it leaves there](host-api.md#the-cas-command-in-a-hosts-project): the library's file is among `files`, as `.cas-host/game.cas`.
+
 It works even when the program has mistakes: it gives everything it could work out, and lists the mistakes in the same JSON. It always ends with 0, unless the command itself couldn't be carried out (no such file: 2).
 
 ## Its shape
@@ -65,6 +67,7 @@ Lines and columns are counted from 1, and a column counts letters, not bytes, as
 | `exported` | Whether another file can import it. |
 | `locked` | Whether it's made with `lock`, so it can't be given a new value. |
 | `path` | Only for an option: its path from its state, as `when` and `update` write it (`Awake.Alert`). |
+| `about` | Only when there's a comment right above its line (since 0.41): what it says, without the `--`. Lines of comment under one another are one, with line breaks between them; a comment after code on its line isn't counted. When a line defines several names, it's given to the first (a method, not its values). |
 | `private` | Only for a module's field or method written `private`, and then always `true`: only the module's own code (and modules built on it with `like`) can use it. |
 | `static` | Only for a module's field or method written `static`, and then always `true`: it belongs to the module, used with its name (`Goblin.count`). |
 | `single` | Only for a module written `single module`, and then always `true`: it's one of a kind, used by its name. |

@@ -4,7 +4,7 @@
   "file": "basics.cas",
   "files": ["basics.cas"],
   "definitions": [
-    {"id": 0, "name": "lives", "kind": "variable", "type": "int", "file": "basics.cas", "line": 2, "column": 5, "endColumn": 10, "visible": {"file": "basics.cas", "from": 1, "to": 16}, "inside": null, "exported": false, "locked": false, "start": {"kind": "int", "value": 3}},
+    {"id": 0, "name": "lives", "kind": "variable", "type": "int", "file": "basics.cas", "line": 2, "column": 5, "endColumn": 10, "visible": {"file": "basics.cas", "from": 1, "to": 16}, "inside": null, "exported": false, "locked": false, "start": {"kind": "int", "value": 3}, "about": "Variables, methods, their values, blocks and loops."},
     {"id": 1, "name": "most", "kind": "variable", "type": "int", "file": "basics.cas", "line": 3, "column": 10, "endColumn": 14, "visible": {"file": "basics.cas", "from": 1, "to": 16}, "inside": null, "exported": false, "locked": true, "start": {"kind": "int", "value": 5}},
     {"id": 2, "name": "add", "kind": "method", "type": "method int(int a, int b)", "file": "basics.cas", "line": 5, "column": 12, "endColumn": 15, "visible": {"file": "basics.cas", "from": 1, "to": 16}, "inside": null, "exported": false, "locked": false},
     {"id": 3, "name": "a", "kind": "parameter", "type": "int", "file": "basics.cas", "line": 5, "column": 20, "endColumn": 21, "visible": {"file": "basics.cas", "from": 5, "to": 8}, "inside": 2, "exported": false, "locked": false},

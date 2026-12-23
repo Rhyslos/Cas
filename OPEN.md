@@ -936,6 +936,14 @@ Building the project lead's decision 214 (2026-12-17): `slice(start, stop)`, the
 - **Letters and items are counted as before:** æ, ø, å and emoji are one letter each, and a list's positions go in the order added, keeping items that are `nothing`. (0.39)
 - **Other languages' words point to `slice(start, stop)`,** saying in plain words that the stop is included and the second number isn't a count, with an example: `substring`, `substr`, `Substring`, `sub`, `mid` and the like on text, and `sublist`, `take`, `GetRange` and the like on a list. (0.39)
 
+### Made in 0.41
+
+The `cas` command knowing an engine's library. No change to the language; each below is Claude's choice.
+
+- **The engine writes its library into the game's folder** (`.cas-host`), rather than `cas` taking it as an option each time: an editor, a terminal and a build all find it by themselves, and it's always as new as the engine last made it. (0.41)
+- **`cas run` refuses a game an engine runs,** since the engine's things would all be stand-ins doing nothing, so it could only mislead. `cas test` works: sums and rules are worth testing without the engine. (0.41)
+- **A comment is about a name only when it's right above it,** and only the first name on the line. (0.41)
+
 ### Made in 0.40
 
 Building four things found while people made games with Cascade Engine (decisions 215 and 216): two mistakes' messages, and two additions to the host interface. Each below is Claude's choice where the brief left a gap, and can be changed.
