@@ -2,7 +2,7 @@ save_mistakes.cas, line 7: `team` can't be saved: it holds a `Hero`, and `Hero` 
 save_mistakes.cas, line 9: `stuff` can't be saved: a plain `Array` could hold anything, even modules. Give it the type of what it holds, like `Array(int)`, and it can be saved.
 save_mistakes.cas, line 11: `t` can't be saved: a save holds values, never what's happening, so a `Timer` can't go in one. Save the values the game needs to pick up again instead, like the seconds left.
 save_mistakes.cas, line 12: Saving `nothing` keeps nothing. To take a save away, write `Save.delete("slot1");`.
-save_mistakes.cas, line 13: A save's name is made of letters a to z, digits, `_` and `-`, so it works as a file's name on every computer, and "bad name" has something else in it. Try "bad_name".
+save_mistakes.cas, line 13: A save's name is made of letters, digits, spaces, `_` and `-`, so it works as a file's name on every computer, and "bad/name" has something else in it. Try "bad_name".
 save_mistakes.cas, line 14: A save needs a name, so it can be found again: give it one, like "slot1".
 save_mistakes.cas, line 15: A save's name is text, but `3` is an `int`: `Save.write("slot1", progress);`.
 save_mistakes.cas, line 16: `Save.write()` takes a save's name, then the value to save: `Save.write("slot1", progress);`.

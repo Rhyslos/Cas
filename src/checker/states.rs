@@ -157,6 +157,106 @@ impl Checker<'_> {
         }
     }
 
+    /// Whether a value is a state's own name, as in `Item.from(name)`.
+    pub(super) fn names_a_state(&self, e: &Expr) -> bool {
+        matches!(&e.kind, ExprKind::Name(name) if matches!(self.find(name), Found::State))
+    }
+
+    /// The option text written out names, as `Mood.Calm`, if it's one a value of `state` can be.
+    pub(super) fn option_in(&self, state: &str, e: &Expr) -> Option<String> {
+        let ExprKind::Text(text) = &e.kind else {
+            return None;
+        };
+        let info = self.states.get(state)?;
+        (info.has(text) && !is_group(&info.paths, text)).then(|| format!("{state}.{text}"))
+    }
+
+    /// `Item.from(name)`: the option of a state that text names, or nothing (0.45, decision
+    /// 218). `None` when it isn't that call.
+    pub(super) fn option_from(&mut self, e: &mut Expr) -> Option<(Type, bool)> {
+        let pos = e.pos;
+        let ExprKind::Tool { of, name, args } = &mut e.kind else {
+            return None;
+        };
+        let ExprKind::Name(state) = &of.kind else {
+            return None;
+        };
+        if name != "from" || !matches!(self.find(state), super::Found::State) {
+            return None;
+        }
+        let state = state.clone();
+        let ty = Type::State(state.as_str().into());
+        let inside = match args.first().map(|a| &a.value.kind) {
+            Some(ExprKind::Text(text)) => format!("{text}."),
+            _ => String::new(),
+        };
+        let example = format!(
+            "`{state}.from(\"{}\")`",
+            self.option_path_like(&state, &inside)
+        );
+        of.ty = ty.clone();
+        if let Some((arg_name, at)) = args.iter().find_map(|a| a.name.clone()) {
+            self.mistakes.add(
+                at,
+                format!("`{state}.from()` doesn't take named values: leave out `{arg_name}:`."),
+            );
+            return Some((Type::Unknown, false));
+        }
+        let [arg] = args.as_mut_slice() else {
+            self.mistakes.add(
+                pos,
+                format!("`{state}.from()` takes one value, the option's name as text: {example}."),
+            );
+            return Some((Type::Unknown, false));
+        };
+        let value = &mut arg.value;
+        self.expr(value, Some(Type::Text));
+        self.not_a_range(value);
+        if !matches!(value.ty, Type::Text | Type::Unknown) {
+            self.mistakes.add(
+                value.pos,
+                format!(
+                    "`{state}.from()` finds an option by its name as text, but `{}` is {}: \
+                     {example}.",
+                    crate::ast::shown(value),
+                    value.ty.plain()
+                ),
+            );
+            return Some((Type::Unknown, false));
+        }
+        // Written out, it's known now whether there is one.
+        if let ExprKind::Text(text) = &value.kind {
+            if self.option_in(&state, value).is_none() {
+                let group = self.states.get(&state).is_some_and(|s| s.has(text));
+                let message = if group {
+                    format!(
+                        "`{state}.{text}` has options inside it, so it's a group, never a value \
+                         of its own, and this is always nothing. Name one of the options inside \
+                         it, with a `.` between: {example}."
+                    )
+                } else {
+                    format!(
+                        "`{state}` has no option called \"{text}\", so this is always nothing. \
+                         Its options are written as they're named, capitals and all: {example}."
+                    )
+                };
+                self.mistakes.add(value.pos, message);
+            }
+        }
+        Some((ty, true))
+    }
+
+    /// The first option of a state a value can be, by its path: `Calm`. One whose path starts
+    /// with `inside`, if there is one.
+    fn option_path_like(&self, state: &str, inside: &str) -> String {
+        let paths = self.states.get(state).map_or(&[][..], |s| &s.paths);
+        let mut values = paths.iter().filter(|p| !is_group(paths, p));
+        let near = values.clone().find(|p| p.starts_with(inside));
+        near.or_else(|| values.next())
+            .cloned()
+            .unwrap_or_else(|| "…".to_string())
+    }
+
     /// A type written in the program: a name that isn't a built-in type must be a state's.
     /// Otherwise it's pointed out, and becomes `Unknown` so it causes no more mistakes.
     pub(super) fn known_type(&mut self, ty: &mut Type, pos: Pos) {

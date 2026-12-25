@@ -641,6 +641,12 @@ function V.state(name: string, paths: { string })
 	return state
 end
 
+-- `Item.from("Oak")`: the option of a state that text names, by its path, or nothing.
+function V.option_from(state, text: string)
+	local option = state[text]
+	return if option ~= nil and not option.group then option else nil
+end
+
 -- Whether `option` is `outer`, or inside it.
 function V.inside(option, outer): boolean
 	while option ~= nil do

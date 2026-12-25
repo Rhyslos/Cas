@@ -36,7 +36,7 @@ mod typed;
 pub(crate) use own::destroys_self;
 mod json;
 pub mod problems;
-mod saves;
+pub(crate) mod saves;
 mod statements;
 mod states;
 mod time;

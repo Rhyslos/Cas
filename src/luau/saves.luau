@@ -5,7 +5,7 @@
 -- `cas run` keeps each in a file in the project's saves folder, `cas test` keeps them in
 -- memory, and an engine can give its own. The store has read, write, has and delete, each
 -- taking a save's name in small letters (so "Slot1" and "slot1" are one save on every
--- computer).
+-- computer), and name_problem, giving why a name won't do, or nothing.
 --
 -- What's written and read is said by a kind the writer gives: a word ("int", "Vector3",
 -- "key"), { state = … } for a state's option, { data = shape } for a data block, and
@@ -26,20 +26,13 @@ local saves_store = store
 local SAVING = {}
 
 do
-	local MOST_LETTERS = 64
-
 	local function check_name(name: string): string
-		if #name == 0 then
-			stop('A save needs a name, so it can be found again: give it one, like "slot1".')
+		local store = saves_store
+		local wrong = if store ~= nil and store.name_problem then store.name_problem(name) else nil
+		if wrong then
+			stop(wrong)
 		end
-		if #name > MOST_LETTERS or string.find(name, "[^%w_%-]") then
-			stop(
-				'A save\'s name is at most 64 letters a to z, digits, `_` and `-`, so it works as a file\'s name on every computer, and "'
-					.. name
-					.. '" isn\'t. Use a name like "slot1".'
-			)
-		end
-		return string.lower(name)
+		return V.lower(name)
 	end
 
 	local function the_store()

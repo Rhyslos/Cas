@@ -247,6 +247,19 @@ setMood(Busy);                      -- when setMood takes a Mood
 - **Where it doesn't:** anywhere Cas can't tell which state is meant, such as `print(Busy)`, a plain `Array`, a key, or a module's `state: Mood.Calm;` written straight in the module (which is where the module's state is chosen). There the state's name goes in front; leaving it out is a mistake that shows the full form.
 - **When a name could mean two things:** a variable, field or other name of the same name as the option is used only if it fits the place; when the name and the option both fit, it's a mistake asking for the option in full (`Mood.Busy`) or another name for the variable.
 
+**Text can name an option.** `Item.from(name)` gives the option the text names, or `nothing` if there's none, for names read from a table, a file or a player:
+
+```
+state Item = [Oak, Pine, Fruit [Apple, Pear]];
+
+string name: "Oak";
+Item item: Item.from(name);            -- Item.Oak
+Item other: Item.from(name) ?? Pine;   -- Pine, if no option has that name
+```
+
+- **The name is the one shown,** so `Item.from("{item}")` is `item` again: an option inside another is named by its path, `Item.from("Fruit.Apple")`. Capitals matter, and a group (below) is never found.
+- **A name written out that no option has** (`Item.from("Oka")`) is a mistake, since it's always `nothing`.
+
 **An option with options inside it is a group.** Something is always in one of a group's inner options, never in the group itself, so `GameState.ActiveGame` on its own isn't a value: a variable holds `GameState.ActiveGame.Exploration` or `GameState.ActiveGame.Combat`. A group is still named to ask about everything inside it: `now in GameState.ActiveGame` (section 9), `update ActiveGame`, `enter ActiveGame` and `exit ActiveGame` (section 14), and a `when` (section 7).
 
 ## 9. Maths, comparing and text
@@ -1825,6 +1838,7 @@ Save.delete("slot1");
 ```
 
 - **What can be saved:** numbers, text, `true`/`false`, vectors, rotations, colours, state options, blueprints (by their module's name), data blocks and arrays of them, and modules.
+- **A save's name** is 1 to 64 letters, digits, spaces, `_` and `-`, in any language, so a player can name their own (`"Day 3"`, `"Åses gård"`). Capitals don't matter: `"Slot1"` and `"slot1"` are one save.
 - **Saves hold values only, never what's happening:** timers, tweens, tasks and waiting code are never saved, so loading a save made in the middle of a cutscene doesn't resume the cutscene.
 - **Reading a save whose values don't fit** the type it's read as gives `nothing`, never half a value.
 

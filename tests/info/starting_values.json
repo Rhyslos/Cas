@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "cas": "0.44.0",
+  "cas": "0.45.0",
   "file": "starting_values.cas",
   "files": ["starting_values.cas"],
   "definitions": [

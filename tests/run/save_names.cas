@@ -1,0 +1,13 @@
+-- A save's name can have spaces and letters of any language (0.45), and capitals don't matter
+-- in any of them.
+string slot: "Åses gård";
+Save.write("Day 3", 3);
+Save.write(slot, 7);
+int day: Save.read("DAY 3");
+int farm: Save.read("ÅSES GÅRD");
+print(day, farm, Save.has("day 3"));
+Save.delete("Day 3");
+print(Save.has("Day 3"));
+string bad: "a/b";
+Save.write(bad, 1);
+end

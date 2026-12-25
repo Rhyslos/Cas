@@ -477,6 +477,15 @@ impl Writer {
         if let ExprKind::Library(lib) = of.kind {
             return self.library_tool(e, lib, name, args);
         }
+        if let (ExprKind::Name(state), Type::State(_), "from") = (&of.kind, &of.ty, name) {
+            let message = format!(
+                "{} is nothing, so {}.from() can't find the option it names.",
+                shown(&args[0].value),
+                shown(of)
+            );
+            let text = self.checked(&args[0].value, &message);
+            return format!("V.option_from({}, {text})", self.name(state));
+        }
         match of.ty {
             Type::Random => return self.own_random_tool(of, name, args),
             Type::Spring if name == "follow" => return self.spring_follow(of, args),

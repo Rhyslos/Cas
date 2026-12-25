@@ -1,0 +1,12 @@
+options_from_text_mistakes.cas, line 3: `a` is an `Item`, but `name` is text. To find the option it names, write `Item.from(name)`, which is `nothing` if there's none.
+options_from_text_mistakes.cas, line 4: `b` is an `Item`, but `"Pine"` is text. Give it one of `Item`'s options, written with the state's name in front: `Item.Pine`.
+options_from_text_mistakes.cas, line 5: `c` is an `Item`, but `"pine"` is text. Give it one of `Item`'s options, written with the state's name in front: `Item.Oak`.
+options_from_text_mistakes.cas, line 6: `Item.from()` finds an option by its name as text, but `3` is an `int`: `Item.from("Oak")`.
+options_from_text_mistakes.cas, line 7: `Item.from()` takes one value, the option's name as text: `Item.from("Oak")`.
+options_from_text_mistakes.cas, line 8: `Item` has no option called "oak", so this is always nothing. Its options are written as they're named, capitals and all: `Item.from("Oak")`.
+options_from_text_mistakes.cas, line 9: `Item.Fruit` has options inside it, so it's a group, never a value of its own, and this is always nothing. Name one of the options inside it, with a `.` between: `Item.from("Fruit.Apple")`.
+options_from_text_mistakes.cas, line 10: `h` is an `int`, but `Item.from(…)` is an `Item`. Give it an `int` instead, like `3`.
+options_from_text_mistakes.cas, line 11: `Item.from(…)` works out a value but does nothing with it. To show it, write `print(Item.from(name));`.
+options_from_text_mistakes.cas, line 12: `Item.from()` doesn't take named values: leave out `name:`.
+options_from_text_mistakes.cas, line 13: `a` is an `Item`, but `name.upper()` is text. To find the option it names, write `Item.from(name.upper())`, which is `nothing` if there's none.
+Nothing was run.

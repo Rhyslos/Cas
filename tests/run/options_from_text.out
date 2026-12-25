@@ -1,0 +1,9 @@
+Pine Oak Fruit.Apple
+nothing nothing nothing nothing nothing
+true
+true
+true
+true
+a pine
+Oak
+options_from_text.cas, line 30: missing is nothing, so Item.from() can't find the option it names. Give missing a value first, or ask before using it: `is missing != nothing? then { … }`.

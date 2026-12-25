@@ -8,14 +8,18 @@ use crate::mistake::Pos;
 /// The longest a save's name can be.
 pub const MOST_NAME_LETTERS: usize = 64;
 
-/// Whether a save's name is fine: 1 to 64 letters a to z (either case), digits, `_` and `-`.
-/// The same rule is checked while running, in `saves.luau`.
+/// Whether a save's name is fine: 1 to 64 letters (of any language), digits, spaces, `_` and
+/// `-`, not all spaces (0.45, decision 219). While running, `saves.luau` asks this too, through
+/// the store it's given (`run.rs`).
 pub fn good_save_name(name: &str) -> bool {
-    !name.is_empty()
-        && name.len() <= MOST_NAME_LETTERS
-        && name
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+    !name.trim().is_empty()
+        && name.chars().count() <= MOST_NAME_LETTERS
+        && name.chars().all(in_a_name)
+}
+
+/// Whether a letter can be in a save's name.
+fn in_a_name(c: char) -> bool {
+    c.is_alphanumeric() || matches!(c, ' ' | '_' | '-')
 }
 
 impl Checker<'_> {
@@ -409,13 +413,7 @@ impl Checker<'_> {
 pub fn bad_name_message(name: &str) -> String {
     let fixed: String = name
         .chars()
-        .map(|c| {
-            if c.is_ascii_alphanumeric() || c == '-' {
-                c
-            } else {
-                '_'
-            }
-        })
+        .map(|c| if in_a_name(c) { c } else { '_' })
         .take(MOST_NAME_LETTERS)
         .collect();
     let fixed = if fixed.is_empty() {
@@ -423,9 +421,9 @@ pub fn bad_name_message(name: &str) -> String {
     } else {
         fixed
     };
-    if name.is_empty() {
+    if name.trim().is_empty() {
         "A save needs a name, so it can be found again: give it one, like \"slot1\".".to_string()
-    } else if name.len() > MOST_NAME_LETTERS {
+    } else if name.chars().count() > MOST_NAME_LETTERS {
         format!(
             "A save's name is at most {MOST_NAME_LETTERS} letters long, and \"{}…\" is longer. \
              Use a shorter one, like \"slot1\".",
@@ -433,7 +431,7 @@ pub fn bad_name_message(name: &str) -> String {
         )
     } else {
         format!(
-            "A save's name is made of letters a to z, digits, `_` and `-`, so it works as a \
+            "A save's name is made of letters, digits, spaces, `_` and `-`, so it works as a \
              file's name on every computer, and \"{name}\" has something else in it. Try \
              \"{fixed}\"."
         )
@@ -455,12 +453,20 @@ mod tests {
 
     #[test]
     fn save_names_work_as_file_names() {
-        for good in ["slot1", "Slot_1", "a-b", &"x".repeat(64)] {
+        for good in [
+            "slot1",
+            "Slot_1",
+            "a-b",
+            "Day 3",
+            "Åses gård",
+            "農場 1",
+            &"å".repeat(64),
+        ] {
             assert!(good_save_name(good), "{good}");
         }
-        for bad in ["", "a b", "a/b", "é", "a.json", &"x".repeat(65)] {
+        for bad in ["", "  ", "a/b", "a\tb", "a.json", "a:b", &"x".repeat(65)] {
             assert!(!good_save_name(bad), "{bad}");
         }
-        assert!(bad_name_message("my save!").contains("\"my_save_\""));
+        assert!(bad_name_message("my save!").contains("\"my save_\""));
     }
 }

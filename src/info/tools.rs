@@ -44,7 +44,7 @@ const fn boxed(
 }
 
 /// Every tool, grouped by what it's used on: `int`, `float`, `string`, `Array`, `Grid`,
-/// `Vector2`, `Vector3`, `Rotation`, `Colour`, `Timer`, `Cooldown`, `Task`, `Tween`, `Spring`,
+/// `State` (any state, by its name), `Vector2`, `Vector3`, `Rotation`, `Colour`, `Timer`, `Cooldown`, `Task`, `Tween`, `Spring`,
 /// a game's own `Random`, and the tool boxes `Maths`, `Random`, `Save`, `Json`, `Vector2`, `Vector3`,
 /// `Rotation`, `Grid`, `Colour` and `Ease` (used by name, as in `Maths.sqrt(16)`; those have
 /// `"box": true` in the JSON).
@@ -73,6 +73,8 @@ pub const TOOLS: &[Tool] = &[
     tool("string", "indexOf", "method int indexOf(string part)", "how many letters come before the first time part is in it, or nothing"),
     tool("string", "slice", "method string slice(int start, int stop)", "the letters from letter start to letter stop, both included (counted from 0): \"blåbær\".slice(2, 3) is \"åb\""),
     tool("string", "repeat", "method string repeat(int times)", "the text that many times over"),
+    // States, by their name.
+    boxed("State", "from", "method T from(string name)", "the option that text names, or nothing when there's none: `Item.from(\"Oak\")` is `Item.Oak`"),
     // Arrays.
     tool("Array", "add", "method add(T value)", "adds to the end, with the next whole-number key"),
     tool("Array", "remove", "method remove(key k) or remove(T value)", "removes the item with that key (key:) or the first that is that value (value:)"),
