@@ -260,10 +260,11 @@ fn rename_all(info: &Info, texts: &[String]) -> (Vec<String>, Vec<(String, Strin
     (texts, names)
 }
 
-/// Whether a program has JSON written in its code (`'\{"price": 3\}'`), whose names are text,
-/// which renaming rightly leaves alone: renamed, `Json.read` no longer finds them.
-fn json_by_hand(source: &str) -> bool {
-    source.contains("\\{\"")
+/// Whether a program has names written as text, which renaming rightly leaves alone: in JSON
+/// written in its code (`'\{"price": 3\}'`), or options found by name (`Item.from("Oak")`).
+/// Renamed, they're no longer found.
+fn names_as_text(source: &str) -> bool {
+    source.contains("\\{\"") || source.contains(".from(\"")
 }
 
 fn names_put_back(text: &str, names: &[(String, String)]) -> String {
@@ -312,7 +313,7 @@ fn renaming_every_name_in_every_run_program_changes_nothing() {
         let source = fs::read_to_string(&file).unwrap();
         let info = info_of("program.cas", &source);
         assert!(info.mistakes.is_empty(), "{name}: {:?}", info.mistakes);
-        if json_by_hand(&source) {
+        if names_as_text(&source) {
             continue;
         }
         let (texts, names) = rename_all(&info, std::slice::from_ref(&source));
@@ -395,7 +396,7 @@ fn renaming_every_name_in_every_project_changes_nothing() {
             files: files.clone(),
         };
         let info = gather("main.cas", "main", &files["main"], &mut memory);
-        if !info.mistakes.is_empty() || files.values().any(|f| json_by_hand(f)) {
+        if !info.mistakes.is_empty() || files.values().any(|f| names_as_text(f)) {
             // Projects kept for their mistakes: renaming must still not crash.
             continue;
         }

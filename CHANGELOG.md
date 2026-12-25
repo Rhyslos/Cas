@@ -4,6 +4,15 @@ What each version of Cas added, newest first.
 
 The language was called Veer until version 0.35, when it was renamed Cas. The entries before 0.35 keep the name they were written under: there, Veer means Cas, `veer` the `cas` command, `.vr` files `.cas` files, and Veer Game Engine Cascade Engine.
 
+## 0.45.0: options from text, and names for saves
+
+Two things making a farming game showed were missing (decisions 218 and 219, 2026-12-25), both the project lead's.
+
+- **`Item.from(name)` finds the option text names:** with `state Item = [Oak, Pine];`, `Item.from("Oak")` is `Item.Oak`. It's `nothing` when there's no such option, so `Item.from(name) ?? Oak` gives one to fall back on. An option inside another is named by its path, as it's shown: `Item.from("Fruit.Apple")`. Before, the only way was a trick with `Json.read`.
+- **The mistake for text given to a state shows it:** "`item` is an `Item`, but `name` is text. To find the option it names, write `Item.from(name)`, which is `nothing` if there's none." A name written out that no option has is a mistake before running.
+- **A save's name can have spaces and letters of any language:** `Save.write("Day 3", …)`, `Save.write("Åses gård", …)`. Still 1 to 64 letters, digits, spaces, `_` and `-`, and capitals still don't matter, now in every language. Every save made so far is found as before.
+- **Tests:** `tests/run/options_from_text.cas`, `tests/run/save_names.cas`, `tests/mistakes/options_from_text_mistakes.cas`.
+
 ## 0.44.0: locks are ready from the start
 
 Decision 217 (2026-12-25), the project lead's. A single module is made before the first line of the file runs, so a value from the top of the file wasn't there yet: `int size: most;` in one silently held `nothing`, and nothing said so.

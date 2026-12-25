@@ -215,7 +215,7 @@ Gaps the rulebook doesn't answer, filled by the smallest, least surprising choic
 
 - **`cas run` keeps saves in a `saves` folder in the project folder,** one file per save (`saves/slot1.json`). Each is written to a new file first and then put in place, so a crash never leaves half a save. `cas test` keeps saves in memory, starting with none for each test; an engine gives the runtime its own place (a store with read, write, has and delete). Why: beside the game, a save is easy to find, copy or delete while making it; the user's app-data folder suits a finished game, and the engine can choose that later. (0.8)
 - **A save is a small JSON file:** `{"cas": 1, "value": …}`. Ints are numbers, floats numbers with a point, `bigInt`s text, options their path (`"ActiveGame.Combat"`), vectors and rotations lists of numbers (rotations in degrees), colours `[r, g, b, a]`, data blocks objects by their values' names, arrays lists (or `{"keys": […], "items": […]}` when their keys aren't just 0, 1, 2…), grids `{"width", "height", "squares"}`, an option in a `key` `{"state": …, "option": …}`, and `nothing` is `null`. The `"cas": 1` leaves room to read older saves if the format ever changes. Why: plain JSON is readable, and every engine and tool reads it. (0.8)
-- **A save's name is 1 to 64 letters a to z, digits, `_` and `-`,** and capitals don't matter: `"Slot1"` and `"slot1"` are the same save, on every computer (Windows doesn't tell them apart in file names, so Cas doesn't anywhere). A name written out is checked before running; one worked out is checked while running. Why: it becomes a file's name, and must work everywhere. (0.8)
+- **A save's name is 1 to 64 letters (of any language since 0.45, decision 219; a to z before), digits, spaces (0.45), `_` and `-`,** and capitals don't matter: `"Slot1"` and `"slot1"` are the same save, on every computer (Windows doesn't tell them apart in file names, so Cas doesn't anywhere). A name written out is checked before running; one worked out is checked while running. Why: it becomes a file's name, and must work everywhere. (0.8)
 - **What can be saved, filled in:** `bigInt`s, keys (text, whole numbers or options), grids, and arrays of arrays can be saved too. **A plain `Array` can't,** since it could hold anything, even modules: the message says to give it its item type. **Saving `nothing` written out is a mistake** pointing to `Save.delete`. Why: the rulebook lists numbers, text, bools, vectors, rotations, colours, options, data blocks and arrays of them; grids and keys are the same kind of plain values. (0.8)
 - **`Save.read` takes its type from the place it goes,** like values in braces (0.6): `Progress p: Save.read("slot1");`, also after `??`. With no place to say its type (`print(Save.read("slot1"))`) it's a mistake saying to keep it in a variable first. (0.8)
 - **A save fits only when every value fits exactly:** a data block needs exactly its values, no more and no fewer; a number with a fraction doesn't fit an `int` (a whole number written `3.0` does); a colour's numbers must be from 0 to 1; an option must be one the state has. Anything else, a broken file, or one that isn't a Cas save, reads as `nothing`. Why: "never half a value". (0.8)
@@ -935,6 +935,13 @@ Building the project lead's decision 214 (2026-12-17): `slice(start, stop)`, the
 - **Only a start below 0 is a problem:** a mistake when written out (`name.slice(-1, 2)`), and it stops the program with the way to write it when worked out while running, as in 0.38. (0.39)
 - **Letters and items are counted as before:** æ, ø, å and emoji are one letter each, and a list's positions go in the order added, keeping items that are `nothing`. (0.39)
 - **Other languages' words point to `slice(start, stop)`,** saying in plain words that the stop is included and the second number isn't a count, with an example: `substring`, `substr`, `Substring`, `sub`, `mid` and the like on text, and `sublist`, `take`, `GetRange` and the like on a list. (0.39)
+
+### Made in 0.45
+
+Decisions 218 and 219, with these choices of Claude's:
+
+- **A name written out that no option has is a mistake,** since `Item.from("Oka")` could only ever be `nothing`. (0.45)
+- **Capitals matter in `from`,** as they do in every name in Cas; `Item.from(name)` never guesses. (0.45)
 
 ### Made in 0.44
 

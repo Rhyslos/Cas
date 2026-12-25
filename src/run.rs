@@ -333,6 +333,16 @@ struct Loaded(HashMap<(String, String), Function>);
 /// The table of what `Save` uses to keep saves (see `saves.luau`).
 pub(crate) fn store(lua: &Lua, saves: &Saves) -> mlua::Result<Table> {
     let store = lua.create_table()?;
+    store.set(
+        "name_problem",
+        lua.create_function(|_, name: mlua::LuaString| {
+            Ok(match name.to_str() {
+                Ok(name) if crate::checker::saves::good_save_name(&name) => None,
+                Ok(name) => Some(crate::checker::saves::bad_name_message(&name)),
+                Err(_) => Some(crate::checker::saves::bad_name_message("\u{fffd}")),
+            })
+        })?,
+    )?;
     match saves {
         Saves::Folder(folder) => {
             let at = |folder: &PathBuf, name: &str| folder.join(format!("{name}.json"));

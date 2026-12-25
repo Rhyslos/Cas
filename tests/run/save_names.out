@@ -1,0 +1,3 @@
+3 7 true
+false
+save_names.cas, line 12: A save's name is made of letters, digits, spaces, `_` and `-`, so it works as a file's name on every computer, and "a/b" has something else in it. Try "a_b".

@@ -1302,8 +1302,21 @@ impl Checker<'_> {
                     shown(e)
                 ),
             ),
+            (Type::State(state), Type::Text) if !matches!(e.kind, ExprKind::Text(_)) => {
+                let s = shown(e);
+                self.mistakes.add(
+                    e.pos,
+                    format!(
+                        "{subject} is {}, but `{s}` is text. To find the option it names, write \
+                         `{state}.from({s})`, which is `nothing` if there's none.",
+                        target.plain()
+                    ),
+                );
+            }
             (Type::State(state), _) => {
-                let example = self.first_option(state);
+                let example = self
+                    .option_in(state, e)
+                    .unwrap_or_else(|| self.first_option(state));
                 self.mistakes.add(
                     e.pos,
                     format!(
@@ -1377,7 +1390,9 @@ impl Checker<'_> {
                 self.free_name("kept"),
                 self.written(e.pos).unwrap_or_else(|| shown(e))
             ),
-            ExprKind::Tool { of, name, .. } if of.ty == e.ty => self.kept_result(e, of, name),
+            ExprKind::Tool { of, name, .. } if of.ty == e.ty && !self.names_a_state(of) => {
+                self.kept_result(e, of, name)
+            }
             _ => match self.written(e.pos) {
                 Some(written) => format!(
                     "`{}` works out a value but does nothing with it. To show it, write \
@@ -1949,6 +1964,11 @@ impl Checker<'_> {
             if let ExprKind::Library(lib) = of.kind {
                 return self.library_call(e, lib, expect, as_value);
             }
+            if let Some(result) = self.option_from(e) {
+                return result;
+            }
+        }
+        if let ExprKind::Tool { of, .. } = &mut e.kind {
             self.expr(of, None);
         }
         if let Some(result) = self.module_call(e, as_value) {

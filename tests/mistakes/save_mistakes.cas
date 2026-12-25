@@ -10,7 +10,7 @@ Save.write("stuff", stuff);
 Timer t: after 1 { print("x"); };
 Save.write("timer", t);
 Save.write("nothing", nothing);
-Save.write("bad name", 3);
+Save.write("bad/name", 3);
 Save.write("", 3);
 Save.write(3, 3);
 Save.write("slot1");

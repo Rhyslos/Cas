@@ -1,0 +1,31 @@
+-- `Item.from(name)` finds the option text names, by its path as it's shown (0.45).
+state Item = [Oak, Pine, Fruit [Apple, Pear]];
+
+module Bag {
+    Item held: Item.from("Oak") ?? Pine;
+    method Item find(string text) {
+        return Item.from(text);
+    }
+}
+
+Bag bag: new Bag;
+string name: "Pine";
+Item item: Item.from(name);
+print(item, bag.held, bag.find("Fruit.Apple"));
+
+-- None of that name: nothing. Capitals matter, and a group is never a value.
+print(bag.find("pine"), bag.find(""), bag.find("Fruit"), bag.find("1"), bag.find("Item.Oak"));
+
+-- What's shown is found again.
+loop (Item i in Item) {
+    print(Item.from("{i}") == i);
+}
+
+is Item.from(name) == Pine? then {
+    print("a pine");
+}
+Item kept: bag.find("gone") ?? Oak;
+print(kept);
+string missing: nothing;
+print(Item.from(missing));
+end

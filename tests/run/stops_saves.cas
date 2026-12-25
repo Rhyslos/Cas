@@ -76,6 +76,6 @@ Save.delete("slot1");
 print(Save.has("slot1"));
 
 -- A name worked out while running is checked then.
-string bad: "no spaces";
+string bad: "a/slash";
 Save.write(bad, 1);
 end

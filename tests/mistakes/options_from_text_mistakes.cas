@@ -1,0 +1,14 @@
+state Item = [Oak, Pine, Fruit [Apple, Pear]];
+string name: "Oak";
+Item a: name;
+Item b: "Pine";
+Item c: "pine";
+Item d: Item.from(3);
+Item e: Item.from();
+Item f: Item.from("oak");
+Item g: Item.from("Fruit");
+int h: Item.from(name);
+Item.from(name);
+Item i: Item.from(name: "Oak");
+a: name.upper();
+end
