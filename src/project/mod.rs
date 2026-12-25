@@ -93,6 +93,9 @@ pub struct Translated {
     /// a piece for each file (in the order they run), and an end. See
     /// [`crate::luau::write_files`].
     pub chunks: Vec<String>,
+    /// The same pieces as Luau's bytecode, for a program made ready to run without its source
+    /// ([`crate::host::Compiled`]), whose `chunks` are empty. Empty for every other.
+    pub ready: Vec<Vec<u8>>,
     /// Whether it's made of several files, so its pieces are run as `write_files` says.
     pub several: bool,
     /// The number of the file each piece after the start is for, in order.
@@ -393,6 +396,7 @@ fn translate_here(
                     hints,
                     result: Ok(Translated {
                         chunks,
+                        ready: Vec::new(),
                         several: true,
                         order: filled,
                         tests: test_list,
@@ -413,6 +417,7 @@ fn translate_here(
             };
             Ok(Translated {
                 chunks: vec![luau],
+                ready: Vec::new(),
                 several: false,
                 order: vec![0],
                 tests: test_list,
@@ -496,6 +501,7 @@ fn translate_here(
         hints,
         result: Ok(Translated {
             chunks,
+            ready: Vec::new(),
             several: true,
             order,
             tests: test_list,
@@ -515,6 +521,7 @@ fn nothing_written(
 ) -> Translated {
     Translated {
         chunks: Vec::new(),
+        ready: Vec::new(),
         several: false,
         order: Vec::new(),
         tests,

@@ -78,6 +78,7 @@ fn cas_translate_gives_one_chunk_that_loads_the_pieces() {
     let luau = cas::translate(POOL).expect("no mistakes");
     assert!(luau.contains("loadstring("), "{luau}");
     let program = cas::project::Translated {
+        ready: Vec::new(),
         chunks: vec![luau],
         several: false,
         order: vec![0],

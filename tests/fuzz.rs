@@ -515,6 +515,7 @@ const PIECES: &[&str] = &[
 fn ran_or_stopped_plainly(source: &str, luau: &str) {
     let mut out = Vec::new();
     let program = cas::project::Translated {
+        ready: Vec::new(),
         chunks: vec![luau.to_string()],
         several: false,
         order: vec![0],
@@ -2275,6 +2276,7 @@ fn random_missing_keys_stop_or_get_as_a_model_says() {
         let mut shown = Vec::new();
         let luau = cas::translate(&source).unwrap_or_else(|m| panic!("{source}{m:?}"));
         let program = cas::project::Translated {
+            ready: Vec::new(),
             chunks: vec![luau],
             several: false,
             order: vec![0],
@@ -2698,6 +2700,7 @@ fn random_number_patterns_show_as_a_model_says() {
         let luau = cas::translate(&source).unwrap_or_else(|m| panic!("{source}\n{m:?}"));
         let mut out = Vec::new();
         let program = cas::project::Translated {
+            ready: Vec::new(),
             chunks: vec![luau],
             several: false,
             order: vec![0],

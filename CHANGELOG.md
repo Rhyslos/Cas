@@ -4,6 +4,14 @@ What each version of Cas added, newest first.
 
 The language was called Veer until version 0.35, when it was renamed Cas. The entries before 0.35 keep the name they were written under: there, Veer means Cas, `veer` the `cas` command, `.vr` files `.cas` files, and Veer Game Engine Cascade Engine.
 
+## 0.43.0: a game with no source in it
+
+The language is unchanged, and programs run exactly as they did. One addition for engines that share finished games.
+
+- **For engines (docs/host-api.md):** `cas::host::Compiled` turns a translated program into Luau's bytecode, optimised as far as Luau does, and `Hosted::from_compiled` runs it with nothing translated: a game starts sooner, and its source isn't in what's shared. With lines, a problem names its line as before; without, the program is a little smaller. Only the version of Cas that made it reads it back.
+- **`Options::native`** says whether code that runs often is made native code as it loads. On, as before, unless an engine turns it off.
+- **Tests:** `tests/host_compiled.rs`.
+
 ## 0.42.0: an engine knows whose code it stopped in
 
 The language is unchanged, and programs run exactly as they did. One addition for engines that stop game code half way.

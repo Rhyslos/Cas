@@ -426,6 +426,28 @@ match game.reload(&built)? {
 - **`reload_editing()`** says how to translate the new code: as new code for a running program, with the debugger's marks when this one has them.
 - **What comes back is the same as the JSON's:** `Reload::In` holds the `Report` (`changed`, `kept`, `reset` and `dropped`, each thing's name, place and what happened, in plain words, and `summary()`; since 0.20.4, `links`: the [host's links](#linking-from-the-host) the reload cut, and why), and, when debugging, where the breakpoints asked for went on the new code's lines. `Reload::Mistakes` holds the mistakes and hints, and the message `reloadMistakes` gives. `Err` only when the new code couldn't be loaded, which leaves the program partly changed.
 
+## Running a program with no source
+
+Since 0.43. A finished game can be shared without its Cas: the engine compiles the program once, keeps the bytes with the game, and runs them later with no translating.
+
+```rust
+// As the game is shared. Translate it for a host alone, not for an editor's session.
+let built = cas::project::translate_hosted("main.cas", "main", source, &mut files, false, &host);
+let program = Compiled::new(&built.result?, &built.names, true)?;
+std::fs::write("game.code", program.to_bytes())?;
+
+// As the game starts.
+let program = Compiled::from_bytes(&std::fs::read("game.code")?)?;
+let mut game = Hosted::from_compiled(lua, &program, options)?;
+game.start()?;
+```
+
+- **It runs exactly as the program it was made from,** and everything on `Hosted` works, but reloading and debugging.
+- **`lines`** (the last of `Compiled::new`'s) keeps each problem's line. Without, a problem says what went wrong but not where, and the program is a little smaller.
+- **Names of modules, fields and files are kept,** since the engine and messages use them. The code and its comments aren't.
+- **Only the same version of Cas reads it back;** any other is refused, in words. Damaged bytes are refused too, but the bytecode itself isn't looked into, and Luau trusts it: read only a program you made, and check it's unchanged first.
+- **`Options::native`** (true unless changed) makes the code that runs often native code as it loads. Turn it off for a quicker start and less memory.
+
 ## Debugging from Rust
 
 Translate for debugging, give `Options` a `steer`, and drive the debugger with `game.debugger(|d| …)`:
