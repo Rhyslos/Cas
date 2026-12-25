@@ -1,0 +1,8 @@
+single module Bag {
+    int size: 1;
+
+    update {
+        print("old {size}");
+    }
+}
+end

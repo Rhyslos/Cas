@@ -1,0 +1,7 @@
+import most from "rules";
+
+-- A `lock` made in another file is ready too.
+export single module Bag {
+    int size: most + 1;
+}
+end

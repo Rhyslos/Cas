@@ -1,0 +1,19 @@
+lock int most: 40;
+
+single module Bag {
+    int size: 1;
+    int room: most;
+
+    update {
+        print("new {size + room}");
+    }
+}
+
+single module Chest {
+    int slots: most + 2;
+
+    init {
+        print("chest {slots}");
+    }
+}
+end

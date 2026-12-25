@@ -1,0 +1,56 @@
+-- A `lock` with its value written out has it before the single modules are made (0.44), so
+-- their fields, `init` and the methods it calls can use it, as static fields can.
+lock int most: 12;
+lock string kind: "Oak";
+lock bool open: true;
+lock float cold: -4.5;
+lock float whole: 3;
+lock bigInt stars: 9007199254740993;
+lock int same: (7);
+
+single module Bag {
+    int size: most;
+    string wood: kind;
+    bool isOpen: open;
+    float air: cold;
+    float third: whole / 2;
+    bigInt seen: stars;
+    int again: same;
+    Array(int) slots: [];
+
+    init {
+        loop (int n: 0; n < most; n +: 4) {
+            slots.add(n);
+        }
+        fill();
+        after 0.25 {
+            print("later {most} {score}");
+        }
+    }
+
+    method fill() {
+        slots.add(most * 10);
+    }
+}
+
+module Tree {
+    static int tallest: most * 2;
+    string wood: kind;
+}
+
+module Box {
+    int room: most;
+}
+
+single module Crate like Box { }
+
+-- A variable that changes is read as the game runs, as before.
+int score: 5;
+
+print("{Bag.size} {Bag.wood} {Bag.isOpen} {Bag.air} {Bag.third} {Bag.seen} {Bag.again}");
+print(Bag.slots);
+print("{Tree.tallest} {Crate.room}");
+Tree t: new Tree;
+print(t.wood);
+print(score);
+end

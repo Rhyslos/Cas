@@ -1,0 +1,3 @@
+export lock int most: 9;
+export int score: 4;
+end

@@ -77,6 +77,8 @@ impl<'m> Checker<'m> {
             place: time::Place::Top,
             first_wait: None,
             made_at_top: HashSet::new(),
+            not_ready: HashMap::new(),
+            said_not_ready: HashSet::new(),
             steady: HashSet::new(),
             scopes: Vec::new(),
             method: None,
@@ -216,6 +218,12 @@ struct Checker<'m> {
     /// Top variables whose line has been passed, outside methods: using one before that is a
     /// mistake.
     made_at_top: HashSet<String>,
+    /// Top variables that have no value yet while single modules are made, by name: where each
+    /// is written, and whether its value is written out plainly, so `lock` would make it ready
+    /// (see [`Checker::before_the_top`]).
+    not_ready: HashMap<String, (Pos, bool)>,
+    /// The modules told of a top variable that isn't ready, with its name.
+    said_not_ready: HashSet<(String, String)>,
     /// Local variables (by where their `Declare` is) that are given a value that isn't
     /// nothing and never set again in their block: they're never nothing, so using one needs
     /// no check (decision 197). See [`statements::steady`].
@@ -290,6 +298,10 @@ impl Checker<'_> {
                     self.known_type(&mut d.ty, d.ty_pos);
                     if self.already_named(&d.name, d.name_pos, "a variable") {
                         continue;
+                    }
+                    if !d.is_ready() {
+                        let plain = crate::ast::is_plain(&d.value);
+                        self.not_ready.insert(d.name.clone(), (d.pos, plain));
                     }
                     let maybe_nothing = !d.lock
                         || (self.can_be_nothing(&d.value) && !self.bare_option_of(&d.ty, &d.value));

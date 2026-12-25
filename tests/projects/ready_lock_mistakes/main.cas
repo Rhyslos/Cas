@@ -1,0 +1,6 @@
+import score from "rules";
+
+single module Bag {
+    int size: score;
+}
+end

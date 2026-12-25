@@ -1,0 +1,35 @@
+-- What a single module or a static field reads too early: only a `lock` written out is ready.
+int most: 99;
+lock int twice: Random.int(1, 6);
+Array(string) names: ["Bo", "Ada"];
+lock Array(string) wood: ["Oak", "Birch", "Pine", "Willow", "Hazel", "Rowan", "Maple"];
+method int(int n) rule: int n => n * 2;
+lock int ready: 3;
+
+single module Bag {
+    int size: most;
+    int roll: twice + ready;
+    string first: "{names[0]}";
+
+    init {
+        size: most;
+        most +: 1;
+        size: rule(4);
+        names.add("Cy");
+        print(wood);
+        int most2: ready;
+        size: most2;
+        after 1 { print(most); }
+        size: names.find(string n => n != "Bo").count();
+    }
+
+    method grow() {
+        size: most;
+    }
+}
+
+module Goblin {
+    static int many: most;
+    int hp: most;
+}
+end

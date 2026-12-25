@@ -91,7 +91,10 @@ impl Checker<'_> {
                 (Type::Unknown, true)
             }
             ExprKind::Name(name) => match self.find(name) {
-                Found::Var(var) => (var.ty, var.maybe_nothing),
+                Found::Var(var) => {
+                    self.before_the_top(name, pos);
+                    (var.ty, var.maybe_nothing)
+                }
                 Found::Field(f) => {
                     self.member_clash(name, pos);
                     if self.is_host_field(&f.name) {
@@ -1465,6 +1468,9 @@ impl Checker<'_> {
         if matches!(found, Found::Field(_) | Found::OwnMethod(_)) {
             let name = name.clone();
             self.member_clash(&name, pos);
+        } else if matches!(found, Found::Var(_)) {
+            let name = name.clone();
+            self.before_the_top(&name, pos);
         }
         let ExprKind::Call {
             name,

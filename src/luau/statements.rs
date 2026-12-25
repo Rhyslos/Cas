@@ -282,7 +282,7 @@ impl Writer {
     }
 
     /// `int lives: 3;`: a new local, or a top name given its value.
-    fn declare(&mut self, d: &Declare) -> String {
+    pub(super) fn declare(&mut self, d: &Declare) -> String {
         if self.depth == 0 {
             let target = self.name(&d.name);
             self.set_to(&target, &d.value)

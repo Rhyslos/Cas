@@ -1941,6 +1941,77 @@ impl Checker<'_> {
         self.kind_params = outer_kinds;
     }
 
+    /// A single module is made before the first line of the file runs, and static fields get
+    /// their values before that: a mistake for a variable from the top of the file read there,
+    /// unless it's ready by then ([`crate::ast::Declare::is_ready`]). Blocks made on the spot
+    /// are left alone, since they may run later.
+    pub(super) fn before_the_top(&mut self, name: &str, pos: Pos) {
+        if self.place != super::time::Place::Init
+            || self.scopes.iter().any(|s| s.contains_key(name))
+        {
+            return;
+        }
+        let Some(module) = self.module.clone() else {
+            return;
+        };
+        let Some(&(at, plain)) = self.not_ready.get(name) else {
+            return;
+        };
+        let (early, shared) = match &self.in_static {
+            Some((false, field)) => (
+                format!(
+                    "`{field}` is static, so it gets its value before the first line of the \
+                     file runs"
+                ),
+                "static ",
+            ),
+            None if self.modules.get(&module).is_some_and(|m| m.single) => (
+                format!(
+                    "`{module}` is single, so it's made before the first line of the file runs"
+                ),
+                "",
+            ),
+            _ => return,
+        };
+        // Once for each: the fix is the same however often it's read.
+        if !self
+            .said_not_ready
+            .insert((module.clone(), name.to_string()))
+        {
+            return;
+        }
+        let place = if at.file == pos.file {
+            format!("on line {}", at.line)
+        } else {
+            format!("on line {} of the file it comes from", at.line)
+        };
+        let line = self.written(at);
+        // Kept short: a long value is left out.
+        let line = line.filter(|l| l.chars().count() <= 60);
+        let inside = match &line {
+            Some(line) => format!(" (`{shared}{line};`)"),
+            None => String::new(),
+        };
+        let mut message = format!(
+            "`{name}` has no value here yet: {early}, and `{name}` is made {place}. Make it a \
+             {shared}field of `{module}` instead{inside}, above what uses it, and write \
+             `{module}.{name}` outside `{module}`."
+        );
+        if plain {
+            let locked = match &line {
+                Some(line) => format!(": `lock {line};`"),
+                None => ".".to_string(),
+            };
+            message.push_str(&format!(
+                " Or, if it never changes, write `lock` in front of it where it is{locked}"
+            ));
+            if line.is_some() {
+                message.push('.');
+            }
+        }
+        self.mistakes.add(pos, message);
+    }
+
     /// Inside a module's methods, a name that's both one of its fields or methods and
     /// something at the top of the file would mean both: a mistake where it's used.
     pub(super) fn member_clash(&mut self, name: &str, pos: Pos) {

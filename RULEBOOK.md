@@ -964,7 +964,20 @@ module Hero {
 - **A private field can have hints,** but a Properties panel doesn't show private fields, so Cas gives a hint saying so.
 - Mistakes, each with the fix: a range on text, a `bool` or anything else that isn't a number; a range the wrong way round (`10..0`); a point in a whole number's range (`0.5..2` on an `int`); a starting value outside the range; a tip with values in it; `group` outside a module, an empty group name, and a group with no fields after it.
 - **`init` can't wait,** and a module built on another with `like` gets its `init`, unless it has one of its own, which replaces it, as methods do. Its own `init` can run the one it replaced first, with `base.init();` (below).
-- A single module is made before the first line of the file runs, so its starting values can't use the file's variables yet.
+- **A single module is made before the first line of the file runs,** so its starting values and its `init` can't use the file's variables yet. That's a mistake, with the fix: make it a field of the module instead. **A `lock` with its value written out is the exception:** a number, text without values in it, `true` or `false` can never be anything else, so it's ready from the start, in any file:
+
+  ```cas
+  lock int most: 99;
+  int score: 0;
+
+  single module Bag {
+      int size: most;      -- fine: 99
+      int best: score;     -- a mistake: `score` has no value here yet
+  }
+  end
+  ```
+
+- **Code that runs later can use them all:** `update`, a method, or a timer's block, even one written in `init`. A method that `init` calls runs at once, before they have their values, so it stops there with a problem saying the variable is nothing.
 
 ### A module's own state
 
@@ -1080,7 +1093,7 @@ print(Goblin.count);             -- 3
 - **From outside, it's used with the module's name:** `Goblin.count`, `Goblin.count +: 1;`, `Goblin.spawnWave(3);`. Through one goblin (`g.count`) is a mistake, so it's always plain that it's shared.
 - **Inside the module's own code, it's used by its name alone,** as any field or method is.
 - **A static method has no goblin of its own,** so it can't use one goblin's fields, methods, state or events by name alone: "`spawnWave` is static: it belongs to Goblin, not to one goblin, so it has no `hp`. Give it a Goblin to work on: `static method spawnWave(Goblin goblin)`, then use `goblin.hp`." A static field's starting value can't use them either.
-- **Starting values are worked out as the program starts,** before the first line of the top of the file runs and before single modules are made (so a single module's starting values can use them), module by module in the order they're written (in a program of several files, the files in the order they run). Like a single module's, they can't use the file's variables yet.
+- **Starting values are worked out as the program starts,** before the first line of the top of the file runs and before single modules are made (so a single module's starting values can use them), module by module in the order they're written (in a program of several files, the files in the order they run). Like a single module's, they can't use the file's variables yet, except a `lock` with its value written out.
 - **A module built on Goblin with `like` shares Goblin's static fields and methods:** one `count` for both, written in Goblin, so `Orc.count` is `Goblin.count`. It can't write its own field or method of the same name, and can't replace a static method.
 - **A static field works wherever a field does:** with `lock` and `private`, in a tween (`tween Goblin.speed: 0 over 1;`) and in text (`"{Goblin.count} goblins"`). `new Goblin { count: 3 }` is a mistake, since `new` gives one goblin's own fields.
 - **A static method linked in a module's own `link`** (`link Paused: announce;`) is linked once, however many goblins are made, since linking the same event to the same method twice links it once.
