@@ -630,7 +630,7 @@ fn uses_names(e: &Expr, is_state: &dyn Fn(&str) -> bool) -> bool {
             uses_names(subject) || branches.iter().any(|b| uses_names(&b.value))
         }
         ExprKind::Choose { subject, cases, or } => {
-            subject.as_deref().is_none_or(&uses_names)
+            subject.as_deref().is_none_or(uses_names)
                 || cases
                     .iter()
                     .any(|c| c.tests.iter().any(&uses_names) || uses_names(&c.then))
@@ -658,12 +658,12 @@ fn uses_names(e: &Expr, is_state: &dyn Fn(&str) -> bool) -> bool {
             uses_names(question) || uses_names(yes) || uses_names(no)
         }
         ExprKind::Range { from, to, by } => {
-            uses_names(from) || uses_names(to) || by.as_deref().is_some_and(&uses_names)
+            uses_names(from) || uses_names(to) || by.as_deref().is_some_and(uses_names)
         }
         ExprKind::In { value, range } => uses_names(value) || uses_names(range),
         ExprKind::List(items) => items
             .iter()
-            .any(|i| uses_names(&i.value) || i.key.as_ref().is_some_and(&uses_names)),
+            .any(|i| uses_names(&i.value) || i.key.as_ref().is_some_and(uses_names)),
         ExprKind::Index { of, keys } => uses_names(of) || keys.iter().any(&uses_names),
         // `Maths.pi` and `Vector3.up` are written out in full; tools on them are calls.
         ExprKind::Library(_) | ExprKind::LibValue { .. } => false,
