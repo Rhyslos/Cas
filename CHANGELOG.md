@@ -4,6 +4,12 @@ What each version of Cas added, newest first.
 
 The language was called Veer until version 0.35, when it was renamed Cas. The entries before 0.35 keep the name they were written under: there, Veer means Cas, `veer` the `cas` command, `.vr` files `.cas` files, and Veer Game Engine Cascade Engine.
 
+## 0.42.0: an engine knows whose code it stopped in
+
+The language is unchanged, and programs run exactly as they did. One addition for engines that stop game code half way.
+
+- **For engines (docs/host-api.md):** while a program is paused in the middle of running code, `d.module(0)` gives the module whose code is running (and `d.module(1)` the one whose code called it, and so on up the call stack). So an engine can say *which* goblin it stopped in, and set its fields to try something before going on.
+
 ## 0.41.0: `cas` knows an engine's library
 
 The language is unchanged, and programs run exactly as they did. The `cas` command, and so an editor using it, can now check the code of a game made in an engine as the engine itself does.

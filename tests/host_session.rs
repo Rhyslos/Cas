@@ -184,6 +184,18 @@ impl Steer for Script {
                 values.push((format!("{}.{}", scope.name, v.name), v.text.clone()));
             }
         }
+        // The module is the one the code runs on, and there's none past the call stack.
+        let whose = debugger.module(0).and_then(|m| m.name());
+        assert_eq!(
+            whose.is_some(),
+            scopes.iter().any(|s| s.name == "this"),
+            "{whose:?}"
+        );
+        assert_eq!(
+            whose.as_ref(),
+            info.frames[0].module.as_ref().filter(|_| whose.is_some())
+        );
+        assert!(debugger.module(info.frames.len()).is_none());
         // A pause can't be gone on from with `go`: the steer answers instead.
         assert!(debugger.go(Go::Continue).is_err());
         self.seen
