@@ -99,6 +99,7 @@ pub fn run(source: &str, out: &mut dyn Write, clock: Clock) -> Result<(), Stop> 
 pub fn run_luau(luau: &str, out: &mut dyn Write, clock: Clock) -> Result<(), Stop> {
     let translated = Translated {
         chunks: vec![luau.to_string()],
+        ready: Vec::new(),
         several: false,
         order: vec![0],
         tests: Vec::new(),
@@ -296,16 +297,23 @@ pub(crate) fn load(lua: &Lua, helpers: &Table, program: &Translated) -> mlua::Re
         Ok(f)
     };
     let loaded = (|| {
+        let mut piece = |n: usize, name: String| match program.ready.get(n) {
+            // Made bytecode already ([`crate::host::Compiled`]).
+            Some(bytes) => lua
+                .load(bytes)
+                .set_name(name)
+                .set_mode(mlua::chunk::ChunkMode::Binary)
+                .into_function(),
+            None => compile(&program.chunks[n], name),
+        };
         if !program.several {
-            return compile(&program.chunks[0], "=program".to_string())?.call::<()>(helpers);
+            return piece(0, "=program".to_string())?.call::<()>(helpers);
         }
-        let shared: Table = compile(&program.chunks[0], "=cas".to_string())?.call(helpers)?;
+        let shared: Table = piece(0, "=cas".to_string())?.call(helpers)?;
         for (i, file) in program.order.iter().enumerate() {
-            compile(&program.chunks[i + 1], format!("=program{file}"))?
-                .call::<()>((helpers, &shared))?;
+            piece(i + 1, format!("=program{file}"))?.call::<()>((helpers, &shared))?;
         }
-        let last = program.chunks.last().expect("a program has an end");
-        compile(last, "=cas".to_string())?.call::<()>((helpers, &shared))
+        piece(program.order.len() + 1, "=cas".to_string())?.call::<()>((helpers, &shared))
     })();
     if keep {
         lua.set_app_data(now);
@@ -315,7 +323,7 @@ pub(crate) fn load(lua: &Lua, helpers: &Table, program: &Translated) -> mlua::Re
 
 /// Put before a piece of a program with nothing marked to be made native (see [`load`]): on
 /// the same line, so every line keeps its number.
-const NOTHING_NATIVE: &str = "do local _ = @native function() end end; ";
+pub(crate) const NOTHING_NATIVE: &str = "do local _ = @native function() end end; ";
 
 /// The pieces of a program last loaded in an editor's session, by their name and Luau, so a
 /// reload loads again only those that changed (see [`load`]).
@@ -485,6 +493,7 @@ impl Game {
         let luau = crate::translate(source).map_err(Stop::Mistakes)?;
         let program = Translated {
             chunks: vec![luau],
+            ready: Vec::new(),
             several: false,
             order: vec![0],
             tests: Vec::new(),

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "cas": "0.42.0",
+  "cas": "0.43.0",
   "file": "main.cas",
   "files": ["main.cas", "libraries/cas-kit/main.cas", "libraries/maths-kit/main.cas", "tools/label.cas", "libraries/cas-kit/parts/frame.cas"],
   "definitions": [

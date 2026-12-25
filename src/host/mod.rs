@@ -19,10 +19,12 @@
 //! - [`Fields`] reads and writes a module's fields by name, with Cas's types ([`Value`]), for
 //!   a Properties panel and for saving a game ([`Snapshot`]).
 
+mod compiled;
 mod fields;
 mod later;
 mod value;
 
+pub use compiled::Compiled;
 pub use fields::{Field, Fields, Hints, Refused, Snapshot};
 pub use later::{Answers, Pending};
 pub use value::{Handle, Module, Value};
@@ -58,6 +60,10 @@ pub struct Options {
     /// Told when a program translated for debugging pauses in the middle of running code, and
     /// heard while it runs (see [`Steer`]). Without it, such a pause goes straight on.
     pub steer: Option<Box<dyn Steer>>,
+    /// Whether the code that runs often is made native code as it loads: quicker once it runs,
+    /// for a slower start and some memory. True unless changed; never while debugging. Since
+    /// 0.43.
+    pub native: bool,
 }
 
 impl Default for Options {
@@ -68,6 +74,7 @@ impl Default for Options {
             saves: Saves::Memory,
             chance: None,
             steer: None,
+            native: true,
         }
     }
 }
@@ -157,6 +164,7 @@ impl Hosted {
         options: Options,
     ) -> Result<Hosted, Stop> {
         let debugging = program.debug.is_some();
+        let native = options.native && !debugging;
         if debugging {
             // Keep variables' names, which the debugger reads. Luau leaves out a variable that
             // never changes from its first value (`int n: nothing;`) when it optimises, even
@@ -207,7 +215,7 @@ impl Hosted {
             let (helpers, inside): (Table, Table) = load_runtime(
                 &lua,
                 debugging,
-                true,
+                native,
                 (write, store(&lua, &options.saves)?, shown, chance),
             )?;
             if program.shape.is_some() {
@@ -254,7 +262,7 @@ impl Hosted {
         // The program, and code loaded after (a reload's, the host's own), is native code,
         // unless debugging: the debugger reads each piece of code's place on the call stack,
         // which only plain Luau keeps exactly.
-        lua.enable_jit(!debugging);
+        lua.enable_jit(native);
         let hosted = Hosted {
             lua,
             helpers,
@@ -279,6 +287,12 @@ impl Hosted {
                 message: r.0,
             })?;
         Ok(hosted)
+    }
+
+    /// [`Hosted::new`] for a program compiled ahead ([`Compiled`]): nothing is translated, and
+    /// neither its source nor its Luau is needed. It can't be reloaded or debugged. Since 0.43.
+    pub fn from_compiled(lua: Lua, program: &Compiled, options: Options) -> Result<Hosted, Stop> {
+        Hosted::new(lua, &program.program, program.names(), options)
     }
 
     /// Tells the runtime every module the host's library writes (`V.host_modules`), so

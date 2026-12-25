@@ -193,6 +193,7 @@ pub fn session_run(
         saves: saves.clone(),
         chance: None,
         steer: Some(Box::new(Listener { talk: talk.clone() })),
+        native: false,
     };
     let lua = Lua::new();
     if program.debug.is_none() {
