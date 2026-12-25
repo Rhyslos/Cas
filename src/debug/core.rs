@@ -808,6 +808,23 @@ impl Debugger<'_> {
         Ok(scopes)
     }
 
+    /// The module whose code frame `frame` of the call stack is running (counted from 0, the
+    /// code running now), the very one, so a host can say which of its things it's on and read
+    /// or set its fields ([`crate::host::Hosted::fields`]). `None` when the frame isn't a
+    /// module's code, or the program isn't paused in the middle of running code.
+    pub fn module(&self, frame: usize) -> Option<crate::host::Module> {
+        let held = self.core.held.as_ref()?;
+        let frame = held.frames.get(frame)?;
+        frame.levels.iter().find_map(|level| {
+            stack::variables(self.lua, level.level, true)
+                .into_iter()
+                .find_map(|(name, value)| match value {
+                    Value::Table(me) if name == "self" => Some(crate::host::Module(me)),
+                    _ => None,
+                })
+        })
+    }
+
     /// What's inside a value [`Debugger::values`] gave a `reference` for, a page at a time:
     /// from item `from`, at most `count` (no more than [`MOST_ITEMS`]). Only while paused.
     pub fn expand(&mut self, reference: usize, from: usize, count: usize) -> Result<Page, String> {

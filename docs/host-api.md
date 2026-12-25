@@ -449,6 +449,8 @@ impl Steer for Panel {
 game.debugger(|d| d.set_breakpoints("main.cas", &[12, 30]));
 ```
 
+**Whose code it is** (since 0.42): `d.module(0)` gives the module whose code is running, `d.module(1)` the one whose code called it, and so on up the call stack; nothing for code that's no module's. It's the very module, so a host can find which of its things it's on, and read or set its fields with `game.fields()`'s kind of [`Fields`], made with `Fields::new(lua, helpers)` from inside `paused`.
+
 **Two kinds of pause.** A pause **between frames** is only a state: `game.is_paused()` is true, `frame()` does nothing, and the host stops calling frames, keeps drawing, and reads values with `game.debugger(|d| d.values(None))`, which gives the names at the top of every file (there's no call stack between frames). It goes on with `d.go(Go::Continue)` (or a step, which pauses on the next line run anywhere, in the next frame). A pause **in the middle of running code** can't hand a half-run frame back to the host, so Cas calls the steer's `paused`, and the program stays paused, inside the frame, until it answers how to go on. That's how debuggers in game engines usually work: the host draws its window and answers its user from inside `paused`.
 
 - **`d.pause()`** pauses at once between frames, or on the next line while code runs (and before `start`, on the first line). **`d.pause_on_next_line()`** always waits for the next line run; if a frame runs none (the game is only waiting, say for a timer), it pauses once that frame ends. **`d.stop()`** stops the program.
