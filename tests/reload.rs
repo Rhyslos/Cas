@@ -198,6 +198,18 @@ fn a_changed_method_runs_with_the_values_kept() {
 }
 
 #[test]
+fn a_new_lock_is_ready_for_new_fields_and_single_modules() {
+    let mut s = Session::reloading("reload/locks.cas");
+    s.printed_until("old", 1);
+    s.reload("reload/locks.cas", "reload/locks.after.cas");
+    s.until("reloaded");
+    s.printed_until("new", 1);
+    let (_, s) = s.stop();
+    assert!(s.printed.iter().any(|l| l == "chest 42"), "{:?}", s.printed);
+    assert!(s.printed.iter().any(|l| l == "new 41"), "{:?}", s.printed);
+}
+
+#[test]
 fn fields_added_taken_out_and_changed_in_type() {
     let mut s = Session::reloading("reload/fields.cas");
     s.printed_until("old", 2);

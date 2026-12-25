@@ -50,9 +50,9 @@ module Guard {
 }
 Guard g: new Guard;
 
--- A one-of-a-kind module is set up before the first line runs, so a variable at the top of
--- the file isn't made yet.
-int start: 5;
+-- A one-of-a-kind module is set up before the first line runs, when a `lock` with its value
+-- written out is already ready.
+lock int start: 5;
 single module Game {
     int score: start ?? 100;
     init { print("game made with", score); }

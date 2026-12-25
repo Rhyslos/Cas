@@ -1,0 +1,2 @@
+main.cas, line 4: `score` has no value here yet: `Bag` is single, so it's made before the first line of the file runs, and `score` is made on line 2 of the file it comes from. Make it a field of `Bag` instead (`int score: 4;`), above what uses it, and write `Bag.score` outside `Bag`. Or, if it never changes, write `lock` in front of it where it is: `lock int score: 4;`.
+Nothing was run.

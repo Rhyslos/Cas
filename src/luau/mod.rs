@@ -280,6 +280,7 @@ fn write_one(
     if !modules.is_empty() {
         last.push_str(" V.ready(C);");
     }
+    last.push_str(&ready_locks(&mut writer, &all, &modules));
     if reload {
         last.push_str(" V.reload_migrate();");
     }
@@ -438,8 +439,9 @@ fn write_files_with(
         writer.put(end_lines[file], "end;");
         chunks.push(writer.finished());
     }
-    let finish = Writer::new(&top, true, false, 0, &all);
+    let mut finish = Writer::new(&top, true, false, 0, &all);
     let mut last = format!("local V, S = ...; local C, T = S.C, S.T;{fresh} V.ready(C);");
+    last.push_str(&ready_locks(&mut finish, &all, &modules));
     if reload {
         last.push_str(" V.reload_migrate();");
     }
@@ -497,6 +499,33 @@ fn start_statics(reload: bool, modules: &[&crate::ast::ModuleDef]) -> String {
             .is_some_and(|h| h.fields.iter().any(|f| f.is_static));
         if has_static {
             let _ = write!(out, " {}.__start_static();", module_ref(&d.name));
+        }
+    }
+    out
+}
+
+/// Gives every `lock` that's ready ([`crate::ast::Declare::is_ready`]) its value as the program
+/// starts, before static fields and single modules, whose starting values can use them. Each is
+/// given it on its own line again, which changes nothing.
+fn ready_locks(
+    writer: &mut Writer,
+    all: &[&Statement],
+    modules: &[&crate::ast::ModuleDef],
+) -> String {
+    let has_static = |d: &crate::ast::ModuleDef| {
+        let fields = d.has.iter().flat_map(|h| &h.fields);
+        fields.into_iter().any(|f| f.is_static)
+    };
+    let mut out = String::new();
+    if !modules.iter().any(|d| d.one_of_a_kind || has_static(d)) {
+        return out;
+    }
+    for s in all {
+        if let Statement::Declare(d) = s {
+            if d.is_ready() {
+                let text = writer.declare(d);
+                let _ = write!(out, " {}", fresh_only(writer.reload, &d.name, &text));
+            }
         }
     }
     out

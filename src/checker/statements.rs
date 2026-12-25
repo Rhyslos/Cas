@@ -51,7 +51,13 @@ impl Checker<'_> {
                 short,
             } => {
                 let var = match self.find(name) {
-                    Found::Var(var) => Some(var),
+                    Found::Var(var) => {
+                        // `score +: 1;` reads it first.
+                        if short.is_some() {
+                            self.before_the_top(name, *pos);
+                        }
+                        Some(var)
+                    }
                     Found::TooEarly(var) => {
                         self.mistakes.add(*pos, too_early(name, var.pos.line));
                         None

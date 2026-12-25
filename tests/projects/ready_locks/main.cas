@@ -1,0 +1,5 @@
+import most, score from "rules";
+import Bag from "bag";
+
+print("{Bag.size} {most} {score}");
+end

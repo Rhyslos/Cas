@@ -4,6 +4,26 @@ What each version of Cas added, newest first.
 
 The language was called Veer until version 0.35, when it was renamed Cas. The entries before 0.35 keep the name they were written under: there, Veer means Cas, `veer` the `cas` command, `.vr` files `.cas` files, and Veer Game Engine Cascade Engine.
 
+## 0.44.0: locks are ready from the start
+
+Decision 217 (2026-12-25), the project lead's. A single module is made before the first line of the file runs, so a value from the top of the file wasn't there yet: `int size: most;` in one silently held `nothing`, and nothing said so.
+
+- **A `lock` with its value written out works there now:** `lock int most: 99;`, then `int size: most;` in a single module, in its `init`, in the methods `init` calls, or in a static field's starting value. Written out means a number, text without values in it, `true` or `false`; the `lock` can be in another file.
+- **Anything else is a mistake before running,** once for each variable, with the fix:
+
+```
+int most: 99;
+single module Bag {
+    int size: most;
+}
+end
+```
+
+  `most` has no value here yet: `Bag` is single, so it's made before the first line of the file runs, and `most` is made on line 1. Make it a field of `Bag` instead (`int most: 99;`), above what uses it, and write `Bag.most` outside `Bag`. Or, if it never changes, write `lock` in front of it where it is: `lock int most: 99;`.
+
+- **A program with this mistake no longer starts.** Before, it ran with `nothing` in the field.
+- **Tests:** `tests/run/ready_locks.cas`, `tests/mistakes/before_the_top.cas`, `tests/projects/ready_locks`, `tests/projects/ready_lock_mistakes`, and a reload adding a lock with what uses it in `tests/reload.rs`.
+
 ## 0.43.0: a game with no source in it
 
 The language is unchanged, and programs run exactly as they did. One addition for engines that share finished games.

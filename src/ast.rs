@@ -683,6 +683,25 @@ pub struct Declare {
     pub value: Expr,
 }
 
+impl Declare {
+    /// Whether it's a `lock` whose value is written out plainly (a number, text without values
+    /// in it, `true` or `false`), at the top of a file: it can never be anything else, so it
+    /// has its value before the single modules are made (0.44, decision 217).
+    pub fn is_ready(&self) -> bool {
+        self.lock && is_plain(&self.value)
+    }
+}
+
+/// Whether a value is a number, text without values in it, `true` or `false`, written out.
+pub fn is_plain(e: &Expr) -> bool {
+    match &e.kind {
+        ExprKind::Int(_) | ExprKind::Float(_) | ExprKind::Text(_) | ExprKind::Bool(_) => true,
+        ExprKind::Brackets(inner) | ExprKind::ToBig(inner) => is_plain(inner),
+        ExprKind::Unary { sign: "-", value } => is_plain(value),
+        _ => false,
+    }
+}
+
 #[derive(Clone)]
 pub enum LoopKind {
     /// `loop { }`: until `stop`.

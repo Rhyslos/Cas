@@ -936,6 +936,14 @@ Building the project lead's decision 214 (2026-12-17): `slice(start, stop)`, the
 - **Letters and items are counted as before:** æ, ø, å and emoji are one letter each, and a list's positions go in the order added, keeping items that are `nothing`. (0.39)
 - **Other languages' words point to `slice(start, stop)`,** saying in plain words that the stop is included and the second number isn't a count, with an example: `substring`, `substr`, `Substring`, `sub`, `mid` and the like on text, and `sublist`, `take`, `GetRange` and the like on a list. (0.39)
 
+### Made in 0.44
+
+Decision 217, with these choices of Claude's:
+
+- **Only a number, text without values in it, `true` and `false` count as written out,** not vectors, colours, options or lists, and not a sum of locks (`lock int half: most / 2;`). These get the mistake. They could join later if a game wants them. (0.44)
+- **Setting a variable there isn't a mistake yet, only reading it:** `init { score: 5; }` in a single module is undone when the file reaches `int score: 0;`. (0.44)
+- **What a single module gets from a module it's built on isn't checked,** since that module's own code may be fine for its other uses. A `lock` written out works there too. (0.44)
+
 ### Made in 0.41
 
 The `cas` command knowing an engine's library. No change to the language; each below is Claude's choice.
