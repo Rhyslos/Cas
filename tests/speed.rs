@@ -490,6 +490,8 @@ fn program(random: &mut Random) -> String {
         }
         out.push_str("}\n");
     }
+    // Random numbers that come the same both ways.
+    out.push_str("Random.seed(30);\n");
     for m in 0..methods {
         out.push_str(&format!("m{m}();\n"));
     }
