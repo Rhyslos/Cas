@@ -478,8 +478,12 @@ impl Writer {
             return self.library_tool(e, lib, name, args);
         }
         if let (ExprKind::Name(state), Type::State(_), "from") = (&of.kind, &of.ty, name) {
+            let which = match args[0].value.ty {
+                Type::Int => "the option at that place",
+                _ => "the option it names",
+            };
             let message = format!(
-                "{} is nothing, so {}.from() can't find the option it names.",
+                "{} is nothing, so {}.from() can't find {which}.",
                 shown(&args[0].value),
                 shown(of)
             );

@@ -200,7 +200,7 @@ Exactly as `cas check --json` writes each one:
 
 | Field | What it holds |
 | --- | --- |
-| `type` | What it's used on: `int`, `float`, `string`, `Array` (any array), `Grid`, `Vector2`, `Vector3`, `Rotation`, `Colour`, `Timer`, `Cooldown`, `Task`, `Tween`, `Spring`, `Random` (a game's own generator, `Random dice: 42;`), `State` (any state's name, since 0.45: `Item.from(name)`), or one of the tool boxes `Maths`, `Random`, `Save`, `Json` (since 0.36), `Ease`, `Vector2`, `Vector3`, `Rotation`, `Grid` and `Colour`. `Random` is both: its entries with `"box": true` are `Random.int( … )`'s, the others a generator's own, `dice.int( … )`. |
+| `type` | What it's used on: `int`, `float`, `string`, `Array` (any array), `Grid`, `Vector2`, `Vector3`, `Rotation`, `Colour`, `Timer`, `Cooldown`, `Task`, `Tween`, `Spring`, `Random` (a game's own generator, `Random dice: 42;`), `State` (any state's name, since 0.45: `Item.from(name)`, and since 0.47 `Item.from(place)`), or one of the tool boxes `Maths`, `Random`, `Save`, `Json` (since 0.36), `Ease`, `Vector2`, `Vector3`, `Rotation`, `Grid` and `Colour`. `Random` is both: its entries with `"box": true` are `Random.int( … )`'s, the others a generator's own, `dice.int( … )`. |
 | `name` | Its name. |
 | `signature` | How it's written, as a method's head: `T` stands for an array's or grid's items' type, `V` for the vector's own type. A ready-made value (`Maths.pi`, `Vector3.up`, `at.x`) is written as its type and name. |
 | `help` | What it gives, in a few words. |

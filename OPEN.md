@@ -936,6 +936,13 @@ Building the project lead's decision 214 (2026-12-17): `slice(start, stop)`, the
 - **Letters and items are counted as before:** æ, ø, å and emoji are one letter each, and a list's positions go in the order added, keeping items that are `nothing`. (0.39)
 - **Other languages' words point to `slice(start, stop)`,** saying in plain words that the stop is included and the second number isn't a count, with an example: `substring`, `substr`, `Substring`, `sub`, `mid` and the like on text, and `sublist`, `take`, `GetRange` and the like on a list. (0.39)
 
+### Made in 0.47
+
+Decision 221, with these choices of Claude's:
+
+- **A number written out past the last option is a mistake,** as a name no option has is: `Item.from(9)` could only ever be `nothing`. (0.47)
+- **An `int` given where a state goes shows `Item.from(…)`** in its mistake, as text does. (0.47)
+
 ### Made in 0.46
 
 Decision 220, with these choices of Claude's:

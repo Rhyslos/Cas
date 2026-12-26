@@ -74,7 +74,7 @@ pub const TOOLS: &[Tool] = &[
     tool("string", "slice", "method string slice(int start, int stop)", "the letters from letter start to letter stop, both included (counted from 0): \"blåbær\".slice(2, 3) is \"åb\""),
     tool("string", "repeat", "method string repeat(int times)", "the text that many times over"),
     // States, by their name.
-    boxed("State", "from", "method T from(string name)", "the option that text names, or nothing when there's none: `Item.from(\"Oak\")` is `Item.Oak`"),
+    boxed("State", "from", "method T from(string name) or from(int place)", "the option that text names, or the one at a place, counted from 0; nothing when there's none: `Item.from(\"Oak\")` is `Item.Oak`"),
     // Arrays.
     tool("Array", "add", "method add(T value)", "adds to the end, with the next whole-number key"),
     tool("Array", "remove", "method remove(key k) or remove(T value)", "removes the item with that key (key:) or the first that is that value (value:)"),

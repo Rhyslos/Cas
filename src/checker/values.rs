@@ -1313,6 +1313,18 @@ impl Checker<'_> {
                     ),
                 );
             }
+            (Type::State(state), Type::Int) if !matches!(e.kind, ExprKind::Int(_)) => {
+                let s = shown(e);
+                self.mistakes.add(
+                    e.pos,
+                    format!(
+                        "{subject} is {}, but `{s}` is an `int`. To find the option at that \
+                         place, counted from 0, write `{state}.from({s})`, which is `nothing` if \
+                         there's none.",
+                        target.plain()
+                    ),
+                );
+            }
             (Type::State(state), _) => {
                 let example = self
                     .option_in(state, e)

@@ -1,0 +1,12 @@
+state Item = [Oak, Pine, Fruit [Apple, Pear]];
+state Only = [One];
+int at: 1;
+Item a: at;
+Item b: Item.from(4);
+Item c: Item.from(3);
+Only d: Only.from(1);
+Item e: Item.from(1.5);
+Item f: Item.from(99999999999999999999999);
+Item g: at + 1;
+Item h: 2;
+end

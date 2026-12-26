@@ -258,7 +258,8 @@ Item other: Item.from(name) ?? Pine;   -- Pine, if no option has that name
 ```
 
 - **The name is the one shown,** so `Item.from("{item}")` is `item` again: an option inside another is named by its path, `Item.from("Fruit.Apple")`. Capitals matter, and a group (below) is never found.
-- **A name written out that no option has** (`Item.from("Oka")`) is a mistake, since it's always `nothing`.
+- **A number gives the option at that place,** counted from 0 in the order they're written, which is the order a loop over the state goes in: `Item.from(1)` is `Item.Pine`. An option inside another counts, its group doesn't, so `Item.from(2)` is `Item.Fruit.Apple`. It's `nothing` past either end.
+- **A name written out that no option has** (`Item.from("Oka")`), or a number written out past the last (`Item.from(9)`), is a mistake, since it's always `nothing`.
 
 **An option with options inside it is a group.** Something is always in one of a group's inner options, never in the group itself, so `GameState.ActiveGame` on its own isn't a value: a variable holds `GameState.ActiveGame.Exploration` or `GameState.ActiveGame.Combat`. A group is still named to ask about everything inside it: `now in GameState.ActiveGame` (section 9), `update ActiveGame`, `enter ActiveGame` and `exit ActiveGame` (section 14), and a `when` (section 7).
 

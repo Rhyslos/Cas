@@ -641,9 +641,10 @@ function V.state(name: string, paths: { string })
 	return state
 end
 
--- `Item.from("Oak")`: the option of a state that text names, by its path, or nothing.
-function V.option_from(state, text: string)
-	local option = state[text]
+-- `Item.from("Oak")`: the option of a state that text names, by its path, or the one at a
+-- place in the order loops go in, counted from 0. Nothing if there's none.
+function V.option_from(state, which: string | number)
+	local option = state[if type(which) == "number" then which + 1 else which]
 	return if option ~= nil and not option.group then option else nil
 end
 

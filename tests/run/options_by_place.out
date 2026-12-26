@@ -1,0 +1,8 @@
+Oak Pine Stone
+0 Oak true
+1 Pine true
+2 Fruit.Apple true
+3 Fruit.Pear true
+4 Stone true
+nothing nothing Oak
+options_by_place.cas, line 18: none is nothing, so Item.from() can't find the option at that place. Give none a value first, or ask before using it: `is none != nothing? then { … }`.
