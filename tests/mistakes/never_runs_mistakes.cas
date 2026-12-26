@@ -1,0 +1,28 @@
+-- A line in an `enter` after one that leaves its option never runs (decision 220).
+state Mood = [Asleep, Waking, Awake [Calm, Angry]];
+
+single module Title {
+    state: Mood.Asleep;
+    int tries: 0;
+
+    enter Waking {
+        tries +: 1;
+        state: Awake.Calm;
+        save();
+        print("saved");
+    }
+
+    enter Awake.Calm {
+        is tries > 2? then {
+            self.state: Mood.Asleep;
+            print("too tired");
+        }
+        loop 2 {
+            state: Awake.Angry;
+            tries: 0;
+        }
+    }
+
+    method save() { print("saving"); }
+}
+end

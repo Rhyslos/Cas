@@ -1,0 +1,36 @@
+-- What goes on in an `enter` after the state changes: a change inside its own option, one that
+-- may not happen, and one in a timer's block (decision 220 finds only lines that can't run).
+state Mood = [Asleep, Waking, Awake [Calm, Angry]];
+
+single module Cat {
+    state: Mood.Asleep;
+    int naps: 0;
+
+    enter Asleep {
+        print("asleep");
+        naps +: 1;
+        after 0.5 {
+            state: Waking;
+            print("the timer goes on");
+        }
+    }
+
+    enter Waking {
+        is naps > 1? then {
+            state: Asleep;
+            return;
+        }
+        print("waking");
+        state: Awake.Calm;
+    }
+
+    enter Awake {
+        state: Awake.Angry;
+        print("still awake");
+        state: Awake.Angry;
+        print("and changing to what it is changes nothing");
+    }
+
+    enter Awake.Angry { print("angry"); }
+}
+end

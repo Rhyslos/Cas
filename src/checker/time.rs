@@ -4,8 +4,8 @@
 
 use super::Checker;
 use crate::ast::{
-    shown, Block, Expr, ExprKind, ModuleDef, Reaction, ReactionKind, TweenDef, TweenTimes, Type,
-    WaitKind,
+    shown, Block, Expr, ExprKind, ModuleDef, Reaction, ReactionKind, Statement, TweenDef,
+    TweenTimes, Type, WaitKind,
 };
 use crate::mistake::Pos;
 
@@ -18,14 +18,45 @@ pub(super) enum Place {
     Method { name: String, is_async: bool },
     /// `update`, which runs every frame and can't wait.
     Update(String),
-    /// `enter` or `exit`, which can wait without a mark.
-    EnterExit,
+    /// `enter`, for the option at this path (`Battle.Melee`), or `exit`, with none: both can
+    /// wait without a mark.
+    EnterExit(Option<String>),
     /// A block made on the spot.
     Block,
     /// A timer's block (`after 2 { … }`).
     Timer,
     /// A module's `init`, or its fields' starting values: run all at once as it's made.
     Init,
+}
+
+/// The option a statement puts the module whose code is running in (`state: Awake;`), when
+/// it's written out.
+fn sets_state(s: &Statement) -> Option<&str> {
+    let Statement::SetField { target, value, .. } = s else {
+        return None;
+    };
+    let ExprKind::FieldOf { of, name } = &target.kind else {
+        return None;
+    };
+    let own = matches!(of.kind, ExprKind::Me | ExprKind::SelfWord);
+    match &value.kind {
+        ExprKind::StateOption { path, .. } if own && name == "state" => Some(path),
+        _ => None,
+    }
+}
+
+/// Whether the option at `path` is the one at `option`, or inside it.
+fn is_in(path: &str, option: &str) -> bool {
+    path.strip_prefix(option)
+        .is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
+}
+
+/// Whether a statement only ends the code it's in, or a loop's turn.
+fn only_ends(s: &Statement) -> bool {
+    matches!(
+        s,
+        Statement::Stop(_) | Statement::Skip(_) | Statement::Return { value: None, .. }
+    )
 }
 
 impl Checker<'_> {
@@ -38,6 +69,7 @@ impl Checker<'_> {
         let mut seen: Vec<(ReactionKind, String, Pos)> = Vec::new();
         for r in &mut d.reactions {
             let path = self.reaction_path(&d.name, state.as_deref(), r);
+            let into = path.clone().filter(|_| r.kind == ReactionKind::Enter);
             if let Some(path) = path {
                 if let Some((_, _, first)) =
                     seen.iter().find(|(k, p, _)| *k == r.kind && *p == path)
@@ -57,7 +89,7 @@ impl Checker<'_> {
             }
             let place = match r.kind {
                 ReactionKind::Update => Place::Update(r.head()),
-                _ => Place::EnterExit,
+                _ => Place::EnterExit(into),
             };
             self.code_block(&r.head(), place, &mut r.body);
         }
@@ -128,10 +160,40 @@ impl Checker<'_> {
         self.method = outer_method;
     }
 
+    /// The first line after one in an `enter`'s block that changes the state to an option
+    /// outside the one it's for: that ends the `enter`, so the line never runs (decision 220).
+    /// `return;`, `stop;` and `skip;` there change nothing, so they're let be.
+    pub(super) fn after_leaving(&mut self, block: &Block) {
+        let Place::EnterExit(Some(option)) = &self.place else {
+            return;
+        };
+        let leaves = |s: &Statement| sets_state(s).is_some_and(|to| !is_in(to, option));
+        let Some(at) = block.statements.iter().position(leaves) else {
+            return;
+        };
+        let Some(next) = block.statements.get(at + 1).filter(|s| !only_ends(s)) else {
+            return;
+        };
+        let Statement::SetField {
+            pos, target, value, ..
+        } = &block.statements[at]
+        else {
+            return;
+        };
+        let line = format!("{}: {};", shown(target), shown(value));
+        let message = format!(
+            "This line never runs: `{line}` above it (line {}) leaves `{option}`, which ends this \
+             `enter`. Move it above `{line}`, or put it in `enter {} {{ … }}`.",
+            pos.line,
+            sets_state(&block.statements[at]).unwrap_or_default()
+        );
+        self.mistakes.add(next.pos(), message);
+    }
+
     /// `wait` or `await` here: fine where code can wait, a mistake anywhere else.
     pub(super) fn waits_here(&mut self, pos: Pos, word: &str) {
         match self.place.clone() {
-            Place::Top | Place::EnterExit | Place::Method { is_async: true, .. } => {}
+            Place::Top | Place::EnterExit(_) | Place::Method { is_async: true, .. } => {}
             Place::Method { .. } => {
                 self.first_wait.get_or_insert((pos.line, word.to_string()));
             }

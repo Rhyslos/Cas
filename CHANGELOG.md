@@ -4,6 +4,22 @@ What each version of Cas added, newest first.
 
 The language was called Veer until version 0.35, when it was renamed Cas. The entries before 0.35 keep the name they were written under: there, Veer means Cas, `veer` the `cas` command, `.vr` files `.cas` files, and Veer Game Engine Cascade Engine.
 
+## 0.46.0: lines that never run
+
+Decision 220 (2026-12-26), the project lead's. Changing the state inside an `enter` ends it there, so what's written after it never happened, and nothing said so. It's now a mistake before running:
+
+```
+enter Waking {
+    state: Awake;
+    save();
+}
+```
+
+"This line never runs: `state: Awake;` above it (line 2) leaves `Waking`, which ends this `enter`. Move it above `state: Awake;`, or put it in `enter Awake { … }`."
+
+- **Code that has such a line stops checking out** until it's moved or taken out. It never ran, so nothing a game does changes.
+- **Tests:** `tests/run/enter_changes_state.cas`, `tests/mistakes/never_runs_mistakes.cas`.
+
 ## 0.45.0: options from text, and names for saves
 
 Two things making a farming game showed were missing (decisions 218 and 219, 2026-12-25), both the project lead's.

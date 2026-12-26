@@ -20,7 +20,7 @@ module Goblin {
     enter Angry {
         print(name, "angry");
         is name == "Grub"? then {
-            state: Mood.Asleep;
+            tired();
             print("never shown: the change took over");
         }
         send Shout("grr");

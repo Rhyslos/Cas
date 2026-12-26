@@ -1572,6 +1572,16 @@ module Hero {
 - **Options inside options:** going from `Battle.Melee` to `Battle.Ranged` runs `exit Battle.Melee` and `enter Battle.Ranged`, but not `exit Battle` or `enter Battle`: the module never left Battle. Going from Calm to `Battle.Melee` runs `enter Battle`, then `enter Battle.Melee`.
 - An option with no `enter` or `exit` runs nothing when the state changes.
 - **Setting the option it's already in changes nothing:** no `exit` or `enter` runs, and `stateTime` keeps counting (section 13).
+- **Changing the state ends the `enter` it's in,** where the change is, since the module has left that option. So a line after it could never run, and is a mistake before running that says where to put it: above the change, or in the other option's `enter`.
+
+```
+enter Waking {
+    save();                -- before the change
+    state: Awake;
+}
+```
+
+  Moving to another option inside its own (`state: Awake.Calm;` in `enter Awake`) isn't leaving, so that `enter` goes on.
 - **`destroy`** runs `exit` for the option the module is in, the inner option first (section 13).
 
 ### Events: event, send, link and unlink
