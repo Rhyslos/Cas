@@ -668,6 +668,7 @@ impl Checker<'_> {
         }
         self.scopes.pop();
         self.after_destroy_self(block);
+        self.after_leaving(block);
     }
 
     /// A method's (or a block made on the spot's) statements, with its values: like
@@ -684,6 +685,7 @@ impl Checker<'_> {
         }
         self.scopes.pop();
         self.after_destroy_self(block);
+        self.after_leaving(block);
     }
 
     fn repeat(&mut self, kind: &mut LoopKind, body: &mut Block) {

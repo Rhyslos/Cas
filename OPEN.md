@@ -936,6 +936,14 @@ Building the project lead's decision 214 (2026-12-17): `slice(start, stop)`, the
 - **Letters and items are counted as before:** æ, ø, å and emoji are one letter each, and a list's positions go in the order added, keeping items that are `nothing`. (0.39)
 - **Other languages' words point to `slice(start, stop)`,** saying in plain words that the stop is included and the second number isn't a count, with an example: `substring`, `substr`, `Substring`, `sub`, `mid` and the like on text, and `sublist`, `take`, `GetRange` and the like on a list. (0.39)
 
+### Made in 0.46
+
+Decision 220, with these choices of Claude's:
+
+- **Only a change that's sure to leave is looked at:** one to an option written out (`state: Awake;`), outside the `enter`'s own. A change inside its own group, to an option worked out, or in a timer's block, which goes on to its end, is let be. (0.46)
+- **`return;`, `stop;` and `skip;` after the change are fine,** since leaving them out does the same. (0.46)
+- **`exit` isn't looked at,** though changing the state ends one too: it's rare there, and wasn't asked for. (0.46)
+
 ### Made in 0.45
 
 Decisions 218 and 219, with these choices of Claude's:

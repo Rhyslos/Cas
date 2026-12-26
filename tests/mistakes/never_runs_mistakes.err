@@ -1,0 +1,4 @@
+never_runs_mistakes.cas, line 11: This line never runs: `state: Awake.Calm;` above it (line 10) leaves `Waking`, which ends this `enter`. Move it above `state: Awake.Calm;`, or put it in `enter Awake.Calm { … }`.
+never_runs_mistakes.cas, line 18: This line never runs: `self.state: Mood.Asleep;` above it (line 17) leaves `Awake.Calm`, which ends this `enter`. Move it above `self.state: Mood.Asleep;`, or put it in `enter Asleep { … }`.
+never_runs_mistakes.cas, line 22: This line never runs: `state: Awake.Angry;` above it (line 21) leaves `Awake.Calm`, which ends this `enter`. Move it above `state: Awake.Angry;`, or put it in `enter Awake.Angry { … }`.
+Nothing was run.
