@@ -1,4 +1,5 @@
 -- cas run --step 0.016 --frames 600
+Random.seed(7);
 -- Speed: a game's frame as it might really be (0.32): 300 enemies wandering and chasing the
 -- player, shooting bullets, a grid of ground, an event, and a line about it all each frame.
 state Mood = [Wander, Chase, Rest];

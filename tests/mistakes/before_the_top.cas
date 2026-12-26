@@ -1,4 +1,4 @@
--- What a single module or a static field reads too early: only a `lock` written out is ready.
+-- What a single module or a static field reads too early: only a `lock` worked out from numbers is ready.
 int most: 99;
 lock int twice: Random.int(1, 6);
 Array(string) names: ["Bo", "Ada"];

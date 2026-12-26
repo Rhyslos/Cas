@@ -9,12 +9,35 @@ use crate::mistake::Pos;
 pub const MOST_NAME_LETTERS: usize = 64;
 
 /// Whether a save's name is fine: 1 to 64 letters (of any language), digits, spaces, `_` and
-/// `-`, not all spaces (0.45, decision 219). While running, `saves.luau` asks this too, through
-/// the store it's given (`run.rs`).
+/// `-`, not all spaces (0.45, decision 219), and not a name Windows keeps for itself (0.48,
+/// decision 222). While running, `saves.luau` asks this too, through the store it's given
+/// (`run.rs`), and checks the same itself when a store doesn't ask.
 pub fn good_save_name(name: &str) -> bool {
     !name.trim().is_empty()
         && name.chars().count() <= MOST_NAME_LETTERS
         && name.chars().all(in_a_name)
+        && !windows_keeps(name)
+}
+
+/// Whether Windows keeps a name for itself, so no file can have it: `con`, `prn`, `aux`, `nul`,
+/// and `com` or `lpt` with one digit after it (0 to 9, or ¹, ² or ³, which Windows counts the
+/// same), whatever its capitals and however many spaces end it (decision 222).
+pub fn windows_keeps(name: &str) -> bool {
+    let name = name.trim_end_matches(' ').to_lowercase();
+    if matches!(name.as_str(), "con" | "prn" | "aux" | "nul") {
+        return true;
+    }
+    let Some(rest) = name
+        .strip_prefix("com")
+        .or_else(|| name.strip_prefix("lpt"))
+    else {
+        return false;
+    };
+    let mut digit = rest.chars();
+    matches!(
+        (digit.next(), digit.next()),
+        (Some('0'..='9' | '¹' | '²' | '³'), None)
+    )
 }
 
 /// Whether a letter can be in a save's name.
@@ -423,6 +446,17 @@ pub fn bad_name_message(name: &str) -> String {
     };
     if name.trim().is_empty() {
         "A save needs a name, so it can be found again: give it one, like \"slot1\".".to_string()
+    } else if windows_keeps(name) {
+        let kept = name.trim_end_matches(' ');
+        // `com1` becomes `com_1`, `con` becomes `con1`.
+        let other = match kept.char_indices().nth(3) {
+            Some((at, _)) => format!("{}_{}", &kept[..at], &kept[at..]),
+            None => format!("{kept}1"),
+        };
+        format!(
+            "\"{name}\" is a name Windows keeps for itself, so a save can't use it: no file on \
+             Windows can have it. Give it another, like \"{other}\"."
+        )
     } else if name.chars().count() > MOST_NAME_LETTERS {
         format!(
             "A save's name is at most {MOST_NAME_LETTERS} letters long, and \"{}…\" is longer. \
@@ -468,5 +502,44 @@ mod tests {
             assert!(!good_save_name(bad), "{bad}");
         }
         assert!(bad_name_message("my save!").contains("\"my save_\""));
+    }
+
+    #[test]
+    fn names_windows_keeps_are_refused() {
+        for kept in [
+            "con", "CON", "Nul ", "nul   ", "prn", "Aux", "com0", "COM9", "lpt1", "Lpt5", "com¹",
+            "LPT²", "lpt³ ",
+        ] {
+            assert!(windows_keeps(kept), "{kept}");
+            assert!(!good_save_name(kept), "{kept}");
+            assert!(
+                bad_name_message(kept).contains("Windows keeps for itself"),
+                "{kept}"
+            );
+        }
+        for fine in [
+            "console",
+            "com10",
+            "lpt",
+            "com",
+            "con1",
+            " con",
+            "c on",
+            "comx",
+            "lpt⁴",
+            "nulls",
+            "com 1",
+            "auxiliary",
+        ] {
+            assert!(!windows_keeps(fine), "{fine}");
+            assert!(good_save_name(fine), "{fine}");
+        }
+        assert_eq!(
+            bad_name_message("Nul "),
+            "\"Nul \" is a name Windows keeps for itself, so a save can't use it: no file on \
+             Windows can have it. Give it another, like \"Nul1\"."
+        );
+        assert!(bad_name_message("LPT9").ends_with("like \"LPT_9\"."));
+        assert!(bad_name_message("com¹ ").ends_with("like \"com_¹\"."));
     }
 }

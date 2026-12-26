@@ -26,9 +26,74 @@ local saves_store = store
 local SAVING = {}
 
 do
+	-- Why a save's name won't do, or nothing, for a store that doesn't say (0.48): an engine
+	-- running this runtime with a store of its own. The same as the checker's good_save_name
+	-- and bad_name_message (src/checker/saves.rs) for every name of plain ASCII, with the same
+	-- words; letters from 128 up are let through, as only Rust can tell letters from signs.
+	local function windows_keeps(name: string): boolean
+		local small = string.lower((string.gsub(name, " +$", "")))
+		if small == "con" or small == "prn" or small == "aux" or small == "nul" then
+			return true
+		end
+		local rest = string.match(small, "^com(.*)$") or string.match(small, "^lpt(.*)$")
+		return rest ~= nil
+			and (string.match(rest, "^%d$") ~= nil or rest == "\u{b9}" or rest == "\u{b2}" or rest == "\u{b3}")
+	end
+
+	local function letters(s: string, most: number): string
+		local cut = utf8.offset(s, most + 1)
+		return if cut then string.sub(s, 1, cut - 1) else s
+	end
+
+	-- Whether a name is only spaces: those Unicode counts as spaces too, as Rust's `trim` does.
+	local function all_spaces(name: string): boolean
+		for _, c in utf8.codes(name) do
+			local space = (c >= 9 and c <= 13) or c == 32 or c == 0x85 or c == 0xa0 or c == 0x1680
+				or (c >= 0x2000 and c <= 0x200a) or c == 0x2028 or c == 0x2029 or c == 0x202f
+				or c == 0x205f or c == 0x3000
+			if not space then
+				return false
+			end
+		end
+		return true
+	end
+
+	local function name_problem(name: string): string?
+		local count = utf8.len(name)
+		if count == nil then
+			name, count = "\u{fffd}", 1
+		end
+		if all_spaces(name) then
+			return 'A save needs a name, so it can be found again: give it one, like "slot1".'
+		end
+		local fine = not string.find(name, "[%z\1-\31\33-\44\46\47\58-\64\91-\94\96\123-\127]")
+		if fine and windows_keeps(name) then
+			-- `com1` becomes `com_1`, `con` becomes `con1`.
+			local kept = string.gsub(name, " +$", "")
+			local other = if #kept > 3 then string.sub(kept, 1, 3) .. "_" .. string.sub(kept, 4) else kept .. "1"
+			return '"' .. name .. '" is a name Windows keeps for itself, so a save can\'t use it: no file on Windows can have it. Give it another, like "'
+				.. other
+				.. '".'
+		end
+		if count > 64 then
+			return 'A save\'s name is at most 64 letters long, and "'
+				.. letters(name, 20)
+				.. '…" is longer. Use a shorter one, like "slot1".'
+		end
+		if fine then
+			return nil
+		end
+		local fixed = letters((string.gsub(name, "[%z\1-\31\33-\44\46\47\58-\64\91-\94\96\123-\127]", "_")), 64)
+		return "A save's name is made of letters, digits, spaces, `_` and `-`, so it works as a file's name on every computer, and \""
+			.. name
+			.. '" has something else in it. Try "'
+			.. fixed
+			.. '".'
+	end
+
 	local function check_name(name: string): string
 		local store = saves_store
-		local wrong = if store ~= nil and store.name_problem then store.name_problem(name) else nil
+		local wrong = if store ~= nil and store.name_problem then store.name_problem(name) else name_problem(name)
 		if wrong then
 			stop(wrong)
 		end

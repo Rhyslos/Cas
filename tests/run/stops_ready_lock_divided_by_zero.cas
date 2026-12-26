@@ -1,0 +1,17 @@
+-- A `lock` worked out from other locks (0.48) meets a problem as it would at the top of the
+-- file: shown on its own line, once, and only that piece stops.
+lock int zero: 0;
+lock int tile: 16;
+lock int bad: tile % zero;
+lock int fine: tile * 2;
+
+single module Map {
+    int w: fine;
+
+    init {
+        print("Map is made with {w}");
+    }
+}
+
+print("this line isn't reached, as the top of the file stopped on line 5");
+end

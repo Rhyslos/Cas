@@ -1,0 +1,10 @@
+windows_save_names.cas, line 2: "con" is a name Windows keeps for itself, so a save can't use it: no file on Windows can have it. Give it another, like "con1".
+windows_save_names.cas, line 3: "CON" is a name Windows keeps for itself, so a save can't use it: no file on Windows can have it. Give it another, like "CON1".
+windows_save_names.cas, line 4: "Nul " is a name Windows keeps for itself, so a save can't use it: no file on Windows can have it. Give it another, like "Nul1".
+windows_save_names.cas, line 5: "prn" is a name Windows keeps for itself, so a save can't use it: no file on Windows can have it. Give it another, like "prn1".
+windows_save_names.cas, line 6: "aux" is a name Windows keeps for itself, so a save can't use it: no file on Windows can have it. Give it another, like "aux1".
+windows_save_names.cas, line 7: "com1" is a name Windows keeps for itself, so a save can't use it: no file on Windows can have it. Give it another, like "com_1".
+windows_save_names.cas, line 8: "LPT9" is a name Windows keeps for itself, so a save can't use it: no file on Windows can have it. Give it another, like "LPT_9".
+windows_save_names.cas, line 9: "com¹" is a name Windows keeps for itself, so a save can't use it: no file on Windows can have it. Give it another, like "com_¹".
+windows_save_names.cas, line 10: "lpt³" is a name Windows keeps for itself, so a save can't use it: no file on Windows can have it. Give it another, like "lpt_³".
+Nothing was run.

@@ -1,0 +1,2 @@
+main.cas, line 5: `size` has no value here yet: `Map` is single, so it's made before the first line of the file runs, and `size` is made on line 2 of the file it comes from. A `lock` is ready by then only when its value is worked out from numbers and other such locks, like `lock int size: tile * 4;`, and `size` uses `tile`, which isn't a `lock`. Make it a field of `Map` instead (`lock int size: tile * 4;`), above what uses it, and write `Map.size` outside `Map`. Or, if `tile` never changes, write `lock` in front of it too, on line 1 of the file it's made in.
+Nothing was run.

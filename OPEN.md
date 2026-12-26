@@ -936,6 +936,16 @@ Building the project lead's decision 214 (2026-12-17): `slice(start, stop)`, the
 - **Letters and items are counted as before:** æ, ø, å and emoji are one letter each, and a list's positions go in the order added, keeping items that are `nothing`. (0.39)
 - **Other languages' words point to `slice(start, stop)`,** saying in plain words that the stop is included and the second number isn't a count, with an example: `substring`, `substr`, `Substring`, `sub`, `mid` and the like on text, and `sublist`, `take`, `GetRange` and the like on a list. (0.39)
 
+### Made in 0.48
+
+Decisions 222 and 223, with these choices of Claude's:
+
+- **A save's name is checked whatever store an engine gives `Save`.** Since 0.45 a name was checked only when the store had `name_problem`, which only `cas run`'s and `Hosted`'s have; an engine running Cas's Luau runtime with its own store got no check, so `""`, `"a/b"` or `".."` reached its files. The runtime now checks itself when the store doesn't: empty or all spaces, over 64 letters, any ASCII sign but space, `_` and `-`, and the names Windows keeps, with the same words as Cas's own check. Letters from 128 up are let through, as only Rust can tell letters from signs there. `name_problem` stays the exact check where it's given. (0.48)
+- **The name a Windows-kept name's message suggests:** `"con1"` for `con`, `prn`, `aux` and `nul`, and `"com_1"` for `com1` (a `_` before the digit), since `"com11"` reads like a mistake. (0.48)
+- **A lock that isn't ready says why,** in place of "write `lock` in front of it", which it already has: "A `lock` is ready by then only when its value is worked out from numbers and other such locks, like `lock int size: tile * 4;`, and `most` uses `x`, which isn't a `lock`." Each reason has its words: a variable that isn't a `lock` (with "Or, if `x` never changes, write `lock` in front of it too, on line 3" when that would do), a lock that isn't ready either, two locks using each other, a lock holding text or `true`/`false`, text joined, text with values in it, a list, a call, and other signs. The fix of making it a field stays. (0.48)
+- **A problem working out a ready lock** is shown on the lock's own line and stops only that, unless `strict;`, as a problem at the top of the file does; the lock is `nothing` until its line runs again. The same problem on its line later is shown once. (0.48)
+- **The `game` speed program seeds its random numbers** (`Random.seed(7);` on its second line), so it prints the same every run and `tools/speed/speed.sh` can check it against `game.out` (0.40 prints the same). No other speed program uses random numbers. (0.48)
+
 ### Made in 0.47
 
 Decision 221, with these choices of Claude's:

@@ -280,7 +280,7 @@ fn write_one(
     if !modules.is_empty() {
         last.push_str(" V.ready(C);");
     }
-    last.push_str(&ready_locks(&mut writer, &all, &modules));
+    last.push_str(&ready_locks(&mut writer, &all, &modules, false));
     if reload {
         last.push_str(" V.reload_migrate();");
     }
@@ -441,7 +441,7 @@ fn write_files_with(
     }
     let mut finish = Writer::new(&top, true, false, 0, &all);
     let mut last = format!("local V, S = ...; local C, T = S.C, S.T;{fresh} V.ready(C);");
-    last.push_str(&ready_locks(&mut finish, &all, &modules));
+    last.push_str(&ready_locks(&mut finish, &all, &modules, true));
     if reload {
         last.push_str(" V.reload_migrate();");
     }
@@ -504,13 +504,14 @@ fn start_statics(reload: bool, modules: &[&crate::ast::ModuleDef]) -> String {
     out
 }
 
-/// Gives every `lock` that's ready ([`crate::ast::Declare::is_ready`]) its value as the program
-/// starts, before static fields and single modules, whose starting values can use them. Each is
-/// given it on its own line again, which changes nothing.
+/// Gives every `lock` that's ready ([`crate::ast::ready_locks`]) its value as the program
+/// starts, before static fields and single modules, whose starting values can use them, each
+/// after the locks it uses. Each is given it on its own line again, which changes nothing.
 fn ready_locks(
     writer: &mut Writer,
     all: &[&Statement],
     modules: &[&crate::ast::ModuleDef],
+    several: bool,
 ) -> String {
     let has_static = |d: &crate::ast::ModuleDef| {
         let fields = d.has.iter().flat_map(|h| &h.fields);
@@ -520,13 +521,22 @@ fn ready_locks(
     if !modules.iter().any(|d| d.one_of_a_kind || has_static(d)) {
         return out;
     }
-    for s in all {
-        if let Statement::Declare(d) = s {
-            if d.is_ready() {
-                let text = writer.declare(d);
-                let _ = write!(out, " {}", fresh_only(writer.reload, &d.name, &text));
-            }
+    for d in crate::ast::ready_locks(all.iter().copied()) {
+        let mut text = writer.declare(d);
+        if !crate::ast::is_plain(&d.value) {
+            // Worked out from other locks, so it could meet a problem (dividing by 0): shown on
+            // the lock's own line.
+            let piece = if several {
+                format!("program{}", d.pos.file)
+            } else {
+                "program".to_string()
+            };
+            text = format!(
+                "V.ready_lock(\"{piece}:{}\", function() {text} end);",
+                d.pos.line
+            );
         }
+        let _ = write!(out, " {}", fresh_only(writer.reload, &d.name, &text));
     }
     out
 }

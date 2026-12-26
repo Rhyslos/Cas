@@ -1,0 +1,3 @@
+export int tile: 16;
+export lock int size: tile * 4;
+end

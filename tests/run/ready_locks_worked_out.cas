@@ -1,0 +1,38 @@
+-- A `lock` worked out from numbers and other such locks is ready before single modules are
+-- made too (0.48): `+`, `-`, `*`, `/`, `%`, `-` in front and brackets.
+lock int tile: 16;
+lock int size: tile * 4;
+lock int border: -(tile - 20) * 2;
+lock float half: size / 2;
+lock int left: size % 10;
+lock float scale: (size + border) * 0.5 - 0.25;
+lock bigInt huge: 9007199254740993;
+lock bigInt more: huge + size;
+lock string name: "Map";
+
+single module Map {
+    int w: size;
+    int edge: border;
+    float h: half;
+    int rest: left;
+    float zoom: scale;
+    bigInt far: more;
+    string called: name;
+    Array(int) rows: [];
+
+    init {
+        loop (int n: 0; n < size; n +: tile) {
+            rows.add(n);
+        }
+    }
+}
+
+module Tile {
+    static float across: size / tile;
+    static float area: half * half;
+}
+
+print("{Map.called}: {Map.w} {Map.edge} {Map.h} {Map.rest} {Map.zoom} {Map.far}");
+print(Map.rows);
+print(Tile.across, Tile.area);
+end

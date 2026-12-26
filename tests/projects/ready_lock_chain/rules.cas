@@ -1,0 +1,5 @@
+import tile from "tiles";
+
+export lock int size: tile * 4;
+export lock int zero: tile - 16;
+end

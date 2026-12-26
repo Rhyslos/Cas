@@ -1,0 +1,6 @@
+-- Two locks in two files using each other (0.48): neither is ever ready.
+import a from "x";
+export lock int b: a + 1;
+single module M { int v: b; }
+print(M.v);
+end

@@ -1,0 +1,7 @@
+-- A lock from another file that isn't ready, and why (0.48).
+import size from "rules";
+
+single module Map {
+    int w: size;
+}
+end
