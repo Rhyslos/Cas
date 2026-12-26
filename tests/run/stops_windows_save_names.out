@@ -1,0 +1,2 @@
+1 2 true true
+stops_windows_save_names.cas, line 12: "Nul " is a name Windows keeps for itself, so a save can't use it: no file on Windows can have it. Give it another, like "Nul1".

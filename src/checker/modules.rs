@@ -2,11 +2,14 @@
 //! templates and single modules, `new`, fields read and set with `.` (private and static ones
 //! too), methods called with `.`, `base`, `like` in questions, and `destroy`.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use super::{Checker, Found, Signature};
-use crate::ast::{shown, Expr, ExprKind, MethodType, ModuleDef, Param, Program, Statement, Type};
+use crate::ast::{
+    holds_number, is_plain, is_sum, shown, Declare, Expr, ExprKind, MethodType, ModuleDef, Param,
+    Program, Statement, Type,
+};
 use crate::mistake::Pos;
 
 /// A module, as the checker knows it. Only what it says itself: what it gets from the module
@@ -1943,8 +1946,8 @@ impl Checker<'_> {
 
     /// A single module is made before the first line of the file runs, and static fields get
     /// their values before that: a mistake for a variable from the top of the file read there,
-    /// unless it's ready by then ([`crate::ast::Declare::is_ready`]). Blocks made on the spot
-    /// are left alone, since they may run later.
+    /// unless it's ready by then ([`crate::ast::ready_locks`]). Blocks made on the spot are left
+    /// alone, since they may run later.
     pub(super) fn before_the_top(&mut self, name: &str, pos: Pos) {
         if self.place != super::time::Place::Init
             || self.scopes.iter().any(|s| s.contains_key(name))
@@ -1954,7 +1957,7 @@ impl Checker<'_> {
         let Some(module) = self.module.clone() else {
             return;
         };
-        let Some(&(at, plain)) = self.not_ready.get(name) else {
+        let Some((at, why)) = self.not_ready.get(name).cloned() else {
             return;
         };
         let (early, shared) = match &self.in_static {
@@ -1992,22 +1995,43 @@ impl Checker<'_> {
             Some(line) => format!(" (`{shared}{line};`)"),
             None => String::new(),
         };
-        let mut message = format!(
-            "`{name}` has no value here yet: {early}, and `{name}` is made {place}. Make it a \
-             {shared}field of `{module}` instead{inside}, above what uses it, and write \
-             `{module}.{name}` outside `{module}`."
-        );
-        if plain {
-            let locked = match &line {
-                Some(line) => format!(": `lock {line};`"),
-                None => ".".to_string(),
-            };
+        let mut message =
+            format!("`{name}` has no value here yet: {early}, and `{name}` is made {place}.");
+        if let Unready::Lock { why, .. } = &why {
             message.push_str(&format!(
-                " Or, if it never changes, write `lock` in front of it where it is{locked}"
+                " A `lock` is ready by then only when its value is worked out from numbers and \
+                 other such locks, like `lock int size: tile * 4;`, and {why}."
             ));
-            if line.is_some() {
-                message.push('.');
+        }
+        message.push_str(&format!(
+            " Make it a {shared}field of `{module}` instead{inside}, above what uses it, and \
+             write `{module}.{name}` outside `{module}`."
+        ));
+        match &why {
+            Unready::Lockable => {
+                let locked = match &line {
+                    Some(line) => format!(": `lock {line};`."),
+                    None => ".".to_string(),
+                };
+                message.push_str(&format!(
+                    " Or, if it never changes, write `lock` in front of it where it is{locked}"
+                ));
             }
+            Unready::Lock {
+                also: Some((other, other_at)),
+                ..
+            } => {
+                let place = if other_at.file == pos.file {
+                    format!("line {}", other_at.line)
+                } else {
+                    format!("line {} of the file it's made in", other_at.line)
+                };
+                message.push_str(&format!(
+                    " Or, if `{other}` never changes, write `lock` in front of it too, on \
+                     {place}."
+                ));
+            }
+            _ => {}
         }
         self.mistakes.add(pos, message);
     }
@@ -2332,4 +2356,148 @@ pub(super) fn block_vars(params: &[Param]) -> Vec<(String, super::Var)> {
             )
         })
         .collect()
+}
+
+/// Why a variable at the top of a program isn't ready before single modules are made
+/// ([`crate::ast::ready_locks`]), for the mistake when one reads it there.
+#[derive(Clone)]
+pub(super) enum Unready {
+    /// Not a `lock`, but writing `lock` in front of it would make it ready.
+    Lockable,
+    /// Not a `lock`, and `lock` alone wouldn't make it ready.
+    Other,
+    /// A `lock` whose value isn't worked out from numbers and ready locks: why, in words that
+    /// follow "and", and another variable that would help if it were a `lock`, with where it's
+    /// made.
+    Lock {
+        why: String,
+        also: Option<(String, Pos)>,
+    },
+}
+
+/// Every variable at the top of a program that isn't ready before single modules are made, by
+/// its name, with why.
+pub(super) fn unready(statements: &[Statement]) -> HashMap<String, Unready> {
+    let ready = crate::ast::ready_locks(statements);
+    let ready_names: HashSet<&str> = ready.iter().map(|d| d.name.as_str()).collect();
+    let numbers: HashSet<&str> = ready
+        .iter()
+        .filter(|d| holds_number(&d.value))
+        .map(|d| d.name.as_str())
+        .collect();
+    let mut tops: HashMap<&str, &Declare> = HashMap::new();
+    for s in statements {
+        if let Statement::Declare(d) = s {
+            tops.entry(d.name.as_str()).or_insert(d);
+        }
+    }
+    let lockable = |d: &Declare| {
+        let mut names = Vec::new();
+        is_plain(&d.value)
+            || is_sum(&d.value, &mut names) && names.iter().all(|n| numbers.contains(n))
+    };
+    let mut out = HashMap::new();
+    for d in tops.values() {
+        if ready_names.contains(d.name.as_str()) {
+            continue;
+        }
+        let why = if !d.lock {
+            if lockable(d) {
+                Unready::Lockable
+            } else {
+                Unready::Other
+            }
+        } else {
+            let name = &d.name;
+            let mut names = Vec::new();
+            let mut also = None;
+            let why = if !is_sum(&d.value, &mut names) {
+                let e = not_a_sum(&d.value);
+                match &e.kind {
+                    ExprKind::Text(_) => {
+                        format!("`{name}` joins text, but only numbers can be worked out like that")
+                    }
+                    ExprKind::Template(_) => format!(
+                        "`{name}` is text with values in it, which is only worked out once the \
+                         program runs"
+                    ),
+                    ExprKind::Bool(_) => format!(
+                        "`{name}` works with `true` or `false`, but only numbers can be worked \
+                         out like that"
+                    ),
+                    ExprKind::List(_) => {
+                        format!("`{name}` holds a list, which is only made once the program runs")
+                    }
+                    ExprKind::Binary { .. } | ExprKind::Unary { .. } => format!(
+                        "`{name}` uses `{}`, which isn't numbers joined with `+`, `-`, `*`, `/` \
+                         or `%`",
+                        shown(e)
+                    ),
+                    _ => format!(
+                        "`{name}` uses `{}`, which is only worked out once the program runs",
+                        shown(e)
+                    ),
+                }
+            } else {
+                match names.iter().find(|n| !numbers.contains(*n)) {
+                    Some(&other) if other == name => format!("`{name}` uses itself"),
+                    Some(&other) => match tops.get(other) {
+                        None => format!(
+                            "`{name}` uses `{other}`, which is only known once the program runs"
+                        ),
+                        Some(t) if !t.lock => {
+                            if lockable(t) {
+                                also = Some((other.to_string(), t.pos));
+                            }
+                            format!("`{name}` uses `{other}`, which isn't a `lock`")
+                        }
+                        Some(_) if ready_names.contains(other) => {
+                            format!("`{name}` uses `{other}`, which isn't a number")
+                        }
+                        Some(t) => {
+                            let mut theirs = Vec::new();
+                            is_sum(&t.value, &mut theirs);
+                            if theirs.contains(&name.as_str()) {
+                                format!(
+                                    "`{name}` uses `{other}`, which uses `{name}` in turn, so \
+                                     neither can be worked out first"
+                                )
+                            } else {
+                                format!("`{name}` uses `{other}`, a `lock` that isn't ready either")
+                            }
+                        }
+                    },
+                    None => format!("`{name}` uses a `lock` that isn't ready either"),
+                }
+            };
+            Unready::Lock { why, also }
+        };
+        out.insert(d.name.clone(), why);
+    }
+    out
+}
+
+/// The first part of a value that keeps it from being worked out from numbers and names with
+/// `+`, `-`, `*`, `/` and `%` ([`crate::ast::is_sum`]): the value itself if nothing inside it
+/// is to blame.
+fn not_a_sum(e: &Expr) -> &Expr {
+    let mut names = Vec::new();
+    match &e.kind {
+        ExprKind::Brackets(inner) | ExprKind::ToBig(inner) => not_a_sum(inner),
+        ExprKind::Unary { sign: "-", value } => not_a_sum(value),
+        ExprKind::Binary {
+            sign: "+" | "-" | "*" | "/" | "%",
+            left,
+            right,
+        } => {
+            if !is_sum(left, &mut names) {
+                not_a_sum(left)
+            } else if !is_sum(right, &mut names) {
+                not_a_sum(right)
+            } else {
+                e
+            }
+        }
+        _ => e,
+    }
 }

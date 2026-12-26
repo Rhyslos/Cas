@@ -1,0 +1,13 @@
+-- A save's name written out that Windows keeps for itself is a mistake before running (0.48).
+Save.write("con", 1);
+Save.write("CON", 1);
+int n: Save.read("Nul ");
+bool there: Save.has("prn");
+Save.delete("aux");
+Save.write("com1", 1);
+Save.write("LPT9", 1);
+Save.write("com¹", 1);
+Save.write("lpt³", 1);
+Save.write("console", 1);
+Save.write("com10", 1);
+end

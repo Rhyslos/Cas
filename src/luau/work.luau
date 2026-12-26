@@ -430,6 +430,24 @@ do
 		end
 	end
 
+	-- A `lock` worked out from other locks, given its value before single modules are made
+	-- (0.48, decision 223): a problem there (dividing by a lock that's 0) is shown as one on
+	-- the lock's own line is, `at` ("program2:5"), and stops only this unless `strict;`. The
+	-- same problem on its own line later is then the same line's, shown once.
+	function V.ready_lock(at: string, f)
+		local ok, err = pcall(f)
+		if ok then
+			return
+		end
+		if type(err) == "string" then
+			err = at .. ": " .. (string.match(err, "^program%d*:%d+: (.*)$") or string.match(err, "^cas:%d+: (.*)$") or err)
+		end
+		if W.passes(err) then
+			error(err, 0)
+		end
+		V.report(err)
+	end
+
 	-- `quit;`
 	function V.quit()
 		W.quit = true

@@ -1,0 +1,9 @@
+import size from "rules";
+
+export lock int tile: 16;
+lock int twice: size * 2;
+
+export single module T {
+    int t: twice;
+}
+end

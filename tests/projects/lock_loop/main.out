@@ -1,0 +1,2 @@
+main.cas, line 4: `b` has no value here yet: `M` is single, so it's made before the first line of the file runs, and `b` is made on line 3. A `lock` is ready by then only when its value is worked out from numbers and other such locks, like `lock int size: tile * 4;`, and `b` uses `a`, which uses `b` in turn, so neither can be worked out first. Make it a field of `M` instead (`lock int b: a + 1;`), above what uses it, and write `M.b` outside `M`.
+Nothing was run.

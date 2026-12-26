@@ -1,0 +1,9 @@
+import size, zero from "rules";
+
+lock int bad: 10 % zero;
+
+export single module Map {
+    int w: size;
+    int h: bad;
+}
+end

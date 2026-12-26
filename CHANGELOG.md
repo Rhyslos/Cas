@@ -4,6 +4,18 @@ What each version of Cas added, newest first.
 
 The language was called Veer until version 0.35, when it was renamed Cas. The entries before 0.35 keep the name they were written under: there, Veer means Cas, `veer` the `cas` command, `.vr` files `.cas` files, and Veer Game Engine Cascade Engine.
 
+## 0.48.0: locks from locks, and safer save names
+
+Decisions 222 and 223 (2026-12-26), both the project lead's, and three fixes of Claude's.
+
+- **A `lock` worked out from other locks is ready for single modules:** `lock int tile: 16;` then `lock int size: tile * 4;` lets a single module's `int w: size;` be 64, and static fields' starting values too. Numbers and such locks can be joined with `+`, `-`, `*`, `/` and `%`, with a `-` in front and brackets. The locks can be in other files, in any order. Text joined with `+` still isn't ready, and neither is a lock using itself or two using each other.
+- **A lock that isn't ready says why:** before, `lock int most: 99 + x;` was told to "write `lock` in front of it", which it already had. Now: "A `lock` is ready by then only when its value is worked out from numbers and other such locks, like `lock int size: tile * 4;`, and `most` uses `x`, which isn't a `lock`." with the fix of making it a field, and "Or, if `x` never changes, write `lock` in front of it too" where that helps.
+- **A problem working out such a lock,** like dividing by a lock that's 0, is shown on the lock's own line, as at the top of the file.
+- **Saves can't use the names Windows keeps for itself:** `con`, `prn`, `aux`, `nul`, `com1` to `com9`, `lpt1` to `lpt9` (and `com0`, `lpt0`, and `com¹`, `com²`, `com³` and the same for `lpt`), whatever the capitals and spaces at the end. No file on Windows can have them, so a game saving as `"con"` broke there. Written out, it's a mistake before running; worked out, it stops with ""con" is a name Windows keeps for itself, so a save can't use it: no file on Windows can have it. Give it another, like "con1"." `"console"` and `"com10"` are fine.
+- **A save's name is checked whatever store an engine gives `Save`:** an engine running Cas's runtime with its own store got no check of names at all, so an empty name, `/` or `..` went straight to its files. The runtime now checks them itself, with the same words. Cas's own check is also there for engines in Rust: `cas::checker::good_save_name`, `bad_name_message` and `windows_keeps`.
+- **The `game` speed program prints the same every run** (it seeds its random numbers), so `tools/speed/speed.sh` no longer stops at random.
+- **Tests:** `tests/run/ready_locks_worked_out.cas`, `tests/run/stops_ready_lock_divided_by_zero.cas`, `tests/run/stops_windows_save_names.cas`, `tests/mistakes/unready_locks.cas`, `tests/mistakes/windows_save_names.cas`, `tests/projects/ready_lock_chain`, `tests/projects/unready_lock_chain`, `tests/projects/lock_loop`, `tests/ready_locks.rs` (random locks over files importing each other) and `tests/save_names.rs` (an engine's own store, and 3,000 random names).
+
 ## 0.47.0: options by their place
 
 Decision 221 (2026-12-26), the project lead's.

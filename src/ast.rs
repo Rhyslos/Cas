@@ -683,12 +683,97 @@ pub struct Declare {
     pub value: Expr,
 }
 
-impl Declare {
-    /// Whether it's a `lock` whose value is written out plainly (a number, text without values
-    /// in it, `true` or `false`), at the top of a file: it can never be anything else, so it
-    /// has its value before the single modules are made (0.44, decision 217).
-    pub fn is_ready(&self) -> bool {
-        self.lock && is_plain(&self.value)
+/// The `lock`s at the top of a program that are ready before single modules are made (0.44,
+/// decision 217; 0.48, decision 223): those whose value is written out plainly (a number, text
+/// without values in it, `true` or `false`), or worked out from numbers and other such locks
+/// holding numbers with `+`, `-`, `*`, `/`, `%`, `-` in front and brackets
+/// (`lock int size: tile * 4;`). They can never be anything else, so they're given their values
+/// before single modules and static fields. Given in an order where each comes after the locks
+/// its value uses, whatever order they're written in; a lock using itself, or in a loop, is
+/// never ready.
+pub fn ready_locks<'a>(statements: impl IntoIterator<Item = &'a Statement>) -> Vec<&'a Declare> {
+    use std::collections::{BTreeSet, HashMap};
+    let locks: Vec<&Declare> = statements
+        .into_iter()
+        .filter_map(|s| match s {
+            Statement::Declare(d) if d.lock => Some(d),
+            _ => None,
+        })
+        .collect();
+    let mut by_name = HashMap::new();
+    for (i, d) in locks.iter().enumerate() {
+        by_name.entry(d.name.as_str()).or_insert(i);
+    }
+    // For each lock: how many locks it still waits for (`None`: never ready), and which wait
+    // for it.
+    let mut waiting: Vec<Option<usize>> = vec![None; locks.len()];
+    let mut waited_by: Vec<Vec<usize>> = vec![Vec::new(); locks.len()];
+    let mut go = BTreeSet::new();
+    for (i, d) in locks.iter().enumerate() {
+        let mut names = Vec::new();
+        if !is_plain(&d.value) && !is_sum(&d.value, &mut names) {
+            continue;
+        }
+        names.sort_unstable();
+        names.dedup();
+        let uses: Option<Vec<usize>> = names.iter().map(|n| by_name.get(n).copied()).collect();
+        let Some(uses) = uses else {
+            continue;
+        };
+        waiting[i] = Some(uses.len());
+        for &u in &uses {
+            waited_by[u].push(i);
+        }
+        if uses.is_empty() {
+            go.insert(i);
+        }
+    }
+    let mut ready = Vec::new();
+    while let Some(i) = go.pop_first() {
+        ready.push(locks[i]);
+        // Only a lock holding a number can be worked out with: text and `true` stay alone.
+        if !holds_number(&locks[i].value) {
+            continue;
+        }
+        for &j in &waited_by[i] {
+            if let Some(left) = &mut waiting[j] {
+                *left -= 1;
+                if *left == 0 {
+                    go.insert(j);
+                }
+            }
+        }
+    }
+    ready
+}
+
+/// Whether a value is worked out from numbers and names with `+`, `-`, `*`, `/`, `%`, `-` in
+/// front and brackets, gathering the names: what a lock is ready with when every name is a
+/// ready lock holding a number ([`ready_locks`]).
+pub fn is_sum<'a>(e: &'a Expr, names: &mut Vec<&'a str>) -> bool {
+    match &e.kind {
+        ExprKind::Int(_) | ExprKind::Float(_) => true,
+        ExprKind::Name(name) => {
+            names.push(name);
+            true
+        }
+        ExprKind::Brackets(inner) | ExprKind::ToBig(inner) => is_sum(inner, names),
+        ExprKind::Unary { sign: "-", value } => is_sum(value, names),
+        ExprKind::Binary {
+            sign: "+" | "-" | "*" | "/" | "%",
+            left,
+            right,
+        } => is_sum(left, names) && is_sum(right, names),
+        _ => false,
+    }
+}
+
+/// Whether a ready lock's value is a number: anything but text, `true` or `false`.
+pub fn holds_number(e: &Expr) -> bool {
+    match &e.kind {
+        ExprKind::Text(_) | ExprKind::Bool(_) => false,
+        ExprKind::Brackets(inner) => holds_number(inner),
+        _ => true,
     }
 }
 

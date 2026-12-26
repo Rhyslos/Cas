@@ -1,0 +1,2 @@
+map.cas, line 3: zero is 0, and numbers can't be divided by 0. Ask first: `is zero != 0? then { … }`.
+64 nothing 128

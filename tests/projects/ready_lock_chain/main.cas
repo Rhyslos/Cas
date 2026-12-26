@@ -1,0 +1,8 @@
+-- Locks worked out from locks in other files are ready (0.48), whatever order the files run
+-- in: `tiles` runs first here, though its `twice` needs `size` from `rules`, which needs `tile`
+-- from `tiles`.
+import Map from "map";
+import T from "tiles";
+
+print(Map.w, Map.h, T.t);
+end

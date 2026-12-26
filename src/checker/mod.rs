@@ -37,6 +37,8 @@ pub(crate) use own::destroys_self;
 mod json;
 pub mod problems;
 pub(crate) mod saves;
+/// Cas's own check of a save's name, for an engine giving `Save` a store of its own (0.48).
+pub use saves::{bad_name_message, good_save_name, windows_keeps};
 mod statements;
 mod states;
 mod time;
@@ -219,9 +221,8 @@ struct Checker<'m> {
     /// mistake.
     made_at_top: HashSet<String>,
     /// Top variables that have no value yet while single modules are made, by name: where each
-    /// is written, and whether its value is written out plainly, so `lock` would make it ready
-    /// (see [`Checker::before_the_top`]).
-    not_ready: HashMap<String, (Pos, bool)>,
+    /// is written, and why it isn't ready (see [`Checker::before_the_top`]).
+    not_ready: HashMap<String, (Pos, modules::Unready)>,
     /// The modules told of a top variable that isn't ready, with its name.
     said_not_ready: HashSet<(String, String)>,
     /// Local variables (by where their `Declare` is) that are given a value that isn't
@@ -292,6 +293,7 @@ impl Checker<'_> {
     /// Before anything else: every variable and method made at the top of the file, so methods
     /// can use them and calls can come before the method they call.
     fn gather(&mut self, statements: &mut [Statement]) {
+        let mut unready = modules::unready(statements);
         for statement in statements.iter_mut() {
             match statement {
                 Statement::Declare(d) => {
@@ -299,9 +301,8 @@ impl Checker<'_> {
                     if self.already_named(&d.name, d.name_pos, "a variable") {
                         continue;
                     }
-                    if !d.is_ready() {
-                        let plain = crate::ast::is_plain(&d.value);
-                        self.not_ready.insert(d.name.clone(), (d.pos, plain));
+                    if let Some(why) = unready.remove(&d.name) {
+                        self.not_ready.insert(d.name.clone(), (d.pos, why));
                     }
                     let maybe_nothing = !d.lock
                         || (self.can_be_nothing(&d.value) && !self.bare_option_of(&d.ty, &d.value));

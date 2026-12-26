@@ -1,0 +1,13 @@
+-- Names Windows keeps for itself can't be saves' names (0.48): `con`, `prn`, `aux`, `nul`, and
+-- `com` or `lpt` with one digit, whatever their capitals and spaces at the end. Names that only
+-- start like them are fine.
+Save.write("console", 1);
+Save.write("com10", 2);
+Save.write("lpt", 3);
+Save.write("Auxiliary", 4);
+int a: Save.read("CONSOLE");
+int b: Save.read("com10");
+print(a, b, Save.has("lpt"), Save.has("auxiliary"));
+string kept: "Nul ";
+print(Save.has(kept));
+end

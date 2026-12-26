@@ -1,0 +1,2 @@
+stops_ready_lock_divided_by_zero.cas, line 5: zero is 0, and numbers can't be divided by 0. Ask first: `is zero != 0? then { … }`.
+Map is made with 32
