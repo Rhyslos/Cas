@@ -1,0 +1,19 @@
+-- `Item.from(place)` gives the option at that place, counted from 0 (0.47).
+state Item = [Oak, Pine, Fruit [Apple, Pear], Stone];
+
+int at: 1;
+print(Item.from(0), Item.from(at), Item.from(4));
+
+-- In the order a loop goes, options inside another counted and its group not.
+int n: 0;
+loop (Item i in Item) {
+    print("{n} {i} {Item.from(n) == i}");
+    n +: 1;
+}
+
+-- Past either end: nothing.
+print(Item.from(n), Item.from(at - 2), Item.from(at + 100) ?? Oak);
+
+int none: nothing;
+print(Item.from(none));
+end

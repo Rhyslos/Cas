@@ -4,6 +4,14 @@ What each version of Cas added, newest first.
 
 The language was called Veer until version 0.35, when it was renamed Cas. The entries before 0.35 keep the name they were written under: there, Veer means Cas, `veer` the `cas` command, `.vr` files `.cas` files, and Veer Game Engine Cascade Engine.
 
+## 0.47.0: options by their place
+
+Decision 221 (2026-12-26), the project lead's.
+
+- **`Item.from(place)` gives the option at a place,** counted from 0 in the order a loop goes in: with `state Item = [Oak, Pine];`, `Item.from(1)` is `Item.Pine`. It's `nothing` past either end. An option inside another counts, its group doesn't. Names work as before.
+- **The mistake for an `int` given to a state shows it:** "To find the option at that place, counted from 0, write `Item.from(n)`". A number written out past the last option is a mistake before running.
+- **Tests:** `tests/run/options_by_place.cas`, `tests/mistakes/options_by_place_mistakes.cas`.
+
 ## 0.46.0: lines that never run
 
 Decision 220 (2026-12-26), the project lead's. Changing the state inside an `enter` ends it there, so what's written after it never happened, and nothing said so. It's now a mistake before running:

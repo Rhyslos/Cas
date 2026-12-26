@@ -1,0 +1,8 @@
+options_by_place_mistakes.cas, line 4: `a` is an `Item`, but `at` is an `int`. To find the option at that place, counted from 0, write `Item.from(at)`, which is `nothing` if there's none.
+options_by_place_mistakes.cas, line 5: `Item` has 4 options, counted from 0, so the last place is 3, and this is always nothing.
+options_by_place_mistakes.cas, line 7: `Only` has one option, counted from 0, so the only place is 0, and this is always nothing.
+options_by_place_mistakes.cas, line 8: `Item.from()` finds an option by its name as text or its place as an `int`, but `1.5` is a `float`: `Item.from("Oak")`.
+options_by_place_mistakes.cas, line 9: This whole number is too big for an `int`, which holds whole numbers up to 9,007,199,254,740,991, and down to minus that. For bigger ones, use a `bigInt`.
+options_by_place_mistakes.cas, line 10: `g` is an `Item`, but `at + 1` is an `int`. To find the option at that place, counted from 0, write `Item.from(at + 1)`, which is `nothing` if there's none.
+options_by_place_mistakes.cas, line 11: `h` is an `Item`, but `2` is an `int`. Give it one of `Item`'s options, written with the state's name in front: `Item.Oak`.
+Nothing was run.

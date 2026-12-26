@@ -171,8 +171,8 @@ impl Checker<'_> {
         (info.has(text) && !is_group(&info.paths, text)).then(|| format!("{state}.{text}"))
     }
 
-    /// `Item.from(name)`: the option of a state that text names, or nothing (0.45, decision
-    /// 218). `None` when it isn't that call.
+    /// `Item.from(name)`: the option of a state that text names (0.45, decision 218), or the
+    /// one at a place in it (0.47, decision 221), or nothing. `None` when it isn't that call.
     pub(super) fn option_from(&mut self, e: &mut Expr) -> Option<(Type, bool)> {
         let pos = e.pos;
         let ExprKind::Tool { of, name, args } = &mut e.kind else {
@@ -205,19 +205,22 @@ impl Checker<'_> {
         let [arg] = args.as_mut_slice() else {
             self.mistakes.add(
                 pos,
-                format!("`{state}.from()` takes one value, the option's name as text: {example}."),
+                format!(
+                    "`{state}.from()` takes one value, the option's name as text or its place, \
+                     counted from 0: {example}."
+                ),
             );
             return Some((Type::Unknown, false));
         };
         let value = &mut arg.value;
         self.expr(value, Some(Type::Text));
         self.not_a_range(value);
-        if !matches!(value.ty, Type::Text | Type::Unknown) {
+        if !matches!(value.ty, Type::Text | Type::Int | Type::Unknown) {
             self.mistakes.add(
                 value.pos,
                 format!(
-                    "`{state}.from()` finds an option by its name as text, but `{}` is {}: \
-                     {example}.",
+                    "`{state}.from()` finds an option by its name as text or its place as an \
+                     `int`, but `{}` is {}: {example}.",
                     crate::ast::shown(value),
                     value.ty.plain()
                 ),
@@ -225,6 +228,25 @@ impl Checker<'_> {
             return Some((Type::Unknown, false));
         }
         // Written out, it's known now whether there is one.
+        if let ExprKind::Int(digits) = &value.kind {
+            let count = self.states.get(&state).map_or(0, |s| {
+                s.paths.iter().filter(|p| !is_group(&s.paths, p)).count()
+            });
+            if digits.parse::<usize>().map_or(true, |at| at >= count) {
+                let (options, last) = match count {
+                    1 => ("one option".to_string(), "the only place is 0".to_string()),
+                    _ => (
+                        format!("{count} options"),
+                        format!("the last place is {}", count.saturating_sub(1)),
+                    ),
+                };
+                let message = format!(
+                    "`{state}` has {options}, counted from 0, so {last}, and this is always \
+                     nothing."
+                );
+                self.mistakes.add(value.pos, message);
+            }
+        }
         if let ExprKind::Text(text) = &value.kind {
             if self.option_in(&state, value).is_none() {
                 let group = self.states.get(&state).is_some_and(|s| s.has(text));

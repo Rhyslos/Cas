@@ -3,7 +3,7 @@ string name: "Oak";
 Item a: name;
 Item b: "Pine";
 Item c: "pine";
-Item d: Item.from(3);
+Item d: Item.from(true);
 Item e: Item.from();
 Item f: Item.from("oak");
 Item g: Item.from("Fruit");
